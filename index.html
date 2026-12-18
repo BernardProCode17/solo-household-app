@@ -1,12 +1,674 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hearth — Solo OS: Linear Development Plan &amp; Live GitHub Tracker</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<html lang="en"><head>
+<script data-gemini-client-app-runtime="true" data-bard-client-injected="true">(function() {
+  // Rate limit: cap messages per 1000ms window to avoid freezing parent window on infinite log loops
+  var MAX_MESSAGES_PER_SEC = 100;
+  var windowStart = Date.now();
+  var sentCount = 0;
+  function postToParent(msg) {
+    var now = Date.now();
+    if (now - windowStart >= 1000) {
+      windowStart = now;
+      sentCount = 0;
+    }
+    if (sentCount >= MAX_MESSAGES_PER_SEC) {
+      return;
+    }
+    sentCount++;
+    window.parent.postMessage(msg, '*');
+  }
+
+  // 1. Console & Error Interception
+  var originalConsoleLog = console.log;
+  var originalConsoleWarn = console.warn;
+  var originalConsoleError = console.error;
+
+  function stringifyArg(arg) {
+    if (arg instanceof Error) {
+      return arg.message || String(arg);
+    }
+    if (typeof arg === 'object' && arg !== null) {
+      try {
+        return JSON.stringify(arg);
+      } catch (e) {
+        return '[Circular Object]';
+      }
+    }
+    return String(arg);
+  }
+
+  function stringifyArgs(args) {
+    var parts = [];
+    for (var i = 0; i < args.length; i++) {
+      parts.push(stringifyArg(args[i]));
+    }
+    return parts.join(' ');
+  }
+
+  function getErrorDetails(err) {
+    if (err instanceof Error) {
+      return {
+        message: err.message || String(err),
+        name: err.name || 'Error',
+        stack: err.stack || null
+      };
+    }
+    try {
+      return {
+        message: typeof err === 'string' ? err : JSON.stringify(err),
+        name: 'UnknownErrorType',
+        stack: null
+      };
+    } catch (e) {
+      return {
+        message: String(err),
+        name: 'UnknownErrorType',
+        stack: null
+      };
+    }
+  }
+
+  console.log = function() {
+    var args = Array.prototype.slice.call(arguments);
+    var message = stringifyArgs(args);
+    postToParent({
+      type: 'log',
+      level: 'log',
+      message: message,
+      timestamp: Date.now()
+    });
+    if (originalConsoleLog) {
+      originalConsoleLog.apply(console, args);
+    }
+  };
+
+  console.warn = function() {
+    var args = Array.prototype.slice.call(arguments);
+    var message = stringifyArgs(args);
+    postToParent({
+      type: 'log',
+      level: 'warn',
+      message: message,
+      timestamp: Date.now()
+    });
+    if (originalConsoleWarn) {
+      originalConsoleWarn.apply(console, args);
+    }
+  };
+
+  console.error = function() {
+    var args = Array.prototype.slice.call(arguments);
+    var errArg = null;
+    for (var i = 0; i < args.length; i++) {
+      if (args[i] instanceof Error || (args[i] && typeof args[i] === 'object' && 'stack' in args[i])) {
+        errArg = args[i];
+        break;
+      }
+    }
+    var first = args[0];
+    var details = getErrorDetails(errArg || first);
+    var name = first instanceof Error ? getErrorDetails(first).name : 'ConsoleLoggedError';
+    var message = args.length > 1 ? stringifyArgs(args) : details.message;
+    postToParent({
+      type: 'error',
+      source: 'CONSOLE_ERROR',
+      message: message,
+      name: name,
+      stack: details.stack,
+      timestamp: Date.now()
+    });
+    if (originalConsoleError) {
+      originalConsoleError.apply(console, args);
+    }
+  };
+
+  window.addEventListener('error', function(event) {
+    var details = event.error ? getErrorDetails(event.error) : {
+      message: event.message || 'Script error',
+      name: 'GlobalError',
+      stack: null
+    };
+    postToParent({
+      type: 'error',
+      source: 'global',
+      message: details.message,
+      name: details.name,
+      stack: details.stack,
+      timestamp: Date.now()
+    });
+  });
+
+  window.addEventListener('unhandledrejection', function(event) {
+    var details = getErrorDetails(event.reason);
+    postToParent({
+      type: 'error',
+      source: 'unhandledrejection',
+      message: details.message || 'Unhandled Promise Rejection',
+      name: details.name || 'UnhandledRejection',
+      stack: details.stack,
+      timestamp: Date.now()
+    });
+  });
+
+  // 2. Prevent Scroll Chaining
+(function() {
+  if (window.__GEMINI_SCROLL_CHAINING_GUARD_INSTALLED__) {
+    return;
+  }
+  window.__GEMINI_SCROLL_CHAINING_GUARD_INSTALLED__ = true;
+
+  var SCROLL_KEYS = {
+    'ArrowUp': 1, 'ArrowDown': 1, 'ArrowLeft': 1, 'ArrowRight': 1,
+    ' ': 1, 'Spacebar': 1, 'PageUp': 1, 'PageDown': 1, 'Home': 1, 'End': 1
+  };
+  var HORIZONTAL_KEYS = { 'ArrowLeft': 1, 'ArrowRight': 1 };
+  var SPACE_KEYS = { ' ': 1, 'Spacebar': 1 };
+  var INTERACTIVE_SPACE_SELECTOR =
+    "button, a, summary, [role='button'], [role='checkbox'], [role='tab'], [role='switch'], [role='menuitem'], [role='option'], [role='radio'], [role='slider']";
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    var tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+      tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  function isInteractiveSpaceTarget(target) {
+    if (!target) return false;
+    var tagName = target.tagName;
+    if (tagName === 'BUTTON' || tagName === 'A' || tagName === 'SUMMARY') {
+      return true;
+    }
+    return typeof target.closest === 'function' && Boolean(target.closest(INTERACTIVE_SPACE_SELECTOR));
+  }
+
+  function canScroll(node, horizontal) {
+    var overflows = horizontal ? node.scrollWidth > node.clientWidth
+                               : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    var style = window.getComputedStyle(node);
+    var overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  function hasScrollableAncestor(target, horizontal) {
+    var node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    var scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS[event.key]) return;
+    if (event.defaultPrevented) return;
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+    if (isTextEntryTarget(event.target)) return;
+    if (SPACE_KEYS[event.key] && isInteractiveSpaceTarget(event.target)) return;
+
+    var horizontal = !!HORIZONTAL_KEYS[event.key];
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(event.target, horizontal)) return;
+
+    event.preventDefault();
+  }, { passive: false });
+})();
+})();</script>
+<script data-bard-client-injected="true">(function() {
+  if (typeof document === 'undefined' || typeof window === 'undefined') {
+    return;
+  }
+  var SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/;
+  var PROTOCOL_RELATIVE_RE = /^\/\/[^/\s\\]/;
+
+  function postBlocked(href) {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage(
+        {
+          type: 'blockedRelativeNavigation',
+          href: typeof href === 'string' ? href.slice(0, 200) : ''
+        },
+        '*'
+      );
+    }
+  }
+
+  function parseHttpUrl(raw) {
+    try {
+      var parsed = new URL(raw);
+      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+        return parsed;
+      }
+    } catch (err) {}
+    return null;
+  }
+
+  // SafeContentFrame runs on protocol 'blob:' with origin 'https://<hash>.scf.usercontent.goog'
+  // (or on 'https:' under unsafeDocumentWrite), so compare origin regardless of loc.protocol.
+  function isSameSandboxOriginHttpUrl(parsed) {
+    var loc = window.location;
+    return Boolean(loc && loc.origin && loc.origin !== 'null' && parsed.origin === loc.origin);
+  }
+
+  function isSameDocumentHashUrl(parsed) {
+    var loc = window.location;
+    if (!loc || !parsed.hash) {
+      return false;
+    }
+    return (
+      parsed.protocol === loc.protocol &&
+      parsed.origin === loc.origin &&
+      parsed.pathname === loc.pathname &&
+      parsed.search === loc.search
+    );
+  }
+
+  // Action-less forms and href="" resolve to the current blob: URL (plus a query string for GET),
+  // which cannot be re-fetched and lands on an error page instead of reloading the preview.
+  function isCurrentBlobDocumentUrl(parsed) {
+    var loc = window.location;
+    if (!loc || loc.protocol !== 'blob:' || parsed.protocol !== 'blob:') {
+      return false;
+    }
+    var currentHref = typeof loc.href === 'string' ? loc.href : '';
+    return parsed.href.split(/[?#]/)[0] === currentHref.split(/[?#]/)[0];
+  }
+
+  function getExternalBaseUrl() {
+    var baseEl = document.querySelector('base[href]');
+    if (!baseEl) {
+      return null;
+    }
+    var rawBase = (baseEl.getAttribute('href') || '').trim();
+    if (!rawBase) {
+      return null;
+    }
+    var candidate = PROTOCOL_RELATIVE_RE.test(rawBase) ? 'https:' + rawBase : rawBase;
+    var parsed = parseHttpUrl(candidate);
+    if (!parsed || isSameSandboxOriginHttpUrl(parsed)) {
+      return null;
+    }
+    return parsed;
+  }
+
+  function getTargetElement(target) {
+    if (!target) {
+      return null;
+    }
+    return target.nodeType === 1 ? target : target.parentElement || null;
+  }
+
+  function isPrimaryUnmodifiedClick(event) {
+    return (
+      (typeof event.button !== 'number' || event.button === 0) &&
+      !event.metaKey &&
+      !event.ctrlKey &&
+      !event.shiftKey &&
+      !event.altKey
+    );
+  }
+
+  function openExternalUrl(url) {
+    if (typeof window.open === 'function') {
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+  }
+
+  function handleExternalOrSameOriginHttp(event, rawHref, parsed, targetAttr, forceOpenInNewTab) {
+    if (isSameDocumentHashUrl(parsed)) {
+      return;
+    }
+    if (isSameSandboxOriginHttpUrl(parsed)) {
+      event.preventDefault();
+      postBlocked(rawHref);
+      return;
+    }
+    if ((forceOpenInNewTab || targetAttr !== '_blank') && isPrimaryUnmodifiedClick(event)) {
+      event.preventDefault();
+      openExternalUrl(parsed.href);
+    }
+  }
+
+  // Bubble phase on window so guest SPA routers and document click listeners that call
+  // event.preventDefault() run before this fallback intercepts the navigation.
+  window.addEventListener('click', function(event) {
+    if (event.defaultPrevented) {
+      return;
+    }
+    var element = getTargetElement(event.target);
+    if (!element || typeof element.closest !== 'function') {
+      return;
+    }
+    var anchor = element.closest('a[href], area[href]');
+    if (!anchor || anchor.hasAttribute('download')) {
+      return;
+    }
+    var rawHref = (anchor.getAttribute('href') || '').trim();
+    // Empty href="" is a cross-document navigation to the current document (or <base href>), so it
+    // falls through to the external-base / blocked handling below instead of returning early.
+    if (rawHref.charAt(0) === '#') {
+      return;
+    }
+    var targetAttr = (anchor.getAttribute('target') || '').trim().toLowerCase();
+    var isBlob = Boolean(window.location && window.location.protocol === 'blob:');
+
+    if (PROTOCOL_RELATIVE_RE.test(rawHref)) {
+      var protoUrl = parseHttpUrl('https:' + rawHref);
+      if (protoUrl) {
+        handleExternalOrSameOriginHttp(event, rawHref, protoUrl, targetAttr, isBlob);
+      }
+      return;
+    }
+
+    if (SCHEME_RE.test(rawHref)) {
+      var scheme = rawHref.slice(0, rawHref.indexOf(':') + 1).toLowerCase();
+      if (scheme === 'file:') {
+        event.preventDefault();
+        postBlocked(rawHref);
+        return;
+      }
+      if (scheme !== 'http:' && scheme !== 'https:') {
+        return;
+      }
+      var httpUrl = parseHttpUrl(rawHref);
+      if (httpUrl) {
+        handleExternalOrSameOriginHttp(event, rawHref, httpUrl, targetAttr, false);
+      }
+      return;
+    }
+
+    var externalBase = getExternalBaseUrl();
+    if (externalBase) {
+      try {
+        var resolvedExternal = new URL(rawHref, externalBase.href);
+        if (resolvedExternal.protocol === 'http:' || resolvedExternal.protocol === 'https:') {
+          if (targetAttr !== '_blank' && isPrimaryUnmodifiedClick(event)) {
+            event.preventDefault();
+            openExternalUrl(resolvedExternal.href);
+          }
+          return;
+        }
+      } catch (err) {}
+    }
+
+    event.preventDefault();
+    postBlocked(rawHref);
+  });
+
+  // Bubble-phase submit fallback so relative/same-origin/actionless <form> submissions are blocked
+  // on browsers without Navigation API and on target="_blank" forms while preserving SPA onSubmit
+  // handlers that call event.preventDefault() and in-document method="dialog" forms.
+  window.addEventListener('submit', function(event) {
+    if (event.defaultPrevented) {
+      return;
+    }
+    var element = getTargetElement(event.target);
+    if (!element) {
+      return;
+    }
+    var form =
+      element.tagName && element.tagName.toUpperCase() === 'FORM'
+        ? element
+        : typeof element.closest === 'function'
+          ? element.closest('form')
+          : null;
+    if (!form || typeof form.getAttribute !== 'function') {
+      return;
+    }
+    var submitter = event.submitter;
+    var hasSubmitterMethod = Boolean(
+      submitter && typeof submitter.hasAttribute === 'function' && submitter.hasAttribute('formmethod')
+    );
+    var method = (
+      (hasSubmitterMethod ? submitter.getAttribute('formmethod') : form.getAttribute('method')) || ''
+    )
+      .trim()
+      .toLowerCase();
+    if (method === 'dialog') {
+      return;
+    }
+    var hasSubmitterAction = Boolean(
+      submitter && typeof submitter.hasAttribute === 'function' && submitter.hasAttribute('formaction')
+    );
+    var rawAction = (
+      (hasSubmitterAction ? submitter.getAttribute('formaction') : form.getAttribute('action')) || ''
+    ).trim();
+
+    if (PROTOCOL_RELATIVE_RE.test(rawAction)) {
+      var protoActionUrl = parseHttpUrl('https:' + rawAction);
+      if (protoActionUrl && isSameSandboxOriginHttpUrl(protoActionUrl)) {
+        event.preventDefault();
+        postBlocked(rawAction);
+      }
+      return;
+    }
+
+    if (SCHEME_RE.test(rawAction)) {
+      var actionScheme = rawAction.slice(0, rawAction.indexOf(':') + 1).toLowerCase();
+      if (actionScheme === 'file:') {
+        event.preventDefault();
+        postBlocked(rawAction);
+        return;
+      }
+      if (actionScheme !== 'http:' && actionScheme !== 'https:') {
+        return;
+      }
+      var httpActionUrl = parseHttpUrl(rawAction);
+      if (httpActionUrl && isSameSandboxOriginHttpUrl(httpActionUrl)) {
+        event.preventDefault();
+        postBlocked(rawAction);
+      }
+      return;
+    }
+
+    var externalBase = getExternalBaseUrl();
+    if (externalBase) {
+      try {
+        var resolvedAction = new URL(rawAction, externalBase.href);
+        if (
+          (resolvedAction.protocol === 'http:' || resolvedAction.protocol === 'https:') &&
+          !isSameSandboxOriginHttpUrl(resolvedAction)
+        ) {
+          return;
+        }
+      } catch (err) {}
+    }
+
+    event.preventDefault();
+    postBlocked(rawAction);
+  });
+
+  // Defense-in-depth for cross-document relative navigations that bypass click/submit (for example
+  // programmatic form.submit() or clicks whose propagation was stopped without preventDefault).
+  if (window.navigation && typeof window.navigation.addEventListener === 'function') {
+    window.navigation.addEventListener('navigate', function(event) {
+      if (
+        event.defaultPrevented ||
+        !event.cancelable ||
+        event.hashChange ||
+        event.downloadRequest ||
+        event.navigationType === 'reload'
+      ) {
+        return;
+      }
+      var dest = event.destination;
+      if (!dest || dest.sameDocument) {
+        return;
+      }
+      var destUrl = typeof dest.url === 'string' ? dest.url.trim() : '';
+      var isBlockedDest = false;
+      if (!destUrl || destUrl === 'about:blank' || destUrl === 'about:blank#blocked') {
+        isBlockedDest = true;
+      } else {
+        try {
+          var parsedDest = new URL(destUrl);
+          if (
+            parsedDest.protocol === 'file:' ||
+            ((parsedDest.protocol === 'http:' || parsedDest.protocol === 'https:') &&
+              isSameSandboxOriginHttpUrl(parsedDest)) ||
+            isCurrentBlobDocumentUrl(parsedDest)
+          ) {
+            isBlockedDest = true;
+          }
+        } catch (err) {
+          isBlockedDest = true;
+        }
+      }
+      if (!isBlockedDest) {
+        return;
+      }
+      event.preventDefault();
+      var sourceEl = event.sourceElement;
+      var reportedHref = '';
+      if (sourceEl && typeof sourceEl.getAttribute === 'function') {
+        reportedHref = (
+          sourceEl.getAttribute('formaction') ||
+          sourceEl.getAttribute('href') ||
+          sourceEl.getAttribute('action') ||
+          ''
+        ).trim();
+        if (!reportedHref && sourceEl.form && typeof sourceEl.form.getAttribute === 'function') {
+          reportedHref = (sourceEl.form.getAttribute('action') || '').trim();
+        }
+      }
+      if (
+        !reportedHref &&
+        destUrl &&
+        destUrl.charAt(0) !== ':' &&
+        destUrl.indexOf('blob:') !== 0 &&
+        destUrl !== 'about:blank' &&
+        destUrl !== 'about:blank#blocked'
+      ) {
+        reportedHref = destUrl;
+      }
+      postBlocked(reportedHref);
+    });
+  }
+})();</script>
+<script data-bard-client-injected="true" data-gemini-inline-edit="true">(function() {
+  if (typeof document === 'undefined' || typeof window === 'undefined') {
+    return;
+  }
+  document.addEventListener('input', function(event) {
+    var target = event.target;
+    if (
+      target &&
+      (target.isContentEditable === true ||
+        (typeof target.hasAttribute === 'function' && target.hasAttribute('contenteditable')))
+    ) {
+      if (!document.documentElement) {
+        return;
+      }
+      var clonedDoc = document.cloneNode(true);
+      var injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      for (var i = 0; i < injectedScripts.length; i++) {
+        if (injectedScripts[i].parentNode) {
+          injectedScripts[i].parentNode.removeChild(injectedScripts[i]);
+        }
+      }
+      window.parent.postMessage(
+        {
+          type: 'inlineEdit',
+          html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+        },
+        '*'
+      );
+    }
+  });
+})();</script>
+<script data-bard-client-injected="true">(function() {
+  if (typeof document === 'undefined' || typeof window === 'undefined') {
+    return;
+  }
+  var OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"][aria-expanded="true"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (var cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    var candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (var i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (err) {}
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0;
+  }
+
+  function hasTextSelection() {
+    var selection = typeof window.getSelection === 'function' ? window.getSelection() : null;
+    return Boolean(selection) && !selection.isCollapsed && String(selection.toString()).trim().length > 0;
+  }
+
+  function isPlainEscape(event) {
+    return event.key === 'Escape' &&
+      !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey &&
+      !event.isComposing && !event.repeat && event.keyCode !== 229;
+  }
+
+  var blockedOnCapture = false;
+  window.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') {
+      blockedOnCapture =
+        hasOpenOverlay() || isNonEmptySearchInput(event.target) || hasTextSelection();
+    }
+  }, { capture: true });
+
+  window.addEventListener('keydown', function(event) {
+    if (!isPlainEscape(event) || event.defaultPrevented || blockedOnCapture) {
+      return;
+    }
+    setTimeout(function() {
+      if (event.defaultPrevented) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'escapeKey' }, '*');
+      }
+    }, 0);
+  });
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hearth Tracker v2 — With Project Notes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
   <style>
     :root {
       --primary: #2563EB;
@@ -1048,6 +1710,118 @@
     .toast.success { background: #166534; }
     .toast.error { background: #991B1B; }
 
+    /* Project Notes */
+    .note-form-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 150px 150px;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .note-input,
+    .note-select,
+    .note-textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+    .note-input:focus,
+    .note-select:focus,
+    .note-textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+    .note-textarea {
+      resize: vertical;
+      min-height: 78px;
+      line-height: 1.5;
+    }
+    .note-form-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .notes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .note-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s ease;
+    }
+    .note-card.pinned {
+      border-color: var(--primary-border);
+      border-left: 3px solid var(--primary);
+      background: #FCFDFE;
+    }
+    .note-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .note-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .note-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .note-title {
+      margin: 0 0 4px 0;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .note-body {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-2);
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.55;
+    }
+    .note-meta {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .badge-cat-idea { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
+    .badge-cat-reminder { background: var(--warning-soft); color: var(--warning); border-color: var(--warning-border); }
+    .badge-cat-bug { background: var(--error-soft); color: var(--error); border-color: var(--error-border); }
+    .badge-cat-polish { background: var(--success-soft); color: var(--success); border-color: var(--success-border); }
+    .badge-cat-general { background: var(--surface-3); color: var(--text-2); border-color: var(--border); }
+    .badge-pinned { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
+    @media (max-width: 720px) {
+      .note-form-row { grid-template-columns: 1fr; }
+    }
+
     /* Empty state */
     .empty-state {
       text-align: center;
@@ -1107,7 +1881,7 @@
       </div>
     </div>
     <nav class="nav-tabs" role="tablist" aria-label="Tracker Views">
-      <button class="nav-tab active" data-tab="roadmap" role="tab" aria-selected="true" type="button">
+      <button class="nav-tab" data-tab="roadmap" role="tab" aria-selected="false" type="button">
         <span>Overview &amp; Roadmap</span>
         <span class="tab-badge" id="tabBadgeChunks">0/11</span>
       </button>
@@ -1119,7 +1893,11 @@
         <span>Live GitHub Feed</span>
         <span class="tab-badge" id="tabBadgeCommits">0</span>
       </button>
-      <button class="nav-tab" data-tab="host" role="tab" aria-selected="false" type="button">
+      <button class="nav-tab" data-tab="notes" role="tab" aria-selected="false" type="button">
+        <span>Notes</span>
+        <span class="tab-badge" id="tabBadgeNotes">0</span>
+      </button>
+      <button class="nav-tab active" data-tab="host" role="tab" aria-selected="true" type="button">
         <span>Host &amp; Setup</span>
       </button>
     </nav>
@@ -1129,7 +1907,7 @@
     <div id="globalBanner"></div>
 
     <!-- VIEW 1: OVERVIEW & ROADMAP -->
-    <section class="view-panel active" id="view-roadmap">
+    <section class="view-panel" id="view-roadmap">
       <div class="kpi-grid">
         <div class="kpi-card">
           <div class="kpi-label"><span>Overall Progress</span><span id="kpiPctText">0%</span></div>
@@ -1139,14 +1917,14 @@
         </div>
         <div class="kpi-card">
           <div class="kpi-label"><span>Acceptance Checks</span><span id="kpiCheckPct">0%</span></div>
-          <div class="kpi-value" id="kpiCheckCount">0 / 0</div>
+          <div class="kpi-value" id="kpiCheckCount">0 / 48</div>
           <div class="kpi-sub">Manual &amp; verified items</div>
           <div class="progress-bar"><div class="progress-fill" id="kpiCheckBar" style="width:0%"></div></div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label"><span>Matched Commits</span><span>GitHub</span></div>
           <div class="kpi-value" id="kpiCommits">0</div>
-          <div class="kpi-sub" id="kpiCommitsSub">Local mode (no repo linked)</div>
+          <div class="kpi-sub" id="kpiCommitsSub">Connect repo to auto-match</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label"><span>Repo Memory</span><span>3 Files</span></div>
@@ -1155,12 +1933,12 @@
         </div>
       </div>
 
-      <div id="whatsNextContainer"></div>
+      <div id="whatsNextContainer"><div class="next-card"><div style="min-width:0;flex:1 1 300px;"><div class="next-eyebrow">What's Next · C0</div><h2 class="next-title">Repo Setup, Expo + TS + NativeWind &amp; 3-File Repo Memory</h2><p class="next-meta">Bootstrap the Expo TypeScript app, Inter font, Hearth design tokens, and persistent AI context files.</p></div><div class="next-actions"><button class="btn btn-primary" id="btnNextCopyPrompt" type="button">Copy AI Prompt</button><button class="btn" id="btnNextJump" type="button">Jump to [C0]</button><button class="btn btn-soft" id="btnNextMarkDone" type="button">Mark Done</button></div></div></div>
 
       <div class="toolbar">
         <div class="search-box">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-          <input type="text" id="chunkSearch" placeholder="Search chunks, screens, tables, files..." />
+          <input type="text" id="chunkSearch" placeholder="Search chunks, screens, tables, files...">
         </div>
         <div class="filter-group">
           <button class="pill-btn active" data-filter="all" type="button">All (11)</button>
@@ -1173,7 +1951,55 @@
         </div>
       </div>
 
-      <div class="timeline" id="chunkTimeline"></div>
+      <div class="timeline" id="chunkTimeline"><div class="chunk-item status-next" id="chunk-card-C0"><div class="chunk-rail"><div class="chunk-node">C0</div><div class="chunk-line"></div></div><div class="chunk-card open"><div class="chunk-header" data-toggle-chunk="C0"><div class="chunk-header-left"><div class="chunk-title-row"><span class="badge badge-mono badge-pending">[C0]</span><h3 class="chunk-title">Repo Setup, Expo + TS + NativeWind &amp; 3-File Repo Memory</h3><span class="badge badge-next">Next Up</span></div><p class="chunk-summary">Bootstrap the Expo TypeScript app, Inter font, Hearth design tokens, and persistent AI context files.</p><div class="chunk-meta-row"><span class="badge badge-screen">Design Tokens (all screens)</span></div></div><div class="chunk-header-right"><span class="badge badge-pending">0/5</span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></div></div><div class="chunk-body"><div class="chunk-grid"><div class="sub-box"><h4>Goal &amp; Scope Boundary</h4><ul><li><span class="scope-label scope-in">IN</span>Expo SDK + TypeScript strict mode + Expo Router setup</li><li><span class="scope-label scope-in">IN</span>NativeWind / Gluestack UI configured with Hearth palette (#2563EB, #EFF6FF, #16A34A, #D97706, #DC2626, #F8FAFC, #E2E8F0, #CBD5E1, #0F172A, #475569)</li><li><span class="scope-label scope-in">IN</span>Load Inter font family via @expo-google-fonts/inter and default CAD currency helper</li><li><span class="scope-label scope-in">IN</span>Create PROJECT_SPEC.md, STATE.md, and CONTRACTS.md in repo root</li><li><span class="scope-label scope-out">OUT</span>No Supabase queries or auth screens yet</li><li><span class="scope-label scope-out">OUT</span>No bottom tab navigation or feature UI yet</li><li><span class="scope-label scope-out">OUT</span>No gradients, glassmorphism, or dark mode clutter</li></ul></div><div class="sub-box"><h4>Dependencies &amp; Files</h4><p style="margin:0 0 6px 0;font-size:12.5px;color:var(--text-2);"><strong>Depends On:</strong> None (Starting point)</p><p style="margin:0 0 10px 0;font-size:12.5px;color:var(--text-2);"><strong>Feeds Into:</strong> [C1] Supabase Auth &amp; Schema, [C2] Navigation Shell</p><div class="file-chips"><span class="file-chip">package.json</span><span class="file-chip">tailwind.config.js</span><span class="file-chip">app/_layout.tsx</span><span class="file-chip">src/theme/tokens.ts</span><span class="file-chip">src/utils/currency.ts</span><span class="file-chip">PROJECT_SPEC.md</span><span class="file-chip">STATE.md</span><span class="file-chip">CONTRACTS.md</span></div></div></div><div class="sub-box"><h4><span>Done When Checklist</span><span>0 / 5 checked</span></h4><div class="checklist"><label class="check-row"><input type="checkbox" data-check-key="C0:0"><span>App boots cleanly on Expo Go / simulator with Inter font rendered</span></label><label class="check-row"><input type="checkbox" data-check-key="C0:1"><span>All Hearth palette tokens exported from src/theme/tokens.ts</span></label><label class="check-row"><input type="checkbox" data-check-key="C0:2"><span>formatCAD(amount) formats amounts in Canadian Dollars (e.g. $1,250.00 CAD)</span></label><label class="check-row"><input type="checkbox" data-check-key="C0:3"><span>PROJECT_SPEC.md, STATE.md, and CONTRACTS.md committed in repo root</span></label><label class="check-row"><input type="checkbox" data-check-key="C0:4"><span>TypeScript check (npx tsc --noEmit) passes with zero errors</span></label></div></div><div class="prompt-box"><div class="prompt-head"><span>AI Coding Prompt Starter (Cline / GitHub Copilot Free)</span><button class="btn btn-xs btn-primary" data-copy-prompt="C0" type="button">Copy Prompt</button></div><pre class="prompt-pre">Read PROJECT_SPEC.md, STATE.md, and CONTRACTS.md if they exist (otherwise create them first). We are starting Chunk [C0] of Hearth — Solo OS.
+
+Goal: Set up Expo + TypeScript (strict) + Expo Router + NativeWind/Gluestack UI, load Inter font, define our exact Hearth utilitarian tokens (#2563EB primary, #EFF6FF soft, #16A34A success, #D97706 amber, #DC2626 red, #FFFFFF surface, #F8FAFC secondary, #E2E8F0 hairline, #CBD5E1 strong border, #0F172A / #475569 text), and add a formatCAD helper.
+
+Do NOT build Supabase auth or tab screens yet.
+
+When finished: run npx tsc --noEmit, update STATE.md (mark [C0] done and list files created), and commit with prefix "[C0] setup expo, nativewind, tokens, and 3-file repo memory".</pre></div><div class="chunk-footer"><div style="font-size:12px;color:var(--text-muted);">Commit tag format: <code>[C0] short description</code></div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-sm btn-success" data-manual-toggle="C0" type="button">✓ Mark Chunk Done</button></div></div></div></div></div><div class="chunk-item status-pending" id="chunk-card-C1"><div class="chunk-rail"><div class="chunk-node">C1</div><div class="chunk-line"></div></div><div class="chunk-card"><div class="chunk-header" data-toggle-chunk="C1"><div class="chunk-header-left"><div class="chunk-title-row"><span class="badge badge-mono badge-pending">[C1]</span><h3 class="chunk-title">Supabase Auth, Core Database Schema &amp; Shared TypeScript Contracts</h3><span class="badge badge-pending">Not Started</span></div><p class="chunk-summary">Stand up Supabase client, email/magic-link auth, all 11 relational tables with RLS, and strict shared TS contracts.</p><div class="chunk-meta-row"><span class="badge badge-screen">Auth Gate (pre-Onboarding)</span><span class="badge badge-table">profiles</span><span class="badge badge-table">home_profile</span><span class="badge badge-table">tasks</span><span class="badge badge-table">task_logs</span><span class="badge badge-table">+7 tables</span></div></div><div class="chunk-header-right"><span class="badge badge-pending">0/5</span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></div></div><div class="chunk-body"><div class="chunk-grid"><div class="sub-box"><h4>Goal &amp; Scope Boundary</h4><ul><li><span class="scope-label scope-in">IN</span>Supabase client configured via EXPO_PUBLIC_SUPABASE_URL &amp; EXPO_PUBLIC_SUPABASE_ANON_KEY with AsyncStorage session persistence</li><li><span class="scope-label scope-in">IN</span>Single SQL migration creating all 11 tables with exact FK links and RLS (auth.uid() = user_id)</li><li><span class="scope-label scope-in">IN</span>Shared TypeScript interfaces in src/types/contracts.ts and mirrored in CONTRACTS.md</li><li><span class="scope-label scope-in">IN</span>AuthContext hook (useAuth) providing session, signIn, signUp, signOut</li><li><span class="scope-label scope-out">OUT</span>No feature CRUD screens yet</li><li><span class="scope-label scope-out">OUT</span>No Supabase Storage uploads yet (deferred to [C9])</li><li><span class="scope-label scope-out">OUT</span>No push notifications yet (deferred to [C10])</li></ul></div><div class="sub-box"><h4>Dependencies &amp; Files</h4><p style="margin:0 0 6px 0;font-size:12.5px;color:var(--text-2);"><strong>Depends On:</strong> [C0] Repo Setup &amp; Design Tokens</p><p style="margin:0 0 10px 0;font-size:12.5px;color:var(--text-2);"><strong>Feeds Into:</strong> [C2] Nav Shell auth guard, [C3]–[C10] all data modules</p><div class="file-chips"><span class="file-chip">src/lib/supabase.ts</span><span class="file-chip">src/context/AuthContext.tsx</span><span class="file-chip">src/types/contracts.ts</span><span class="file-chip">supabase/migrations/001_initial_schema.sql</span><span class="file-chip">CONTRACTS.md</span><span class="file-chip">STATE.md</span></div></div></div><div class="sub-box"><h4><span>Done When Checklist</span><span>0 / 5 checked</span></h4><div class="checklist"><label class="check-row"><input type="checkbox" data-check-key="C1:0"><span>All 11 tables created with proper foreign keys (user_id, home_profile, task_id, bill_id)</span></label><label class="check-row"><input type="checkbox" data-check-key="C1:1"><span>RLS enabled on every table with SELECT/INSERT/UPDATE/DELETE scoped to auth.uid()</span></label><label class="check-row"><input type="checkbox" data-check-key="C1:2"><span>src/types/contracts.ts matches SQL schema 1-to-1 and is summarized in CONTRACTS.md</span></label><label class="check-row"><input type="checkbox" data-check-key="C1:3"><span>Sign in / sign up / sign out persists session across app reloads</span></label><label class="check-row"><input type="checkbox" data-check-key="C1:4"><span>No secrets or service_role keys committed to git</span></label></div></div><div class="prompt-box"><div class="prompt-head"><span>AI Coding Prompt Starter (Cline / GitHub Copilot Free)</span><button class="btn btn-xs btn-primary" data-copy-prompt="C1" type="button">Copy Prompt</button></div><pre class="prompt-pre">Read PROJECT_SPEC.md, STATE.md, and CONTRACTS.md first. Execute Chunk [C1] of Hearth — Solo OS.
+
+Goal: Configure Supabase client with AsyncStorage, create AuthContext, and write supabase/migrations/001_initial_schema.sql defining all 11 tables (profiles, home_profile, tasks, task_logs, calendar_events, budget_bills, expenses, notes, consumables, documents, emergency_card) with exact foreign keys and RLS policies (auth.uid() = user_id). Mirror all row/insert/update interfaces in src/types/contracts.ts and CONTRACTS.md.
+
+Do NOT build feature UI screens yet.
+
+When finished: verify tsc passes, update CONTRACTS.md and STATE.md, and commit with prefix "[C1] supabase auth, 11-table schema, rls, and contracts".</pre></div><div class="chunk-footer"><div style="font-size:12px;color:var(--text-muted);">Commit tag format: <code>[C1] short description</code></div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-sm btn-success" data-manual-toggle="C1" type="button">✓ Mark Chunk Done</button></div></div></div></div></div><div class="chunk-item status-pending" id="chunk-card-C2"><div class="chunk-rail"><div class="chunk-node">C2</div><div class="chunk-line"></div></div><div class="chunk-card"><div class="chunk-header" data-toggle-chunk="C2"><div class="chunk-header-left"><div class="chunk-title-row"><span class="badge badge-mono badge-pending">[C2]</span><h3 class="chunk-title">Navigation Shell, 5-Tab Bar, Stack Fixes &amp; UI Primitives</h3><span class="badge badge-pending">Not Started</span></div><p class="chunk-summary">Build the Expo Router skeleton for all 13 finalized screens, centered blue + FAB, back links, and reusable primitives.</p><div class="chunk-meta-row"><span class="badge badge-screen">#2 Today</span><span class="badge badge-screen">#3 Quick Create (trigger)</span><span class="badge badge-screen">#7/#8 Plan</span><span class="badge badge-screen">#9 Budget</span><span class="badge badge-screen">#11 More</span><span class="badge badge-screen">#12 Settings</span><span class="badge badge-screen">#13 Profile</span><span class="badge badge-table">profiles</span><span class="badge badge-table">home_profile</span></div></div><div class="chunk-header-right"><span class="badge badge-pending">0/5</span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></div></div><div class="chunk-body"><div class="chunk-grid"><div class="sub-box"><h4>Goal &amp; Scope Boundary</h4><ul><li><span class="scope-label scope-in">IN</span>5-tab bottom bar: Today, Plan, centered blue + Quick Create trigger, Budget, More</li><li><span class="scope-label scope-in">IN</span>Stack routes for More sub-screens (Supplies, Notes, Vault, Safety &amp; ICE Card) with &lt; More back headers</li><li><span class="scope-label scope-in">IN</span>Settings gear icon on Today and More headers → /settings</li><li><span class="scope-label scope-in">IN</span>EXPLICIT FIX: Add missing &lt; Back arrow to Settings (#12) header and support hidden tab bar to match Profile (#13)</li><li><span class="scope-label scope-in">IN</span>Profile sub-page route (/settings/profile) with &lt; Settings header and hidden bottom tab bar</li><li><span class="scope-label scope-in">IN</span>Reusable UI primitives: Card, HairlineRow, StatusBadge, EnergyPill, EmptyState, ScreenHeader</li><li><span class="scope-label scope-out">OUT</span>No live CRUD forms yet (placeholder views acceptable for unbuilt chunks)</li><li><span class="scope-label scope-out">OUT</span>No Quick Create sheet actions yet (wired in [C7])</li></ul></div><div class="sub-box"><h4>Dependencies &amp; Files</h4><p style="margin:0 0 6px 0;font-size:12.5px;color:var(--text-2);"><strong>Depends On:</strong> [C1] Supabase Auth &amp; Contracts</p><p style="margin:0 0 10px 0;font-size:12.5px;color:var(--text-2);"><strong>Feeds Into:</strong> [C3] Onboarding, [C4]–[C10] all feature screens</p><div class="file-chips"><span class="file-chip">app/(tabs)/_layout.tsx</span><span class="file-chip">app/(tabs)/today.tsx</span><span class="file-chip">app/(tabs)/plan.tsx</span><span class="file-chip">app/(tabs)/budget.tsx</span><span class="file-chip">app/(tabs)/more.tsx</span><span class="file-chip">app/more/supplies.tsx</span><span class="file-chip">app/more/notes.tsx</span><span class="file-chip">app/more/vault.tsx</span><span class="file-chip">app/more/ice.tsx</span><span class="file-chip">app/settings/index.tsx</span><span class="file-chip">app/settings/profile.tsx</span><span class="file-chip">src/components/ui/Primitives.tsx</span></div></div></div><div class="sub-box"><h4><span>Done When Checklist</span><span>0 / 5 checked</span></h4><div class="checklist"><label class="check-row"><input type="checkbox" data-check-key="C2:0"><span>Centered blue #2563EB + FAB sits cleanly inside 5-tab bar without clipping</span></label><label class="check-row"><input type="checkbox" data-check-key="C2:1"><span>All 13 finalized Stitch screen routes exist and navigate cleanly without dead links</span></label><label class="check-row"><input type="checkbox" data-check-key="C2:2"><span>Settings (#12) includes the &lt; Back arrow and hidden tab bar option matching Profile (#13)</span></label><label class="check-row"><input type="checkbox" data-check-key="C2:3"><span>More sub-screens show &lt; More back button consistently</span></label><label class="check-row"><input type="checkbox" data-check-key="C2:4"><span>Auth redirect sends unauthenticated users to login and un-onboarded users to Onboarding</span></label></div></div><div class="prompt-box"><div class="prompt-head"><span>AI Coding Prompt Starter (Cline / GitHub Copilot Free)</span><button class="btn btn-xs btn-primary" data-copy-prompt="C2" type="button">Copy Prompt</button></div><pre class="prompt-pre">Read PROJECT_SPEC.md, STATE.md, and CONTRACTS.md first. Execute Chunk [C2] of Hearth — Solo OS.
+
+Goal: Build the Expo Router navigation shell with the 5-tab bar (Today, Plan, centered blue + Quick Create trigger, Budget, More), stack routes for Supplies/Notes/Vault/ICE (&lt; More back links), Settings gear icons on Today and More, and Profile (/settings/profile, &lt; Settings, hidden tab bar). IMPORTANT FIX: Add the missing &lt; Back arrow to Settings (#12) and allow hiding the bottom tab bar to match Profile (#13). Build reusable Hearth UI primitives (Card, Badge, EnergyPill, ScreenHeader, EmptyState).
+
+When finished: verify every route navigates cleanly, update STATE.md, and commit with prefix "[C2] nav shell, 5-tab bar, settings back fix, and ui primitives".</pre></div><div class="chunk-footer"><div style="font-size:12px;color:var(--text-muted);">Commit tag format: <code>[C2] short description</code></div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-sm btn-success" data-manual-toggle="C2" type="button">✓ Mark Chunk Done</button></div></div></div></div></div><div class="chunk-item status-pending" id="chunk-card-C3"><div class="chunk-rail"><div class="chunk-node">C3</div><div class="chunk-line"></div></div><div class="chunk-card"><div class="chunk-header" data-toggle-chunk="C3"><div class="chunk-header-left"><div class="chunk-title-row"><span class="badge badge-mono badge-pending">[C3]</span><h3 class="chunk-title">Onboarding — Home Setup (30-Second Wizard &amp; Auto-Seed)</h3><span class="badge badge-pending">Not Started</span></div><p class="chunk-summary">Implement Screen #1 wizard capturing home type, laundry, and pets to persist home_profile and seed starter tasks &amp; supplies.</p><div class="chunk-meta-row"><span class="badge badge-screen">#1 Onboarding — Home Setup</span><span class="badge badge-table">home_profile</span><span class="badge badge-table">tasks</span><span class="badge badge-table">consumables</span></div></div><div class="chunk-header-right"><span class="badge badge-pending">0/4</span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></div></div><div class="chunk-body"><div class="chunk-grid"><div class="sub-box"><h4>Goal &amp; Scope Boundary</h4><ul><li><span class="scope-label scope-in">IN</span>3-step 30-second Home Setup wizard: (1) Home type (Apartment/Condo/House), (2) Laundry setup (In-unit/Shared/Offsite), (3) Pets (None/Cat/Dog/Other)</li><li><span class="scope-label scope-in">IN</span>Persist answers to home_profile with onboarding_completed = true</li><li><span class="scope-label scope-in">IN</span>Idempotent starter seeder inserting relevant starter tasks and consumables based on answers</li><li><span class="scope-label scope-in">IN</span>Redirect to Today (#2) upon completion; editable later from Settings (#12)</li><li><span class="scope-label scope-out">OUT</span>No complex multi-room inventory builder</li><li><span class="scope-label scope-out">OUT</span>No calendar events or budget bills seeded automatically</li></ul></div><div class="sub-box"><h4>Dependencies &amp; Files</h4><p style="margin:0 0 6px 0;font-size:12.5px;color:var(--text-2);"><strong>Depends On:</strong> [C2] Navigation Shell &amp; UI Primitives</p><p style="margin:0 0 10px 0;font-size:12.5px;color:var(--text-2);"><strong>Feeds Into:</strong> [C4] Tasks Engine &amp; Today View, [C8] Supplies</p><div class="file-chips"><span class="file-chip">app/onboarding/index.tsx</span><span class="file-chip">src/features/onboarding/seedStarterData.ts</span><span class="file-chip">src/features/onboarding/useHomeProfile.ts</span></div></div></div><div class="sub-box"><h4><span>Done When Checklist</span><span>0 / 4 checked</span></h4><div class="checklist"><label class="check-row"><input type="checkbox" data-check-key="C3:0"><span>Completing the 3 steps persists a row in home_profile with onboarding_completed = true</span></label><label class="check-row"><input type="checkbox" data-check-key="C3:1"><span>Starter tasks and consumables match selected home type, laundry, and pet options</span></label><label class="check-row"><input type="checkbox" data-check-key="C3:2"><span>Running the seeder twice does not duplicate rows (idempotent guard)</span></label><label class="check-row"><input type="checkbox" data-check-key="C3:3"><span>After finishing, app routes straight to Today (#2) and stays there on relaunch</span></label></div></div><div class="prompt-box"><div class="prompt-head"><span>AI Coding Prompt Starter (Cline / GitHub Copilot Free)</span><button class="btn btn-xs btn-primary" data-copy-prompt="C3" type="button">Copy Prompt</button></div><pre class="prompt-pre">Read PROJECT_SPEC.md, STATE.md, and CONTRACTS.md first. Execute Chunk [C3] of Hearth — Solo OS.
+
+Goal: Implement Screen #1 Onboarding — Home Setup (30-second 3-step wizard: home type, laundry, pets). Persist to Supabase home_profile and run an idempotent seeder to populate starter tasks and consumables matching the user's selections. Route to Today (#2) when complete.
+
+When finished: verify tsc + duplicate-seed safety, update STATE.md, and commit with prefix "[C3] onboarding home setup wizard and starter seeder".</pre></div><div class="chunk-footer"><div style="font-size:12px;color:var(--text-muted);">Commit tag format: <code>[C3] short description</code></div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-sm btn-success" data-manual-toggle="C3" type="button">✓ Mark Chunk Done</button></div></div></div></div></div><div class="chunk-item status-pending" id="chunk-card-C4"><div class="chunk-rail"><div class="chunk-node">C4</div><div class="chunk-line"></div></div><div class="chunk-card"><div class="chunk-header" data-toggle-chunk="C4"><div class="chunk-header-left"><div class="chunk-title-row"><span class="badge badge-mono badge-pending">[C4]</span><h3 class="chunk-title">Tasks Engine, Energy Filter &amp; Today / Plan — Tasks Views</h3><span class="badge badge-pending">Not Started</span></div><p class="chunk-summary">Wire core daily loop across Screen #2 (Today) and Screen #7 (Plan — Tasks) with Low/Medium/High energy filtering and task_logs.</p><div class="chunk-meta-row"><span class="badge badge-screen">#2 Today</span><span class="badge badge-screen">#7 Plan — Tasks View</span><span class="badge badge-table">tasks</span><span class="badge badge-table">task_logs</span><span class="badge badge-table">home_profile</span></div></div><div class="chunk-header-right"><span class="badge badge-pending">0/4</span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></div></div><div class="chunk-body"><div class="chunk-grid"><div class="sub-box"><h4>Goal &amp; Scope Boundary</h4><ul><li><span class="scope-label scope-in">IN</span>Today (#2): Low / Medium / High energy filter chips, daily task list, complete/undo toggling writing to task_logs</li><li><span class="scope-label scope-in">IN</span>Placeholder slot on Today (#2) for "Next upcoming bill" (wired live in [C6])</li><li><span class="scope-label scope-in">IN</span>Plan — Tasks (#7): segmented control with Today, Upcoming, Recurring tabs + shared energy filter</li><li><span class="scope-label scope-in">IN</span>Recurring task helper that computes next due_date on completion</li><li><span class="scope-label scope-out">OUT</span>No Calendar monthly grid yet (built in [C5])</li><li><span class="scope-label scope-out">OUT</span>No Quick Create bottom sheet yet (built in [C7])</li></ul></div><div class="sub-box"><h4>Dependencies &amp; Files</h4><p style="margin:0 0 6px 0;font-size:12.5px;color:var(--text-2);"><strong>Depends On:</strong> [C3] Onboarding seeded tasks</p><p style="margin:0 0 10px 0;font-size:12.5px;color:var(--text-2);"><strong>Feeds Into:</strong> [C5] Calendar Unified Agenda, [C7] Quick Create (New Task)</p><div class="file-chips"><span class="file-chip">app/(tabs)/today.tsx</span><span class="file-chip">app/(tabs)/plan.tsx</span><span class="file-chip">src/features/tasks/useTasks.ts</span><span class="file-chip">src/features/tasks/TaskRow.tsx</span><span class="file-chip">src/features/tasks/EnergyFilterBar.tsx</span></div></div></div><div class="sub-box"><h4><span>Done When Checklist</span><span>0 / 4 checked</span></h4><div class="checklist"><label class="check-row"><input type="checkbox" data-check-key="C4:0"><span>Energy filter (All / Low / Medium / High) filters both Today and Plan — Tasks smoothly</span></label><label class="check-row"><input type="checkbox" data-check-key="C4:1"><span>Completing a task updates status immediately and writes a timestamped row in task_logs</span></label><label class="check-row"><input type="checkbox" data-check-key="C4:2"><span>Recurring tasks advance to their next due_date cleanly upon completion</span></label><label class="check-row"><input type="checkbox" data-check-key="C4:3"><span>Today displays empty-state calm message when no tasks match the selected energy level</span></label></div></div><div class="prompt-box"><div class="prompt-head"><span>AI Coding Prompt Starter (Cline / GitHub Copilot Free)</span><button class="btn btn-xs btn-primary" data-copy-prompt="C4" type="button">Copy Prompt</button></div><pre class="prompt-pre">Read PROJECT_SPEC.md, STATE.md, and CONTRACTS.md first. Execute Chunk [C4] of Hearth — Solo OS.
+
+Goal: Build the Tasks Engine powering Screen #2 (Today) and Screen #7 (Plan — Tasks View). Implement Low/Medium/High energy filter pills, completion toggles that log to task_logs, recurring due-date advancement, and Today/Upcoming/Recurring segments in Plan. Keep a clean slot on Today for "Next upcoming bill" (wired in [C6]).
+
+When finished: verify CRUD + energy filtering, update STATE.md, and commit with prefix "[C4] tasks engine, energy filter, today and plan tasks views".</pre></div><div class="chunk-footer"><div style="font-size:12px;color:var(--text-muted);">Commit tag format: <code>[C4] short description</code></div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-sm btn-success" data-manual-toggle="C4" type="button">✓ Mark Chunk Done</button></div></div></div></div></div><div class="chunk-item status-pending" id="chunk-card-C5"><div class="chunk-rail"><div class="chunk-node">C5</div><div class="chunk-line"></div></div><div class="chunk-card"><div class="chunk-header" data-toggle-chunk="C5"><div class="chunk-header-left"><div class="chunk-title-row"><span class="badge badge-mono badge-pending">[C5]</span><h3 class="chunk-title">Calendar Events &amp; Unified Monthly Agenda</h3><span class="badge badge-pending">Not Started</span></div><p class="chunk-summary">Build Screen #8 (Plan — Calendar View) with a monthly dot grid merging tasks, calendar_events, and bill due dates.</p><div class="chunk-meta-row"><span class="badge badge-screen">#8 Plan — Calendar View</span><span class="badge badge-table">calendar_events</span><span class="badge badge-table">tasks</span><span class="badge badge-table">budget_bills</span></div></div><div class="chunk-header-right"><span class="badge badge-pending">0/4</span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></div></div><div class="chunk-body"><div class="chunk-grid"><div class="sub-box"><h4>Goal &amp; Scope Boundary</h4><ul><li><span class="scope-label scope-in">IN</span>Segmented toggle inside Plan switching between Tasks (#7) and Calendar (#8)</li><li><span class="scope-label scope-in">IN</span>Monthly calendar grid showing colored dot indicators: Tasks (Blue), Events (Slate/Amber), Bills Due (Green/Red)</li><li><span class="scope-label scope-in">IN</span>Selected-day agenda list aggregating tasks, calendar_events, and budget_bills due that day</li><li><span class="scope-label scope-in">IN</span>Respects Start of Week preference (Sun/Mon) from settings</li><li><span class="scope-label scope-out">OUT</span>No external Google/Apple Calendar sync</li><li><span class="scope-label scope-out">OUT</span>No bill creation/payment UI yet (built in [C6])</li></ul></div><div class="sub-box"><h4>Dependencies &amp; Files</h4><p style="margin:0 0 6px 0;font-size:12.5px;color:var(--text-2);"><strong>Depends On:</strong> [C4] Tasks Engine</p><p style="margin:0 0 10px 0;font-size:12.5px;color:var(--text-2);"><strong>Feeds Into:</strong> [C6] Budget bill due dots, [C7] Quick Create (New Event)</p><div class="file-chips"><span class="file-chip">src/features/calendar/useCalendarAgenda.ts</span><span class="file-chip">src/features/calendar/MonthGrid.tsx</span><span class="file-chip">src/features/calendar/AgendaList.tsx</span><span class="file-chip">app/(tabs)/plan.tsx</span></div></div></div><div class="sub-box"><h4><span>Done When Checklist</span><span>0 / 4 checked</span></h4><div class="checklist"><label class="check-row"><input type="checkbox" data-check-key="C5:0"><span>Tapping any date highlights the day and displays matching tasks, events, and bills</span></label><label class="check-row"><input type="checkbox" data-check-key="C5:1"><span>Dot indicators accurately reflect item types present on each calendar date</span></label><label class="check-row"><input type="checkbox" data-check-key="C5:2"><span>Month navigation (Prev / Next / Today jump) works cleanly across year boundaries</span></label><label class="check-row"><input type="checkbox" data-check-key="C5:3"><span>Agenda handles empty days gracefully without layout shifts</span></label></div></div><div class="prompt-box"><div class="prompt-head"><span>AI Coding Prompt Starter (Cline / GitHub Copilot Free)</span><button class="btn btn-xs btn-primary" data-copy-prompt="C5" type="button">Copy Prompt</button></div><pre class="prompt-pre">Read PROJECT_SPEC.md, STATE.md, and CONTRACTS.md first. Execute Chunk [C5] of Hearth — Solo OS.
+
+Goal: Implement Screen #8 (Plan — Calendar View) inside the Plan tab. Create a clean monthly calendar grid with dot indicators merging tasks, calendar_events, and budget_bills due dates, plus a selected-day agenda below. Respect Sunday/Monday start-of-week preference.
+
+When finished: verify date aggregation across months, update STATE.md, and commit with prefix "[C5] calendar events and unified monthly agenda".</pre></div><div class="chunk-footer"><div style="font-size:12px;color:var(--text-muted);">Commit tag format: <code>[C5] short description</code></div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-sm btn-success" data-manual-toggle="C5" type="button">✓ Mark Chunk Done</button></div></div></div></div></div><div class="chunk-item status-pending" id="chunk-card-C6"><div class="chunk-rail"><div class="chunk-node">C6</div><div class="chunk-line"></div></div><div class="chunk-card"><div class="chunk-header" data-toggle-chunk="C6"><div class="chunk-header-left"><div class="chunk-title-row"><span class="badge badge-mono badge-pending">[C6]</span><h3 class="chunk-title">Budget, Upcoming Bills &amp; Expenses (CAD)</h3><span class="badge badge-pending">Not Started</span></div><p class="chunk-summary">Implement Screen #9 (Budget) with CAD summary card, Mark Paid → green ✓ Paid badge, syncing to Today and Calendar.</p><div class="chunk-meta-row"><span class="badge badge-screen">#9 Budget</span><span class="badge badge-screen">#2 Today (bill card)</span><span class="badge badge-screen">#8 Calendar (bill dots)</span><span class="badge badge-table">budget_bills</span><span class="badge badge-table">expenses</span></div></div><div class="chunk-header-right"><span class="badge badge-pending">0/4</span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></div></div><div class="chunk-body"><div class="chunk-grid"><div class="sub-box"><h4>Goal &amp; Scope Boundary</h4><ul><li><span class="scope-label scope-in">IN</span>Monthly CAD summary card showing Income, Spent, and Remaining (using formatCAD)</li><li><span class="scope-label scope-in">IN</span>Upcoming Bills list with one-tap Mark Paid action turning badge to green ✓ Paid (#16A34A) and recording paid_at</li><li><span class="scope-label scope-in">IN</span>Recent Expenses list with category tags and monthly totals</li><li><span class="scope-label scope-in">IN</span>Wire Today (#2) "Next upcoming bill" card to the earliest unpaid bill in budget_bills</li><li><span class="scope-label scope-in">IN</span>Sync paid/unpaid status with Calendar (#8) bill dot indicators</li><li><span class="scope-label scope-out">OUT</span>No Plaid/bank account auto-sync</li><li><span class="scope-label scope-out">OUT</span>No multi-currency conversion engine (default CAD with editable display preference)</li></ul></div><div class="sub-box"><h4>Dependencies &amp; Files</h4><p style="margin:0 0 6px 0;font-size:12.5px;color:var(--text-2);"><strong>Depends On:</strong> [C5] Calendar Unified Agenda</p><p style="margin:0 0 10px 0;font-size:12.5px;color:var(--text-2);"><strong>Feeds Into:</strong> [C7] Quick Create (New Expense/Bill)</p><div class="file-chips"><span class="file-chip">app/(tabs)/budget.tsx</span><span class="file-chip">src/features/budget/useBudget.ts</span><span class="file-chip">src/features/budget/BudgetSummaryCard.tsx</span><span class="file-chip">src/features/budget/BillRow.tsx</span><span class="file-chip">app/(tabs)/today.tsx</span></div></div></div><div class="sub-box"><h4><span>Done When Checklist</span><span>0 / 4 checked</span></h4><div class="checklist"><label class="check-row"><input type="checkbox" data-check-key="C6:0"><span>CAD summary card recalculates Spent and Remaining immediately when a bill is marked paid or expense added</span></label><label class="check-row"><input type="checkbox" data-check-key="C6:1"><span>Tapping Mark Paid displays green ✓ Paid badge and persists to Supabase</span></label><label class="check-row"><input type="checkbox" data-check-key="C6:2"><span>Today (#2) "Next upcoming bill" card automatically advances to the next unpaid bill</span></label><label class="check-row"><input type="checkbox" data-check-key="C6:3"><span>Calendar (#8) dot colors reflect paid vs unpaid due dates</span></label></div></div><div class="prompt-box"><div class="prompt-head"><span>AI Coding Prompt Starter (Cline / GitHub Copilot Free)</span><button class="btn btn-xs btn-primary" data-copy-prompt="C6" type="button">Copy Prompt</button></div><pre class="prompt-pre">Read PROJECT_SPEC.md, STATE.md, and CONTRACTS.md first. Execute Chunk [C6] of Hearth — Solo OS.
+
+Goal: Build Screen #9 (Budget) with a monthly CAD summary card (Income / Spent / Remaining), Upcoming Bills with Mark Paid → green ✓ Paid badge, and Recent Expenses. Wire Today (#2) "Next upcoming bill" to the next unpaid bill and sync status to Calendar (#8) bill dots.
+
+When finished: verify math accuracy and cross-tab sync, update STATE.md, and commit with prefix "[C6] budget cad summary, bills mark paid, and expenses".</pre></div><div class="chunk-footer"><div style="font-size:12px;color:var(--text-muted);">Commit tag format: <code>[C6] short description</code></div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-sm btn-success" data-manual-toggle="C6" type="button">✓ Mark Chunk Done</button></div></div></div></div></div><div class="chunk-item status-pending" id="chunk-card-C7"><div class="chunk-rail"><div class="chunk-node">C7</div><div class="chunk-line"></div></div><div class="chunk-card"><div class="chunk-header" data-toggle-chunk="C7"><div class="chunk-header-left"><div class="chunk-title-row"><span class="badge badge-mono badge-pending">[C7]</span><h3 class="chunk-title">Quick Create Bottom Sheet (Centered Blue + FAB)</h3><span class="badge badge-pending">Not Started</span></div><p class="chunk-summary">Wire Screen #3 bottom sheet to all 5 creation flows with optimistic UI updates across Today, Plan, Budget, and More.</p><div class="chunk-meta-row"><span class="badge badge-screen">#3 Quick Create Bottom Sheet</span><span class="badge badge-table">tasks</span><span class="badge badge-table">calendar_events</span><span class="badge badge-table">budget_bills</span><span class="badge badge-table">expenses</span><span class="badge badge-table">+3 tables</span></div></div><div class="chunk-header-right"><span class="badge badge-pending">0/4</span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></div></div><div class="chunk-body"><div class="chunk-grid"><div class="sub-box"><h4>Goal &amp; Scope Boundary</h4><ul><li><span class="scope-label scope-in">IN</span>Clean modal bottom sheet triggered by the centered blue #2563EB + FAB from any tab</li><li><span class="scope-label scope-in">IN</span>5 wired actions: New Task, New Event, New Expense/Bill, New Note, Add Supply/Document</li><li><span class="scope-label scope-in">IN</span>Inline lightweight forms with clear validation and instant save</li><li><span class="scope-label scope-in">IN</span>Shared query/state invalidation so newly created items appear immediately on their target screens</li><li><span class="scope-label scope-out">OUT</span>No voice-to-task AI parsing</li><li><span class="scope-label scope-out">OUT</span>No drag-and-drop reordering inside the sheet</li></ul></div><div class="sub-box"><h4>Dependencies &amp; Files</h4><p style="margin:0 0 6px 0;font-size:12.5px;color:var(--text-2);"><strong>Depends On:</strong> [C4] Tasks, [C5] Calendar, [C6] Budget</p><p style="margin:0 0 10px 0;font-size:12.5px;color:var(--text-2);"><strong>Feeds Into:</strong> [C8] Supplies &amp; Notes, [C9] Vault</p><div class="file-chips"><span class="file-chip">src/components/quick-create/QuickCreateSheet.tsx</span><span class="file-chip">src/components/quick-create/QuickForms.tsx</span><span class="file-chip">app/(tabs)/_layout.tsx</span></div></div></div><div class="sub-box"><h4><span>Done When Checklist</span><span>0 / 4 checked</span></h4><div class="checklist"><label class="check-row"><input type="checkbox" data-check-key="C7:0"><span>Tapping + FAB opens the sheet smoothly from Today, Plan, Budget, or More</span></label><label class="check-row"><input type="checkbox" data-check-key="C7:1"><span>All 5 creation flows persist to the correct Supabase table without errors</span></label><label class="check-row"><input type="checkbox" data-check-key="C7:2"><span>Creating a task, event, or bill refreshes Today, Calendar, or Budget immediately</span></label><label class="check-row"><input type="checkbox" data-check-key="C7:3"><span>Sheet closes cleanly on Save, backdrop tap, or Android hardware back button</span></label></div></div><div class="prompt-box"><div class="prompt-head"><span>AI Coding Prompt Starter (Cline / GitHub Copilot Free)</span><button class="btn btn-xs btn-primary" data-copy-prompt="C7" type="button">Copy Prompt</button></div><pre class="prompt-pre">Read PROJECT_SPEC.md, STATE.md, and CONTRACTS.md first. Execute Chunk [C7] of Hearth — Solo OS.
+
+Goal: Build Screen #3 Quick Create Bottom Sheet triggered by the centered blue + FAB. Wire all 5 actions (New Task, New Event, New Expense/Bill, New Note, Add Supply/Document) directly to Supabase with lightweight validation and immediate refresh across tabs.
+
+When finished: test all 5 creation paths end-to-end, update STATE.md, and commit with prefix "[C7] quick create bottom sheet wired to all 5 flows".</pre></div><div class="chunk-footer"><div style="font-size:12px;color:var(--text-muted);">Commit tag format: <code>[C7] short description</code></div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-sm btn-success" data-manual-toggle="C7" type="button">✓ Mark Chunk Done</button></div></div></div></div></div><div class="chunk-item status-pending" id="chunk-card-C8"><div class="chunk-rail"><div class="chunk-node">C8</div><div class="chunk-line"></div></div><div class="chunk-card"><div class="chunk-header" data-toggle-chunk="C8"><div class="chunk-header-left"><div class="chunk-title-row"><span class="badge badge-mono badge-pending">[C8]</span><h3 class="chunk-title">More Hub — Supplies &amp; Reference Notes</h3><span class="badge badge-pending">Not Started</span></div><p class="chunk-summary">Implement Screen #11 (More Hub), Screen #4 (Supplies tap-to-restock), and Screen #10 (searchable Notes).</p><div class="chunk-meta-row"><span class="badge badge-screen">#11 More</span><span class="badge badge-screen">#4 Supplies</span><span class="badge badge-screen">#10 Notes</span><span class="badge badge-table">consumables</span><span class="badge badge-table">notes</span></div></div><div class="chunk-header-right"><span class="badge badge-pending">0/4</span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></div></div><div class="chunk-body"><div class="chunk-grid"><div class="sub-box"><h4>Goal &amp; Scope Boundary</h4><ul><li><span class="scope-label scope-in">IN</span>More (#11): clean hub linking to Supplies, Notes, Vault, Safety &amp; ICE Card, plus top-right gear → Settings (#12)</li><li><span class="scope-label scope-in">IN</span>Supplies (#4): consumables list with low-stock indicator, tap-to-restock updating last_restocked_at &amp; status, &lt; More header</li><li><span class="scope-label scope-in">IN</span>Notes (#10): searchable reference notes cards, + New button, pin/edit/delete, &lt; More header</li><li><span class="scope-label scope-out">OUT</span>No rich-text markdown toolbar (keep Notes clean plain-text cards)</li><li><span class="scope-label scope-out">OUT</span>No barcode scanner or grocery API integrations</li></ul></div><div class="sub-box"><h4>Dependencies &amp; Files</h4><p style="margin:0 0 6px 0;font-size:12.5px;color:var(--text-2);"><strong>Depends On:</strong> [C3] Seeded consumables, [C7] Quick Create</p><p style="margin:0 0 10px 0;font-size:12.5px;color:var(--text-2);"><strong>Feeds Into:</strong> [C9] Vault &amp; Safety/ICE Card</p><div class="file-chips"><span class="file-chip">app/(tabs)/more.tsx</span><span class="file-chip">app/more/supplies.tsx</span><span class="file-chip">app/more/notes.tsx</span><span class="file-chip">src/features/supplies/useSupplies.ts</span><span class="file-chip">src/features/notes/useNotes.ts</span></div></div></div><div class="sub-box"><h4><span>Done When Checklist</span><span>0 / 4 checked</span></h4><div class="checklist"><label class="check-row"><input type="checkbox" data-check-key="C8:0"><span>More hub routes cleanly to all 4 sub-pages and Settings gear opens #12</span></label><label class="check-row"><input type="checkbox" data-check-key="C8:1"><span>Supplies tap-to-restock toggles item state and updates last_restocked_at in Supabase</span></label><label class="check-row"><input type="checkbox" data-check-key="C8:2"><span>Notes search filters title and body text instantaneously</span></label><label class="check-row"><input type="checkbox" data-check-key="C8:3"><span>+ New on Notes creates a note visible after reload</span></label></div></div><div class="prompt-box"><div class="prompt-head"><span>AI Coding Prompt Starter (Cline / GitHub Copilot Free)</span><button class="btn btn-xs btn-primary" data-copy-prompt="C8" type="button">Copy Prompt</button></div><pre class="prompt-pre">Read PROJECT_SPEC.md, STATE.md, and CONTRACTS.md first. Execute Chunk [C8] of Hearth — Solo OS.
+
+Goal: Build Screen #11 (More Hub), Screen #4 (Supplies with tap-to-restock consumables), and Screen #10 (Notes with search and + New). Keep &lt; More back headers consistent and connect top-right gear icon on More to Settings (#12).
+
+When finished: verify restock and note CRUD, update STATE.md, and commit with prefix "[C8] more hub, supplies tap-to-restock, and notes".</pre></div><div class="chunk-footer"><div style="font-size:12px;color:var(--text-muted);">Commit tag format: <code>[C8] short description</code></div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-sm btn-success" data-manual-toggle="C8" type="button">✓ Mark Chunk Done</button></div></div></div></div></div><div class="chunk-item status-pending" id="chunk-card-C9"><div class="chunk-rail"><div class="chunk-node">C9</div><div class="chunk-line"></div></div><div class="chunk-card"><div class="chunk-header" data-toggle-chunk="C9"><div class="chunk-header-left"><div class="chunk-title-row"><span class="badge badge-mono badge-pending">[C9]</span><h3 class="chunk-title">More Hub — Vault &amp; Safety/ICE Card (Storage + PDF)</h3><span class="badge badge-pending">Not Started</span></div><p class="chunk-summary">Build Screen #5 (Vault via Supabase Storage) and Screen #6 (Safety &amp; ICE Card synced with Profile + offline PDF export).</p><div class="chunk-meta-row"><span class="badge badge-screen">#5 Vault</span><span class="badge badge-screen">#6 Safety &amp; ICE Card</span><span class="badge badge-table">documents</span><span class="badge badge-table">emergency_card</span><span class="badge badge-table">profiles</span></div></div><div class="chunk-header-right"><span class="badge badge-pending">0/4</span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></div></div><div class="chunk-body"><div class="chunk-grid"><div class="sub-box"><h4>Goal &amp; Scope Boundary</h4><ul><li><span class="scope-label scope-in">IN</span>Vault (#5): upload/pick home documents (PDF/image) to private Supabase Storage bucket, metadata search, add/delete, &lt; More</li><li><span class="scope-label scope-in">IN</span>Safety &amp; ICE Card (#6): medical/allergies, emergency contacts, pet care, home entry notes, &lt; More</li><li><span class="scope-label scope-in">IN</span>Sync default emergency contact with profiles table</li><li><span class="scope-label scope-in">IN</span>One-tap offline-friendly PDF export (expo-print / expo-sharing) for Safety &amp; ICE Card</li><li><span class="scope-label scope-out">OUT</span>No OCR scanning of uploaded PDFs</li><li><span class="scope-label scope-out">OUT</span>No public file sharing links (strict private signed URLs only)</li></ul></div><div class="sub-box"><h4>Dependencies &amp; Files</h4><p style="margin:0 0 6px 0;font-size:12.5px;color:var(--text-2);"><strong>Depends On:</strong> [C8] More Hub, [C1] Supabase Storage config</p><p style="margin:0 0 10px 0;font-size:12.5px;color:var(--text-2);"><strong>Feeds Into:</strong> [C10] Settings, Profile &amp; Final QA</p><div class="file-chips"><span class="file-chip">app/more/vault.tsx</span><span class="file-chip">app/more/ice.tsx</span><span class="file-chip">src/features/vault/useVault.ts</span><span class="file-chip">src/features/ice/useEmergencyCard.ts</span><span class="file-chip">src/features/ice/exportIcePdf.ts</span></div></div></div><div class="sub-box"><h4><span>Done When Checklist</span><span>0 / 4 checked</span></h4><div class="checklist"><label class="check-row"><input type="checkbox" data-check-key="C9:0"><span>Vault uploads go to a private user-scoped Storage path and open via signed URL</span></label><label class="check-row"><input type="checkbox" data-check-key="C9:1"><span>Vault search filters documents by title, category, or tags</span></label><label class="check-row"><input type="checkbox" data-check-key="C9:2"><span>Safety &amp; ICE Card displays and syncs default emergency contact from profiles</span></label><label class="check-row"><input type="checkbox" data-check-key="C9:3"><span>PDF export generates a clean printable Safety &amp; ICE Card PDF via share sheet</span></label></div></div><div class="prompt-box"><div class="prompt-head"><span>AI Coding Prompt Starter (Cline / GitHub Copilot Free)</span><button class="btn btn-xs btn-primary" data-copy-prompt="C9" type="button">Copy Prompt</button></div><pre class="prompt-pre">Read PROJECT_SPEC.md, STATE.md, and CONTRACTS.md first. Execute Chunk [C9] of Hearth — Solo OS.
+
+Goal: Build Screen #5 (Vault using private Supabase Storage bucket with search, add, delete) and Screen #6 (Safety &amp; ICE Card with medical/allergies, emergency contacts, pet care, entry notes, synced with profiles default contact, plus offline PDF export via expo-print).
+
+When finished: verify RLS storage rules and PDF export, update STATE.md, and commit with prefix "[C9] vault documents storage and safety ice card pdf".</pre></div><div class="chunk-footer"><div style="font-size:12px;color:var(--text-muted);">Commit tag format: <code>[C9] short description</code></div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-sm btn-success" data-manual-toggle="C9" type="button">✓ Mark Chunk Done</button></div></div></div></div></div><div class="chunk-item status-pending" id="chunk-card-C10"><div class="chunk-rail"><div class="chunk-node">C10</div><div class="chunk-line"></div></div><div class="chunk-card"><div class="chunk-header" data-toggle-chunk="C10"><div class="chunk-header-left"><div class="chunk-title-row"><span class="badge badge-mono badge-pending">[C10]</span><h3 class="chunk-title">Settings, Profile, Anti-Nag Digest Alerts &amp; Final QA</h3><span class="badge badge-pending">Not Started</span></div><p class="chunk-summary">Finish Screen #12 (Settings w/ &lt; Back fix), Screen #13 (Profile), Expo Notifications digest, full data export, and QA smoke tests.</p><div class="chunk-meta-row"><span class="badge badge-screen">#12 Settings</span><span class="badge badge-screen">#13 Profile sub-page</span><span class="badge badge-table">profiles</span><span class="badge badge-table">home_profile</span><span class="badge badge-table">emergency_card</span></div></div><div class="chunk-header-right"><span class="badge badge-pending">0/5</span><svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></div></div><div class="chunk-body"><div class="chunk-grid"><div class="sub-box"><h4>Goal &amp; Scope Boundary</h4><ul><li><span class="scope-label scope-in">IN</span>Settings (#12): Profile card, Home Setup toggles, Preferences (Quiet Hours, Default Energy, CAD currency, Start of Week), Data &amp; Safety, Cloud Sync status, Sign Out — WITH &lt; Back arrow &amp; optional hidden tab bar matching Profile</li><li><span class="scope-label scope-in">IN</span>Profile (#13): &lt; Settings header, avatar/photo upload, name, email, phone, address, emergency default contact, Save Changes, hidden bottom tab bar</li><li><span class="scope-label scope-in">IN</span>Anti-nag single daily digest notification via expo-notifications respecting Quiet Hours</li><li><span class="scope-label scope-in">IN</span>Full JSON data export across user tables &amp; cross-module smoke test checklist</li><li><span class="scope-label scope-out">OUT</span>No paid subscription/billing wall yet</li><li><span class="scope-label scope-out">OUT</span>No multi-user household sharing yet (Solo OS focus)</li></ul></div><div class="sub-box"><h4>Dependencies &amp; Files</h4><p style="margin:0 0 6px 0;font-size:12.5px;color:var(--text-2);"><strong>Depends On:</strong> [C9] Vault &amp; Safety/ICE Card</p><p style="margin:0 0 10px 0;font-size:12.5px;color:var(--text-2);"><strong>Feeds Into:</strong> Release Candidate (v1.0)</p><div class="file-chips"><span class="file-chip">app/settings/index.tsx</span><span class="file-chip">app/settings/profile.tsx</span><span class="file-chip">src/features/notifications/digestScheduler.ts</span><span class="file-chip">src/features/export/exportAllData.ts</span><span class="file-chip">STATE.md</span><span class="file-chip">PROJECT_SPEC.md</span></div></div></div><div class="sub-box"><h4><span>Done When Checklist</span><span>0 / 5 checked</span></h4><div class="checklist"><label class="check-row"><input type="checkbox" data-check-key="C10:0"><span>Settings (#12) has &lt; Back arrow, hidden tab bar parity with Profile, and working Home Setup/Preference toggles</span></label><label class="check-row"><input type="checkbox" data-check-key="C10:1"><span>Profile (#13) saves photo, contact details, and syncs default emergency contact back to Safety &amp; ICE Card (#6)</span></label><label class="check-row"><input type="checkbox" data-check-key="C10:2"><span>Daily digest notification skips Quiet Hours window and avoids nagging repeats</span></label><label class="check-row"><input type="checkbox" data-check-key="C10:3"><span>Full JSON data export downloads cleanly</span></label><label class="check-row"><input type="checkbox" data-check-key="C10:4"><span>Cross-module smoke test passes across all 13 finalized Stitch screens with zero TypeScript errors</span></label></div></div><div class="prompt-box"><div class="prompt-head"><span>AI Coding Prompt Starter (Cline / GitHub Copilot Free)</span><button class="btn btn-xs btn-primary" data-copy-prompt="C10" type="button">Copy Prompt</button></div><pre class="prompt-pre">Read PROJECT_SPEC.md, STATE.md, and CONTRACTS.md first. Execute Chunk [C10] — Final Polish of Hearth — Solo OS.
+
+Goal: Complete Screen #12 Settings (Profile card, Home Setup toggles, Quiet Hours, Default Energy, CAD currency, Start of Week, Data &amp; Safety, Cloud Sync, Sign Out, with &lt; Back arrow + hidden tab bar parity), Screen #13 Profile (&lt; Settings, avatar upload, contact fields, emergency default contact sync, Save Changes), Expo Notifications anti-nag daily digest, full JSON data export, and cross-module QA check.
+
+When finished: run npx tsc --noEmit, update STATE.md to v1.0 RC, and commit with prefix "[C10] settings, profile, digest notifications, export, and qa".</pre></div><div class="chunk-footer"><div style="font-size:12px;color:var(--text-muted);">Commit tag format: <code>[C10] short description</code></div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-sm btn-success" data-manual-toggle="C10" type="button">✓ Mark Chunk Done</button></div></div></div></div></div></div>
     </section>
 
     <!-- VIEW 2: SCHEMA & CONNECTIONS -->
@@ -1194,90 +2020,90 @@
             <text x="14" y="242" font-size="11" font-weight="700" fill="#64748B" font-family="Inter, sans-serif">HUBS &amp; POLISH</text>
 
             <!-- Connectors Row 1 -->
-            <line x1="250" y1="68" x2="290" y2="68" stroke="#94A3B8" stroke-width="2" />
-            <polygon points="290,68 282,63 282,73" fill="#94A3B8" />
-            <line x1="510" y1="68" x2="550" y2="68" stroke="#94A3B8" stroke-width="2" />
-            <polygon points="550,68 542,63 542,73" fill="#94A3B8" />
-            <line x1="770" y1="68" x2="810" y2="68" stroke="#94A3B8" stroke-width="2" />
-            <polygon points="810,68 802,63 802,73" fill="#94A3B8" />
+            <line x1="250" y1="68" x2="290" y2="68" stroke="#94A3B8" stroke-width="2"></line>
+            <polygon points="290,68 282,63 282,73" fill="#94A3B8"></polygon>
+            <line x1="510" y1="68" x2="550" y2="68" stroke="#94A3B8" stroke-width="2"></line>
+            <polygon points="550,68 542,63 542,73" fill="#94A3B8"></polygon>
+            <line x1="770" y1="68" x2="810" y2="68" stroke="#94A3B8" stroke-width="2"></line>
+            <polygon points="810,68 802,63 802,73" fill="#94A3B8"></polygon>
             <!-- Wrap Row 1 to Row 2 -->
-            <path d="M920,98 L920,115 L140,115 L140,140" fill="none" stroke="#94A3B8" stroke-width="2" />
-            <polygon points="140,142 135,134 145,134" fill="#94A3B8" />
+            <path d="M920,98 L920,115 L140,115 L140,140" fill="none" stroke="#94A3B8" stroke-width="2"></path>
+            <polygon points="140,142 135,134 145,134" fill="#94A3B8"></polygon>
 
             <!-- Connectors Row 2 -->
-            <line x1="250" y1="172" x2="290" y2="172" stroke="#94A3B8" stroke-width="2" />
-            <polygon points="290,172 282,167 282,177" fill="#94A3B8" />
-            <line x1="510" y1="172" x2="550" y2="172" stroke="#94A3B8" stroke-width="2" />
-            <polygon points="550,172 542,167 542,177" fill="#94A3B8" />
-            <line x1="770" y1="172" x2="810" y2="172" stroke="#94A3B8" stroke-width="2" />
-            <polygon points="810,172 802,167 802,177" fill="#94A3B8" />
+            <line x1="250" y1="172" x2="290" y2="172" stroke="#94A3B8" stroke-width="2"></line>
+            <polygon points="290,172 282,167 282,177" fill="#94A3B8"></polygon>
+            <line x1="510" y1="172" x2="550" y2="172" stroke="#94A3B8" stroke-width="2"></line>
+            <polygon points="550,172 542,167 542,177" fill="#94A3B8"></polygon>
+            <line x1="770" y1="172" x2="810" y2="172" stroke="#94A3B8" stroke-width="2"></line>
+            <polygon points="810,172 802,167 802,177" fill="#94A3B8"></polygon>
             <!-- Wrap Row 2 to Row 3 -->
-            <path d="M920,202 L920,220 L140,220 L140,244" fill="none" stroke="#94A3B8" stroke-width="2" />
-            <polygon points="140,246 135,238 145,238" fill="#94A3B8" />
+            <path d="M920,202 L920,220 L140,220 L140,244" fill="none" stroke="#94A3B8" stroke-width="2"></path>
+            <polygon points="140,246 135,238 145,238" fill="#94A3B8"></polygon>
 
             <!-- Connectors Row 3 -->
-            <line x1="295" y1="276" x2="355" y2="276" stroke="#94A3B8" stroke-width="2" />
-            <polygon points="355,276 347,271 347,281" fill="#94A3B8" />
-            <line x1="600" y1="276" x2="660" y2="276" stroke="#94A3B8" stroke-width="2" />
-            <polygon points="660,276 652,271 652,281" fill="#94A3B8" />
+            <line x1="295" y1="276" x2="355" y2="276" stroke="#94A3B8" stroke-width="2"></line>
+            <polygon points="355,276 347,271 347,281" fill="#94A3B8"></polygon>
+            <line x1="600" y1="276" x2="660" y2="276" stroke="#94A3B8" stroke-width="2"></line>
+            <polygon points="660,276 652,271 652,281" fill="#94A3B8"></polygon>
 
             <!-- Row 1 Nodes: C0, C1, C2, C3 -->
             <g class="map-node" data-map-chunk="C0">
-              <rect x="30" y="42" width="220" height="56" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+              <rect x="30" y="42" width="220" height="56" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"></rect>
               <text x="44" y="63" font-size="11" font-weight="700" fill="#2563EB" font-family="JetBrains Mono, monospace">[C0] REPO &amp; TOKENS</text>
               <text x="44" y="81" font-size="12" fill="#0F172A" font-family="Inter, sans-serif">Expo · NativeWind · 3-File Memory</text>
             </g>
             <g class="map-node" data-map-chunk="C1">
-              <rect x="290" y="42" width="220" height="56" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+              <rect x="290" y="42" width="220" height="56" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"></rect>
               <text x="304" y="63" font-size="11" font-weight="700" fill="#2563EB" font-family="JetBrains Mono, monospace">[C1] AUTH &amp; DB SCHEMA</text>
               <text x="304" y="81" font-size="12" fill="#0F172A" font-family="Inter, sans-serif">11 Supabase Tables + RLS + Types</text>
             </g>
             <g class="map-node" data-map-chunk="C2">
-              <rect x="550" y="42" width="220" height="56" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+              <rect x="550" y="42" width="220" height="56" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"></rect>
               <text x="564" y="63" font-size="11" font-weight="700" fill="#2563EB" font-family="JetBrains Mono, monospace">[C2] NAV SHELL</text>
               <text x="564" y="81" font-size="12" fill="#0F172A" font-family="Inter, sans-serif">5-Tab Bar · + FAB · Stack Fixes</text>
             </g>
             <g class="map-node" data-map-chunk="C3">
-              <rect x="810" y="42" width="220" height="56" rx="8" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.5" />
+              <rect x="810" y="42" width="220" height="56" rx="8" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.5"></rect>
               <text x="824" y="63" font-size="11" font-weight="700" fill="#2563EB" font-family="JetBrains Mono, monospace">[C3] ONBOARDING (#1)</text>
               <text x="824" y="81" font-size="12" fill="#0F172A" font-family="Inter, sans-serif">Seeds tasks &amp; consumables</text>
             </g>
 
             <!-- Row 2 Nodes: C4, C5, C6, C7 -->
             <g class="map-node" data-map-chunk="C4">
-              <rect x="30" y="144" width="220" height="56" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+              <rect x="30" y="144" width="220" height="56" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"></rect>
               <text x="44" y="165" font-size="11" font-weight="700" fill="#2563EB" font-family="JetBrains Mono, monospace">[C4] TASKS &amp; TODAY (#2, #7)</text>
               <text x="44" y="183" font-size="12" fill="#0F172A" font-family="Inter, sans-serif">Energy filter · tasks + task_logs</text>
             </g>
             <g class="map-node" data-map-chunk="C5">
-              <rect x="290" y="144" width="220" height="56" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+              <rect x="290" y="144" width="220" height="56" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"></rect>
               <text x="304" y="165" font-size="11" font-weight="700" fill="#2563EB" font-family="JetBrains Mono, monospace">[C5] CALENDAR (#8)</text>
               <text x="304" y="183" font-size="12" fill="#0F172A" font-family="Inter, sans-serif">Dots: Tasks + Events + Bills</text>
             </g>
             <g class="map-node" data-map-chunk="C6">
-              <rect x="550" y="144" width="220" height="56" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+              <rect x="550" y="144" width="220" height="56" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"></rect>
               <text x="564" y="165" font-size="11" font-weight="700" fill="#16A34A" font-family="JetBrains Mono, monospace">[C6] BUDGET CAD (#9)</text>
               <text x="564" y="183" font-size="12" fill="#0F172A" font-family="Inter, sans-serif">Mark Paid → Today &amp; Calendar</text>
             </g>
             <g class="map-node" data-map-chunk="C7">
-              <rect x="810" y="144" width="220" height="56" rx="8" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.5" />
+              <rect x="810" y="144" width="220" height="56" rx="8" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.5"></rect>
               <text x="824" y="165" font-size="11" font-weight="700" fill="#2563EB" font-family="JetBrains Mono, monospace">[C7] QUICK CREATE (#3)</text>
               <text x="824" y="183" font-size="12" fill="#0F172A" font-family="Inter, sans-serif">5 wired flows from blue + FAB</text>
             </g>
 
             <!-- Row 3 Nodes: C8, C9, C10 -->
             <g class="map-node" data-map-chunk="C8">
-              <rect x="30" y="248" width="265" height="56" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+              <rect x="30" y="248" width="265" height="56" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"></rect>
               <text x="44" y="269" font-size="11" font-weight="700" fill="#2563EB" font-family="JetBrains Mono, monospace">[C8] MORE: SUPPLIES &amp; NOTES (#4,#10,#11)</text>
               <text x="44" y="287" font-size="12" fill="#0F172A" font-family="Inter, sans-serif">Tap-to-restock · Searchable cards</text>
             </g>
             <g class="map-node" data-map-chunk="C9">
-              <rect x="355" y="248" width="245" height="56" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+              <rect x="355" y="248" width="245" height="56" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"></rect>
               <text x="369" y="269" font-size="11" font-weight="700" fill="#D97706" font-family="JetBrains Mono, monospace">[C9] VAULT &amp; ICE (#5, #6)</text>
               <text x="369" y="287" font-size="12" fill="#0F172A" font-family="Inter, sans-serif">Storage PDF · Profile ICE sync</text>
             </g>
             <g class="map-node" data-map-chunk="C10">
-              <rect x="660" y="248" width="370" height="56" rx="8" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.5" />
+              <rect x="660" y="248" width="370" height="56" rx="8" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.5"></rect>
               <text x="674" y="269" font-size="11" font-weight="700" fill="#16A34A" font-family="JetBrains Mono, monospace">[C10] SETTINGS, PROFILE &amp; QA (#12, #13)</text>
               <text x="674" y="287" font-size="12" fill="#0F172A" font-family="Inter, sans-serif">&lt; Back fix · Digest alerts · Full data export</text>
             </g>
@@ -1307,7 +2133,7 @@
                 <th>Key Behavior &amp; Nav Notes</th>
               </tr>
             </thead>
-            <tbody id="screensTableBody"></tbody>
+            <tbody id="screensTableBody"><tr><td><strong>#1</strong></td><td><strong>Onboarding — Home Setup</strong></td><td><span class="badge badge-next badge-mono">[C3]</span></td><td><code>app/onboarding/index.tsx</code></td><td style="font-family:var(--mono);font-size:11px;color:var(--text-2);">home_profile, tasks, consumables</td><td>30-sec wizard (home type, laundry, pets) auto-seeding starter tasks &amp; supplies.</td></tr><tr><td><strong>#2</strong></td><td><strong>Today</strong></td><td><span class="badge badge-next badge-mono">[C4]</span></td><td><code>app/(tabs)/today.tsx</code></td><td style="font-family:var(--mono);font-size:11px;color:var(--text-2);">tasks, task_logs, budget_bills</td><td>Energy filter Low/Med/High, daily tasks, next upcoming bill ([C6]), gear → Settings.</td></tr><tr><td><strong>#3</strong></td><td><strong>Quick Create Bottom Sheet</strong></td><td><span class="badge badge-next badge-mono">[C7]</span></td><td><code>QuickCreateSheet.tsx (modal)</code></td><td style="font-family:var(--mono);font-size:11px;color:var(--text-2);">tasks, calendar_events, budget_bills, expenses, notes, consumables, documents</td><td>Centered blue + FAB trigger wired to all 5 creation flows.</td></tr><tr><td><strong>#4</strong></td><td><strong>Supplies</strong></td><td><span class="badge badge-next badge-mono">[C8]</span></td><td><code>app/more/supplies.tsx</code></td><td style="font-family:var(--mono);font-size:11px;color:var(--text-2);">consumables</td><td>Tap-to-restock consumables, &lt; More back header.</td></tr><tr><td><strong>#5</strong></td><td><strong>Vault</strong></td><td><span class="badge badge-next badge-mono">[C9]</span></td><td><code>app/more/vault.tsx</code></td><td style="font-family:var(--mono);font-size:11px;color:var(--text-2);">documents (+ Storage)</td><td>Home documents upload, search, add, delete, &lt; More back header.</td></tr><tr><td><strong>#6</strong></td><td><strong>Safety &amp; ICE Card</strong></td><td><span class="badge badge-next badge-mono">[C9]</span></td><td><code>app/more/ice.tsx</code></td><td style="font-family:var(--mono);font-size:11px;color:var(--text-2);">emergency_card, profiles</td><td>Medical/allergies, contacts, pet care, entry notes, PDF export, &lt; More.</td></tr><tr><td><strong>#7</strong></td><td><strong>Plan — Tasks View</strong></td><td><span class="badge badge-next badge-mono">[C4]</span></td><td><code>app/(tabs)/plan.tsx</code></td><td style="font-family:var(--mono);font-size:11px;color:var(--text-2);">tasks, task_logs</td><td>Today, Upcoming, Recurring segments with shared energy filter.</td></tr><tr><td><strong>#8</strong></td><td><strong>Plan — Calendar View</strong></td><td><span class="badge badge-next badge-mono">[C5]</span></td><td><code>app/(tabs)/plan.tsx</code></td><td style="font-family:var(--mono);font-size:11px;color:var(--text-2);">calendar_events, tasks, budget_bills</td><td>Monthly grid w/ colored dots + selected day agenda (tasks + events + bills).</td></tr><tr><td><strong>#9</strong></td><td><strong>Budget</strong></td><td><span class="badge badge-next badge-mono">[C6]</span></td><td><code>app/(tabs)/budget.tsx</code></td><td style="font-family:var(--mono);font-size:11px;color:var(--text-2);">budget_bills, expenses</td><td>Monthly CAD summary (Income/Spent/Remaining), Mark Paid → green ✓ Paid.</td></tr><tr><td><strong>#10</strong></td><td><strong>Notes</strong></td><td><span class="badge badge-next badge-mono">[C8]</span></td><td><code>app/more/notes.tsx</code></td><td style="font-family:var(--mono);font-size:11px;color:var(--text-2);">notes</td><td>Searchable reference note cards, + New, &lt; More back header.</td></tr><tr><td><strong>#11</strong></td><td><strong>More</strong></td><td><span class="badge badge-next badge-mono">[C8]</span></td><td><code>app/(tabs)/more.tsx</code></td><td style="font-family:var(--mono);font-size:11px;color:var(--text-2);">— (hub route)</td><td>Hub linking Supplies, Notes, Vault, Safety &amp; ICE Card, top-right gear → Settings.</td></tr><tr><td><strong>#12</strong></td><td><strong>Settings</strong></td><td><span class="badge badge-next badge-mono">[C10]</span></td><td><code>app/settings/index.tsx</code></td><td style="font-family:var(--mono);font-size:11px;color:var(--text-2);">profiles, home_profile</td><td><span class="badge badge-progress" style="margin-right:4px;">Nav Fix</span>INCLUDES FIX: Add missing &lt; Back arrow + optional hidden tab bar matching Profile.</td></tr><tr><td><strong>#13</strong></td><td><strong>Profile sub-page</strong></td><td><span class="badge badge-next badge-mono">[C10]</span></td><td><code>app/settings/profile.tsx</code></td><td style="font-family:var(--mono);font-size:11px;color:var(--text-2);">profiles, emergency_card</td><td>&lt; Settings back, avatar/photo, contact info, emergency default contact, Save Changes, hidden tab bar.</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -1320,7 +2146,7 @@
           </div>
           <button class="btn btn-sm btn-soft" id="btnCopySql" type="button">Copy Schema SQL</button>
         </div>
-        <div class="schema-grid" id="schemaGrid"></div>
+        <div class="schema-grid" id="schemaGrid"><div class="schema-card"><div class="schema-name"><span>profiles</span><span class="schema-rls">RLS</span></div><div class="schema-cols">id (PK, FK auth.users)<br>full_name text<br>email text<br>phone text<br>address text<br>avatar_url text<br>default_ice_contact_id uuid<br>currency text default 'CAD'<br>default_energy text<br>quiet_hours_start text<br>quiet_hours_end text<br>start_of_week int default 0</div><div class="schema-fk"><strong>FK:</strong> PK references auth.users(id)</div></div><div class="schema-card"><div class="schema-name"><span>home_profile</span><span class="schema-rls">RLS</span></div><div class="schema-cols">id (PK)<br>user_id (FK auth.users)<br>home_type text<br>laundry_type text<br>has_pets boolean<br>pet_details text<br>onboarding_completed boolean<br>updated_at timestamptz</div><div class="schema-fk"><strong>FK:</strong> user_id → auth.users(id)</div></div><div class="schema-card"><div class="schema-name"><span>tasks</span><span class="schema-rls">RLS</span></div><div class="schema-cols">id (PK)<br>user_id (FK auth.users)<br>title text<br>due_date date<br>energy_level text (low|med|high)<br>is_recurring boolean<br>recurrence_rule text<br>status text (open|done)<br>created_at timestamptz</div><div class="schema-fk"><strong>FK:</strong> user_id → auth.users(id)</div></div><div class="schema-card"><div class="schema-name"><span>task_logs</span><span class="schema-rls">RLS</span></div><div class="schema-cols">id (PK)<br>user_id (FK auth.users)<br>task_id (FK tasks)<br>completed_at timestamptz<br>energy_used text</div><div class="schema-fk"><strong>FK:</strong> task_id → tasks(id) ON DELETE CASCADE</div></div><div class="schema-card"><div class="schema-name"><span>calendar_events</span><span class="schema-rls">RLS</span></div><div class="schema-cols">id (PK)<br>user_id (FK auth.users)<br>title text<br>event_date date<br>start_time text<br>end_time text<br>location text<br>notes text</div><div class="schema-fk"><strong>FK:</strong> user_id → auth.users(id)</div></div><div class="schema-card"><div class="schema-name"><span>budget_bills</span><span class="schema-rls">RLS</span></div><div class="schema-cols">id (PK)<br>user_id (FK auth.users)<br>title text<br>amount_cad numeric(10,2)<br>due_date date<br>is_recurring boolean<br>status text (unpaid|paid)<br>paid_at timestamptz<br>category text</div><div class="schema-fk"><strong>FK:</strong> user_id → auth.users(id)</div></div><div class="schema-card"><div class="schema-name"><span>expenses</span><span class="schema-rls">RLS</span></div><div class="schema-cols">id (PK)<br>user_id (FK auth.users)<br>bill_id (FK budget_bills, null)<br>title text<br>amount_cad numeric(10,2)<br>spent_date date<br>category text</div><div class="schema-fk"><strong>FK:</strong> bill_id → budget_bills(id) ON DELETE SET NULL</div></div><div class="schema-card"><div class="schema-name"><span>notes</span><span class="schema-rls">RLS</span></div><div class="schema-cols">id (PK)<br>user_id (FK auth.users)<br>title text<br>body text<br>category text<br>is_pinned boolean<br>updated_at timestamptz</div><div class="schema-fk"><strong>FK:</strong> user_id → auth.users(id)</div></div><div class="schema-card"><div class="schema-name"><span>consumables</span><span class="schema-rls">RLS</span></div><div class="schema-cols">id (PK)<br>user_id (FK auth.users)<br>name text<br>category text<br>status text (ok|low|out)<br>last_restocked_at timestamptz<br>restock_cadence_days int</div><div class="schema-fk"><strong>FK:</strong> user_id → auth.users(id)</div></div><div class="schema-card"><div class="schema-name"><span>documents</span><span class="schema-rls">RLS</span></div><div class="schema-cols">id (PK)<br>user_id (FK auth.users)<br>title text<br>category text<br>storage_path text<br>mime_type text<br>file_size_bytes int<br>created_at timestamptz</div><div class="schema-fk"><strong>FK:</strong> user_id → auth.users(id) + Private Storage RLS</div></div><div class="schema-card"><div class="schema-name"><span>emergency_card</span><span class="schema-rls">RLS</span></div><div class="schema-cols">id (PK)<br>user_id (FK auth.users)<br>medical_notes text<br>allergies text<br>pet_care_notes text<br>home_entry_notes text<br>contacts_json jsonb<br>updated_at timestamptz</div><div class="schema-fk"><strong>FK:</strong> user_id → auth.users(id) · Syncs w/ profiles</div></div></div>
       </div>
     </section>
 
@@ -1341,7 +2167,7 @@
 
         <div id="ghErrorBox"></div>
 
-        <div class="memory-grid" id="memoryGrid"></div>
+        <div class="memory-grid" id="memoryGrid"><div class="memory-card "><div><strong style="font-family:var(--mono);font-size:12px;">PROJECT_SPEC.md</strong><div style="font-size:11px;color:var(--text-muted);">Repo root memory file</div></div><span class="badge badge-pending">Not checked</span></div><div class="memory-card "><div><strong style="font-family:var(--mono);font-size:12px;">STATE.md</strong><div style="font-size:11px;color:var(--text-muted);">Repo root memory file</div></div><span class="badge badge-pending">Not checked</span></div><div class="memory-card "><div><strong style="font-family:var(--mono);font-size:12px;">CONTRACTS.md</strong><div style="font-size:11px;color:var(--text-muted);">Repo root memory file</div></div><span class="badge badge-pending">Not checked</span></div></div>
 
         <h3 style="margin:14px 0 8px 0;font-size:13px;font-weight:700;color:var(--text);">Live <code>STATE.md</code> Snapshot</h3>
         <pre class="code-pre" id="stateMdViewer">Connect a GitHub repository (or click "Preview Demo Commits") to display the live STATE.md file.</pre>
@@ -1359,22 +2185,102 @@
             <button class="pill-btn" data-commit-filter="untagged" type="button">Untagged</button>
           </div>
         </div>
-        <div id="commitsFeed"></div>
+        <div id="commitsFeed"><div class="empty-state">No commits loaded yet. Connect a GitHub repository or click <strong>Preview Demo Commits</strong>.</div></div>
       </div>
     </section>
 
-    <!-- VIEW 4: HOST & SETUP -->
-    <section class="view-panel" id="view-host">
+    <!-- VIEW 4: PROJECT NOTES -->
+    <section class="view-panel" id="view-notes">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Project Notes</h2>
+            <p class="card-sub">Notes live in this browser session unless exported or synced to GitHub (<code>PROJECT_NOTES.md</code>).</p>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <input type="file" id="noteImportFile" accept=".md,.markdown,.txt" style="display:none;">
+            <button class="btn btn-sm" id="btnImportNotesMd" type="button" title="Import notes from a PROJECT_NOTES.md file">Import .md</button>
+            <button class="btn btn-sm" id="btnCopyNotesMd" type="button" title="Copy all notes as Markdown">Copy .md</button>
+            <button class="btn btn-sm" id="btnExportNotesMd" type="button" title="Download PROJECT_NOTES.md">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              <span>Export PROJECT_NOTES.md</span>
+            </button>
+            <button class="btn btn-sm btn-soft" id="btnSaveNotesGh" type="button" title="Commit PROJECT_NOTES.md directly to your connected GitHub repo">Save to GitHub</button>
+          </div>
+        </div>
+
+        <form id="noteAddForm" novalidate="">
+          <div class="note-form-row">
+            <input type="text" class="note-input" id="noteTitleInput" placeholder="Title (optional)" maxlength="120">
+            <select class="note-select" id="noteCategoryInput" aria-label="Note category">
+              <option value="Idea">Idea</option>
+              <option value="Reminder">Reminder</option>
+              <option value="Bug">Bug</option>
+              <option value="Polish">Polish</option>
+              <option value="General" selected="">General</option>
+            </select>
+            <select class="note-select" id="noteChunkInput" aria-label="Related chunk">
+              <option value="">Chunk: None</option>
+              <option value="C0">[C0] Setup</option>
+              <option value="C1">[C1] Auth &amp; DB</option>
+              <option value="C2">[C2] Nav Shell</option>
+              <option value="C3">[C3] Onboarding</option>
+              <option value="C4">[C4] Tasks &amp; Today</option>
+              <option value="C5">[C5] Calendar</option>
+              <option value="C6">[C6] Budget</option>
+              <option value="C7">[C7] Quick Create</option>
+              <option value="C8">[C8] Supplies &amp; Notes</option>
+              <option value="C9">[C9] Vault &amp; ICE</option>
+              <option value="C10">[C10] Settings &amp; QA</option>
+            </select>
+          </div>
+          <textarea class="note-textarea" id="noteBodyInput" placeholder="Write a note, reminder, edge case, or UX tweak... (required)"></textarea>
+          <div class="note-form-footer">
+            <span id="noteFormError" style="font-size:12px;color:var(--error);"></span>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button class="btn btn-sm" id="btnClearNoteForm" type="button">Clear</button>
+              <button class="btn btn-primary btn-sm" type="submit">Add Note</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input type="text" id="noteSearch" placeholder="Search notes by title, body, or chunk...">
+        </div>
+        <div class="filter-group">
+          <button class="pill-btn active" data-note-filter="All" type="button">All</button>
+          <button class="pill-btn" data-note-filter="Idea" type="button">Idea</button>
+          <button class="pill-btn" data-note-filter="Reminder" type="button">Reminder</button>
+          <button class="pill-btn" data-note-filter="Bug" type="button">Bug</button>
+          <button class="pill-btn" data-note-filter="Polish" type="button">Polish</button>
+          <button class="pill-btn" data-note-filter="General" type="button">General</button>
+        </div>
+      </div>
+
+      <div id="notesList" class="notes-list"><div class="empty-state">No project notes yet. Jot down an idea, reminder, bug, or polish tweak above.</div></div>
+    </section>
+
+    <!-- VIEW 5: HOST & SETUP -->
+    <section class="view-panel active" id="view-host">
       <div class="card">
         <div class="card-header">
           <div>
             <h2 class="card-title">2-Minute Free Live Hosting Guide ($0 Permanent URL)</h2>
-            <p class="card-sub">This tracker is a single self-contained HTML file—no build step, no backend, no monthly fee.</p>
+            <p class="card-sub">This tracker is a single self-contained HTML file—no build step, no backend, no monthly fee. Download the updated <code>index.html</code> to replace the one in your <code>solo-household-app</code> GitHub Pages repo.</p>
           </div>
-          <button class="btn btn-primary btn-sm" id="btnDownloadHtml" type="button">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-            Download <code>index.html</code>
-          </button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button class="btn btn-sm" id="btnCopyFullHtml" type="button" title="Fallback if browser preview blocks direct file downloads">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              Copy Full HTML
+            </button>
+            <button class="btn btn-primary btn-sm" id="btnDownloadHtml" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              Download <code>index.html</code>
+            </button>
+          </div>
         </div>
 
         <div class="steps-grid">
@@ -1405,7 +2311,23 @@
             <span>COMMIT_CONVENTION.md (Copy into your repo root)</span>
             <button class="btn btn-xs btn-soft" id="btnCopyConvention" type="button">Copy Snippet</button>
           </h4>
-          <pre class="code-pre" id="conventionSnippet"></pre>
+          <pre class="code-pre" id="conventionSnippet"># Hearth — Solo OS Commit Convention
+
+Prefix every commit message with its chunk tag so the Live GitHub Tracker updates automatically:
+
+- [C0] setup expo, nativewind, inter font, tokens, and 3-file memory
+- [C1] supabase auth, 11-table schema, rls, and contracts
+- [C2] nav shell, 5-tab bar, settings back fix, and ui primitives
+- [C3] onboarding home setup wizard and starter seeder
+- [C4] tasks engine, energy filter, today and plan tasks views
+- [C5] calendar events and unified monthly agenda
+- [C6] budget cad summary, bills mark paid, and expenses
+- [C7] quick create bottom sheet wired to all 5 flows
+- [C8] more hub, supplies tap-to-restock, and notes
+- [C9] vault documents storage and safety ice card pdf
+- [C10] settings, profile, digest notifications, export, and qa
+
+Matcher accepts: [C0]..[C10], chunk-0..chunk-10, or c0:..c10: (case-insensitive).</pre>
         </div>
 
         <div class="sub-box">
@@ -1413,7 +2335,15 @@
             <span>STATE.md Starter (Copy into your repo root for live dashboard syncing)</span>
             <button class="btn btn-xs btn-soft" id="btnCopyStateStarter" type="button">Copy Snippet</button>
           </h4>
-          <pre class="code-pre" id="stateStarterSnippet"></pre>
+          <pre class="code-pre" id="stateStarterSnippet"># Hearth — Solo OS: STATE.md
+
+- **Current Phase:** Chunk [C0] — Repo Setup &amp; Tokens
+- **Last Completed:** None
+- **Next Up:** [C0] Bootstrap Expo + TypeScript + NativeWind + Inter font
+- **Active Screens Done:** 0 / 13
+- **Known Fixes Queued:**
+  - Settings (#12): add missing `&lt; Back` arrow + optional hidden tab bar to match Profile (#13)
+- **Last Updated:** 2026-12-17</pre>
         </div>
       </div>
     </section>
@@ -1429,20 +2359,23 @@
       <div class="modal-body">
         <div class="form-group">
           <label for="inputRepo">Repository (<code>owner/repo</code>)</label>
-          <input type="text" id="inputRepo" placeholder="username/hearth-solo-os" />
-          <div class="form-hint">Public repositories work with no token.</div>
+          <input type="text" id="inputRepo" placeholder="BernardProCode17/hearth-solo-os">
+          <div style="margin-top:6px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-xs btn-soft" id="btnQuickFillRepo" type="button">Use BernardProCode17/hearth-solo-os</button>
+          </div>
+          <div class="form-hint">Public repositories work with no token. If your browser clears data on close, tap the quick-fill button to reconnect anytime.</div>
         </div>
         <div class="form-group">
           <label for="inputBranch">Branch</label>
-          <input type="text" id="inputBranch" value="main" placeholder="main" />
+          <input type="text" id="inputBranch" value="main" placeholder="main">
         </div>
         <div class="form-group">
           <label for="inputToken">GitHub Personal Access Token (Optional)</label>
-          <input type="password" id="inputToken" placeholder="ghp_... (only for private repos or higher rate limits)" />
+          <input type="password" id="inputToken" placeholder="ghp_... (only for private repos or higher rate limits)">
           <div class="form-hint">Stored only in your browser <code>localStorage</code>. Never sent anywhere except <code>api.github.com</code>.</div>
         </div>
         <label class="checkbox-inline">
-          <input type="checkbox" id="inputAutoRefresh" />
+          <input type="checkbox" id="inputAutoRefresh">
           <span>Auto-refresh every 60 seconds while this tab is open</span>
         </label>
       </div>
@@ -2054,7 +2987,10 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, or c0:..c10: (case-insensitive)
         activeFilter: 'all',
         commitFilter: 'all',
         search: '',
-        isDemo: false
+        isDemo: false,
+        notes: [],
+        noteFilter: 'All',
+        noteSearch: ''
       };
 
       var state = loadState();
@@ -2069,15 +3005,47 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, or c0:..c10: (case-insensitive)
       };
       var autoRefreshTimer = null;
 
+      function safeGet(key) {
+        try {
+          if (typeof window !== 'undefined' && window.localStorage) {
+            return window.localStorage.getItem(key);
+          }
+        } catch (e) { /* storage blocked */ }
+        return null;
+      }
+
+      function safeSet(key, value) {
+        try {
+          if (typeof window !== 'undefined' && window.localStorage) {
+            window.localStorage.setItem(key, value);
+            return true;
+          }
+        } catch (e) { /* storage blocked */ }
+        return false;
+      }
+
+      function safeRemove(key) {
+        try {
+          if (typeof window !== 'undefined' && window.localStorage) {
+            window.localStorage.removeItem(key);
+            return true;
+          }
+        } catch (e) { /* storage blocked */ }
+        return false;
+      }
+
       function loadState() {
         try {
-          var raw = localStorage.getItem(STORAGE_KEY);
+          var raw = safeGet(STORAGE_KEY);
           if (!raw) return JSON.parse(JSON.stringify(defaultState));
           var parsed = JSON.parse(raw);
           return Object.assign({}, defaultState, parsed, {
             manualDone: parsed.manualDone || {},
             manualChecks: parsed.manualChecks || {},
-            openChunks: parsed.openChunks || { C0: true }
+            openChunks: parsed.openChunks || { C0: true },
+            notes: Array.isArray(parsed.notes) ? parsed.notes : [],
+            noteFilter: parsed.noteFilter || 'All',
+            noteSearch: parsed.noteSearch || ''
           });
         } catch (e) {
           return JSON.parse(JSON.stringify(defaultState));
@@ -2086,7 +3054,7 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, or c0:..c10: (case-insensitive)
 
       function saveState() {
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          safeSet(STORAGE_KEY, JSON.stringify(state));
         } catch (e) {
           // Ignore storage quota / sandbox restrictions
         }
@@ -2232,6 +3200,7 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, or c0:..c10: (case-insensitive)
         renderChunks(info);
         renderSchemaTab();
         renderGitHubTab(info);
+        renderNotesTab();
       }
 
       function renderHeaderStatus() {
@@ -2688,6 +3657,389 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, or c0:..c10: (case-insensitive)
           '</table></div>';
       }
 
+      // ---------- PROJECT NOTES ----------
+      var NOTE_CATEGORIES = ['Idea', 'Reminder', 'Bug', 'Polish', 'General'];
+      var editingNoteId = null;
+      var confirmDeleteNoteId = null;
+
+      function getNoteCategoryClass(cat) {
+        var map = {
+          Idea: 'badge-cat-idea',
+          Reminder: 'badge-cat-reminder',
+          Bug: 'badge-cat-bug',
+          Polish: 'badge-cat-polish',
+          General: 'badge-cat-general'
+        };
+        return map[cat] || 'badge-cat-general';
+      }
+
+      function getSortedNotes(list) {
+        return list.slice().sort(function (a, b) {
+          if (!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1;
+          var ta = new Date(a.updatedAt || a.createdAt || 0).getTime() || 0;
+          var tb = new Date(b.updatedAt || b.createdAt || 0).getTime() || 0;
+          return tb - ta;
+        });
+      }
+
+      function renderNotesTab() {
+        var allNotes = Array.isArray(state.notes) ? state.notes : [];
+        var badge = document.getElementById('tabBadgeNotes');
+        if (badge) badge.textContent = allNotes.length;
+
+        var wrap = document.getElementById('notesList');
+        if (!wrap) return;
+
+        var filter = state.noteFilter || 'All';
+        var q = (state.noteSearch || '').trim().toLowerCase();
+
+        var filtered = getSortedNotes(allNotes).filter(function (n) {
+          if (filter !== 'All' && n.category !== filter) return false;
+          if (!q) return true;
+          var hay = [n.title || '', n.body || '', n.category || '', n.chunk ? '[' + n.chunk + ']' : ''].join(' ').toLowerCase();
+          return hay.indexOf(q) !== -1;
+        });
+
+        if (!filtered.length) {
+          wrap.innerHTML = '<div class="empty-state">' +
+            (allNotes.length
+              ? 'No notes match your search or category filter.'
+              : 'No project notes yet. Jot down an idea, reminder, bug, or polish tweak above.') +
+            '</div>';
+          return;
+        }
+
+        wrap.innerHTML = filtered.map(function (n) {
+          var isEditing = editingNoteId === n.id;
+          var isConfirmingDelete = confirmDeleteNoteId === n.id;
+          var ts = n.updatedAt || n.createdAt || '';
+          var fullDate = ts ? new Date(ts).toLocaleString() : '';
+
+          if (isEditing) {
+            var chunkOpts = '<option value="">Chunk: None</option>' + CHUNKS.map(function (c) {
+              return '<option value="' + c.id + '"' + (n.chunk === c.id ? ' selected' : '') + '>[' + c.id + '] ' + escapeHtml(c.title.split(',')[0].slice(0, 22)) + '</option>';
+            }).join('');
+            var catOpts = NOTE_CATEGORIES.map(function (cat) {
+              return '<option value="' + cat + '"' + (n.category === cat ? ' selected' : '') + '>' + cat + '</option>';
+            }).join('');
+
+            return (
+              '<div class="note-card' + (n.pinned ? ' pinned' : '') + '" data-note-id="' + escapeHtml(n.id) + '">' +
+                '<div class="note-form-row">' +
+                  '<input type="text" class="note-input" data-edit-title value="' + escapeHtml(n.title || '') + '" placeholder="Title (optional)" maxlength="120" />' +
+                  '<select class="note-select" data-edit-cat>' + catOpts + '</select>' +
+                  '<select class="note-select" data-edit-chunk>' + chunkOpts + '</select>' +
+                '</div>' +
+                '<textarea class="note-textarea" data-edit-body>' + escapeHtml(n.body || '') + '</textarea>' +
+                '<div class="note-form-footer">' +
+                  '<span class="note-edit-err" style="font-size:12px;color:var(--error);"></span>' +
+                  '<div style="display:flex;gap:8px;">' +
+                    '<button class="btn btn-sm" data-note-action="cancel-edit" data-id="' + escapeHtml(n.id) + '" type="button">Cancel</button>' +
+                    '<button class="btn btn-primary btn-sm" data-note-action="save-edit" data-id="' + escapeHtml(n.id) + '" type="button">Save Changes</button>' +
+                  '</div>' +
+                '</div>' +
+              '</div>'
+            );
+          }
+
+          var deleteControl = isConfirmingDelete
+            ? '<button class="btn btn-xs btn-danger" data-note-action="confirm-delete" data-id="' + escapeHtml(n.id) + '" type="button">Confirm Delete</button>' +
+              '<button class="btn btn-xs" data-note-action="cancel-delete" data-id="' + escapeHtml(n.id) + '" type="button">Cancel</button>'
+            : '<button class="btn btn-xs" data-note-action="delete" data-id="' + escapeHtml(n.id) + '" type="button">Delete</button>';
+
+          return (
+            '<div class="note-card' + (n.pinned ? ' pinned' : '') + '" data-note-id="' + escapeHtml(n.id) + '">' +
+              '<div class="note-card-head">' +
+                '<div class="note-badges">' +
+                  (n.pinned ? '<span class="badge badge-pinned">Pinned</span>' : '') +
+                  '<span class="badge ' + getNoteCategoryClass(n.category) + '">' + escapeHtml(n.category || 'General') + '</span>' +
+                  (n.chunk ? '<span class="badge badge-mono badge-pending">[' + escapeHtml(n.chunk) + ']</span>' : '') +
+                '</div>' +
+                '<div class="note-actions">' +
+                  '<button class="btn btn-xs' + (n.pinned ? ' btn-soft' : '') + '" data-note-action="pin" data-id="' + escapeHtml(n.id) + '" type="button">' + (n.pinned ? 'Unpin' : 'Pin') + '</button>' +
+                  '<button class="btn btn-xs" data-note-action="edit" data-id="' + escapeHtml(n.id) + '" type="button">Edit</button>' +
+                  deleteControl +
+                '</div>' +
+              '</div>' +
+              (n.title ? '<h3 class="note-title">' + escapeHtml(n.title) + '</h3>' : '') +
+              '<p class="note-body">' + escapeHtml(n.body || '') + '</p>' +
+              '<div class="note-meta">' +
+                '<span title="' + escapeHtml(fullDate) + '">Updated ' + escapeHtml(relativeTime(ts) || 'just now') + '</span>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        // Bind card action listeners
+        wrap.querySelectorAll('[data-note-action]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var action = btn.getAttribute('data-note-action');
+            var id = btn.getAttribute('data-id');
+            var idx = state.notes.findIndex(function (x) { return x.id === id; });
+            if (idx === -1) return;
+
+            if (action === 'pin') {
+              state.notes[idx].pinned = !state.notes[idx].pinned;
+              state.notes[idx].updatedAt = new Date().toISOString();
+              saveState();
+              renderNotesTab();
+              showToast(state.notes[idx].pinned ? 'Note pinned to top' : 'Note unpinned');
+            } else if (action === 'edit') {
+              editingNoteId = id;
+              confirmDeleteNoteId = null;
+              renderNotesTab();
+            } else if (action === 'cancel-edit') {
+              editingNoteId = null;
+              renderNotesTab();
+            } else if (action === 'save-edit') {
+              var card = wrap.querySelector('[data-note-id="' + id + '"]');
+              if (!card) return;
+              var newTitle = (card.querySelector('[data-edit-title]').value || '').trim();
+              var newCat = card.querySelector('[data-edit-cat]').value || 'General';
+              var newChunk = card.querySelector('[data-edit-chunk]').value || '';
+              var newBody = (card.querySelector('[data-edit-body]').value || '').trim();
+              if (!newBody) {
+                card.querySelector('.note-edit-err').textContent = 'Note body is required.';
+                return;
+              }
+              state.notes[idx].title = newTitle;
+              state.notes[idx].category = newCat;
+              state.notes[idx].chunk = newChunk;
+              state.notes[idx].body = newBody;
+              state.notes[idx].updatedAt = new Date().toISOString();
+              editingNoteId = null;
+              saveState();
+              renderNotesTab();
+              showToast('Note updated', 'success');
+            } else if (action === 'delete') {
+              confirmDeleteNoteId = id;
+              renderNotesTab();
+            } else if (action === 'cancel-delete') {
+              confirmDeleteNoteId = null;
+              renderNotesTab();
+            } else if (action === 'confirm-delete') {
+              state.notes.splice(idx, 1);
+              confirmDeleteNoteId = null;
+              saveState();
+              renderNotesTab();
+              showToast('Note deleted');
+            }
+          });
+        });
+      }
+
+      function buildNotesMarkdown() {
+        var sorted = getSortedNotes(Array.isArray(state.notes) ? state.notes : []);
+        var lines = [
+          '# Hearth — Solo OS: Project Notes',
+          '',
+          '_Updated ' + new Date().toISOString() + ' (' + sorted.length + ' note' + (sorted.length === 1 ? '' : 's') + ')_',
+          ''
+        ];
+        sorted.forEach(function (n) {
+          var meta = [n.category || 'General'];
+          if (n.chunk) meta.push('[' + n.chunk + ']');
+          if (n.pinned) meta.push('Pinned');
+          var heading = n.title ? ('### ' + n.title) : ('### ' + (n.category || 'General') + ' Note');
+          var iso = n.updatedAt || n.createdAt || new Date().toISOString();
+          lines.push(heading);
+          lines.push('**Tags:** ' + meta.join(' · ') + ' · **Updated:** ' + iso);
+          lines.push('');
+          lines.push(n.body || '');
+          lines.push('');
+        });
+        return lines.join('\n');
+      }
+
+      function parseNotesMarkdown(md) {
+        if (!md || !md.trim()) return [];
+        var normalized = md.replace(/\r\n/g, '\n');
+        var sections = normalized.split(/^###\s+/m).slice(1);
+        var parsed = [];
+
+        sections.forEach(function (sec, idx) {
+          var lines = sec.split('\n');
+          var rawTitle = (lines.shift() || '').trim();
+          var category = 'General';
+          var chunk = '';
+          var pinned = false;
+          var updatedAt = new Date().toISOString();
+
+          var metaLineIdx = -1;
+          for (var i = 0; i < Math.min(lines.length, 3); i++) {
+            if (/^\*\*Tags:\*\*/i.test(lines[i].trim())) {
+              metaLineIdx = i;
+              var metaLine = lines[i];
+              NOTE_CATEGORIES.forEach(function (cat) {
+                if (new RegExp('\\b' + cat + '\\b', 'i').test(metaLine)) category = cat;
+              });
+              var cm = metaLine.match(/\[(C(?:10|[0-9]))\]/i);
+              if (cm) chunk = cm[1].toUpperCase();
+              if (/\bPinned\b/i.test(metaLine)) pinned = true;
+              var um = metaLine.match(/\*\*Updated:\*\*\s*(.+)$/);
+              if (um) {
+                var parsedDate = new Date(um[1].trim());
+                if (!isNaN(parsedDate.getTime())) updatedAt = parsedDate.toISOString();
+              }
+              break;
+            }
+          }
+
+          var bodyLines = metaLineIdx >= 0 ? lines.slice(metaLineIdx + 1) : lines;
+          var body = bodyLines.join('\n').trim();
+          if (!body && !rawTitle) return;
+          if (!body) body = rawTitle;
+
+          var title = rawTitle;
+          if (/^(Idea|Reminder|Bug|Polish|General)\s+Note$/i.test(title)) {
+            title = '';
+          }
+
+          parsed.push({
+            id: 'note_md_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 6),
+            title: title,
+            body: body,
+            category: category,
+            chunk: chunk,
+            pinned: pinned,
+            createdAt: updatedAt,
+            updatedAt: updatedAt
+          });
+        });
+
+        // Fallback for simple hand-written markdown if no ### headings exist
+        if (!parsed.length && normalized.trim()) {
+          var fallbackBody = normalized.replace(/^#.*$/m, '').trim();
+          if (fallbackBody) {
+            parsed.push({
+              id: 'note_md_' + Date.now() + '_0',
+              title: 'Imported Note',
+              body: fallbackBody,
+              category: 'General',
+              chunk: '',
+              pinned: false,
+              createdAt: new Date().toISOString(),
+              updatedAt: new Date().toISOString()
+            });
+          }
+        }
+        return parsed;
+      }
+
+      function exportNotesMarkdown() {
+        var sorted = getSortedNotes(Array.isArray(state.notes) ? state.notes : []);
+        if (!sorted.length) {
+          showToast('No notes to export yet', 'error');
+          return;
+        }
+        try {
+          triggerSafeBlobDownload(buildNotesMarkdown(), 'PROJECT_NOTES.md', 'text/markdown;charset=utf-8', 'Exported PROJECT_NOTES.md');
+        } catch (e) {
+          showToast('Export blocked here — use "Copy .md" instead', 'error');
+        }
+      }
+
+      function copyNotesMarkdown() {
+        var sorted = getSortedNotes(Array.isArray(state.notes) ? state.notes : []);
+        if (!sorted.length) {
+          showToast('No notes to copy yet', 'error');
+          return;
+        }
+        copyText(buildNotesMarkdown(), 'Copied PROJECT_NOTES.md to clipboard');
+      }
+
+      function importNotesFromFile(file) {
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          var md = String(ev.target.result || '');
+          var imported = parseNotesMarkdown(md);
+          if (!imported.length) {
+            showToast('No notes found in file', 'error');
+            return;
+          }
+          state.notes = imported;
+          saveState();
+          renderNotesTab();
+          showToast('Imported ' + imported.length + ' note' + (imported.length === 1 ? '' : 's') + ' from ' + file.name, 'success');
+        };
+        reader.onerror = function () {
+          showToast('Could not read file', 'error');
+        };
+        reader.readAsText(file);
+      }
+
+      function utf8ToBase64(str) {
+        return btoa(unescape(encodeURIComponent(str)));
+      }
+
+      function saveNotesToGitHub() {
+        if (!state.repo || !state.repo.includes('/')) {
+          showToast('Connect a GitHub repo first', 'error');
+          openConnectModal();
+          return;
+        }
+        if (!state.token || !state.token.trim()) {
+          showToast('Add a GitHub PAT in Connect GitHub to save directly', 'error');
+          openConnectModal();
+          return;
+        }
+
+        var parts = state.repo.trim().split('/');
+        var owner = parts[0];
+        var repoName = parts[1];
+        var branch = (state.branch || 'main').trim();
+        var apiUrl = 'https://api.github.com/repos/' + encodeURIComponent(owner) + '/' + encodeURIComponent(repoName) + '/contents/PROJECT_NOTES.md';
+        var headers = getHeaders();
+        var btn = document.getElementById('btnSaveNotesGh');
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = 'Saving...';
+        }
+
+        fetch(apiUrl + '?ref=' + encodeURIComponent(branch), { headers: headers })
+          .then(function (res) {
+            if (res.status === 404) return null;
+            if (!res.ok) throw new Error('GitHub check failed (HTTP ' + res.status + ').');
+            return res.json();
+          })
+          .then(function (existing) {
+            var bodyPayload = {
+              message: 'docs: update PROJECT_NOTES.md via Hearth Tracker',
+              content: utf8ToBase64(buildNotesMarkdown()),
+              branch: branch
+            };
+            if (existing && existing.sha) bodyPayload.sha = existing.sha;
+
+            return fetch(apiUrl, {
+              method: 'PUT',
+              headers: Object.assign({}, headers, { 'Content-Type': 'application/json' }),
+              body: JSON.stringify(bodyPayload)
+            });
+          })
+          .then(function (putRes) {
+            if (!putRes.ok) {
+              if (putRes.status === 401 || putRes.status === 403) {
+                throw new Error('Token lacks Contents write permission (HTTP ' + putRes.status + ').');
+              }
+              throw new Error('Could not save PROJECT_NOTES.md (HTTP ' + putRes.status + ').');
+            }
+            return putRes.json();
+          })
+          .then(function () {
+            showToast('Saved PROJECT_NOTES.md to ' + state.repo, 'success');
+          })
+          .catch(function (err) {
+            showToast(err.message || 'GitHub save failed', 'error');
+          })
+          .finally(function () {
+            if (btn) {
+              btn.disabled = false;
+              btn.textContent = 'Save to GitHub';
+            }
+          });
+      }
+
       // ---------- GITHUB LIVE SYNC ----------
       function getHeaders() {
         var h = { 'Accept': 'application/vnd.github+json' };
@@ -2718,6 +4070,7 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, or c0:..c10: (case-insensitive)
         var commitsUrl = 'https://api.github.com/repos/' + encodeURIComponent(repo.split('/')[0]) + '/' + encodeURIComponent(repo.split('/')[1]) + '/commits?sha=' + encodeURIComponent(branch) + '&per_page=30';
         var contentsUrl = 'https://api.github.com/repos/' + encodeURIComponent(repo.split('/')[0]) + '/' + encodeURIComponent(repo.split('/')[1]) + '/contents/?ref=' + encodeURIComponent(branch);
         var stateRawUrl = 'https://raw.githubusercontent.com/' + encodeURIComponent(repo.split('/')[0]) + '/' + encodeURIComponent(repo.split('/')[1]) + '/' + encodeURIComponent(branch) + '/STATE.md';
+        var notesRawUrl = 'https://raw.githubusercontent.com/' + encodeURIComponent(repo.split('/')[0]) + '/' + encodeURIComponent(repo.split('/')[1]) + '/' + encodeURIComponent(branch) + '/PROJECT_NOTES.md';
 
         fetch(commitsUrl, { headers: headers })
           .then(function (res) {
@@ -2763,7 +4116,20 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, or c0:..c10: (case-insensitive)
               .then(function (txt) { liveData.stateMd = txt; })
               .catch(function () { liveData.stateMd = null; });
 
-            return Promise.all([pContents, pState]);
+            var pNotes = fetch(notesRawUrl)
+              .then(function (r) { return r.ok ? r.text() : null; })
+              .then(function (md) {
+                if (md && md.trim()) {
+                  var parsedNotes = parseNotesMarkdown(md);
+                  if (parsedNotes.length) {
+                    state.notes = parsedNotes;
+                    saveState();
+                  }
+                }
+              })
+              .catch(function () { /* PROJECT_NOTES.md optional */ });
+
+            return Promise.all([pContents, pState, pNotes]);
           })
           .then(function () {
             liveData.syncing = false;
@@ -2872,7 +4238,20 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, or c0:..c10: (case-insensitive)
           recentCommits,
           '',
           '## STATE.md Snapshot',
-          liveData.stateMd ? liveData.stateMd.slice(0, 1200) : '(Not loaded)'
+          liveData.stateMd ? liveData.stateMd.slice(0, 1200) : '(Not loaded)',
+          '',
+          '## Project Notes (Pinned & Recent)',
+          (function () {
+            var sortedNotes = getSortedNotes(Array.isArray(state.notes) ? state.notes : []).slice(0, 10);
+            if (!sortedNotes.length) return '- (No project notes saved)';
+            return sortedNotes.map(function (n) {
+              var prefix = (n.pinned ? '[PINNED] ' : '') + '[' + (n.category || 'General') + ']' + (n.chunk ? ' [' + n.chunk + ']' : '');
+              var titlePart = n.title ? (n.title + ': ') : '';
+              var bodyOneLine = String(n.body || '').replace(/\s+/g, ' ').trim();
+              if (bodyOneLine.length > 200) bodyOneLine = bodyOneLine.slice(0, 197) + '...';
+              return '- ' + prefix + ' ' + titlePart + bodyOneLine;
+            }).join('\n');
+          })()
         ].join('\n');
 
         copyText(summary, 'Copied status summary for AI code review');
@@ -2892,21 +4271,57 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, or c0:..c10: (case-insensitive)
       }
 
       // ---------- DOWNLOAD SELF ----------
+      function getFullHtmlDocument() {
+        var html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        if (!html || html.length < 500) {
+          throw new Error('Serialized HTML appears empty.');
+        }
+        return html;
+      }
+
+      function triggerSafeBlobDownload(content, filename, mimeType, successLabel) {
+        var blob = new Blob([content], { type: mimeType });
+        if (!blob || blob.size === 0) {
+          throw new Error('Generated file was 0 bytes.');
+        }
+        var kb = Math.max(1, Math.round(blob.size / 1024));
+        if (window.navigator && window.navigator.msSaveOrOpenBlob) {
+          window.navigator.msSaveOrOpenBlob(blob, filename);
+          showToast(successLabel + ' (' + kb + ' KB)', 'success');
+          return kb;
+        }
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = url;
+        a.download = filename;
+        a.rel = 'noopener';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () {
+          if (a.parentNode) a.parentNode.removeChild(a);
+          URL.revokeObjectURL(url);
+        }, 60000);
+        showToast(successLabel + ' (' + kb + ' KB)', 'success');
+        return kb;
+      }
+
       function downloadSelfHtml() {
         try {
-          var docHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-          var blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
-          var url = URL.createObjectURL(blob);
-          var a = document.createElement('a');
-          a.href = url;
-          a.download = 'index.html';
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-          showToast('Downloaded index.html', 'success');
+          var docHtml = getFullHtmlDocument();
+          triggerSafeBlobDownload(docHtml, 'index.html', 'text/html;charset=utf-8', 'Downloaded index.html');
         } catch (e) {
-          showToast('Download failed in this browser context', 'error');
+          showToast('Download blocked here — use "Copy Full HTML" instead', 'error');
+        }
+      }
+
+      function copyFullHtml() {
+        try {
+          var docHtml = getFullHtmlDocument();
+          var kb = Math.max(1, Math.round(docHtml.length / 1024));
+          copyText(docHtml, 'Copied full index.html (' + kb + ' KB) — paste into index.html');
+        } catch (e) {
+          showToast('Could not serialize HTML for copy', 'error');
         }
       }
 
@@ -3033,6 +4448,93 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, or c0:..c10: (case-insensitive)
         copyText(STATE_STARTER_MD, 'Copied STATE.md starter');
       });
       document.getElementById('btnDownloadHtml').addEventListener('click', downloadSelfHtml);
+      document.getElementById('btnCopyFullHtml').addEventListener('click', copyFullHtml);
+
+      // Project Notes listeners
+      document.getElementById('noteAddForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var titleEl = document.getElementById('noteTitleInput');
+        var catEl = document.getElementById('noteCategoryInput');
+        var chunkEl = document.getElementById('noteChunkInput');
+        var bodyEl = document.getElementById('noteBodyInput');
+        var errEl = document.getElementById('noteFormError');
+
+        var body = (bodyEl.value || '').trim();
+        if (!body) {
+          errEl.textContent = 'Please enter a note body.';
+          bodyEl.focus();
+          return;
+        }
+        errEl.textContent = '';
+
+        var nowIso = new Date().toISOString();
+        var newNote = {
+          id: 'note_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+          title: (titleEl.value || '').trim(),
+          body: body,
+          category: catEl.value || 'General',
+          chunk: chunkEl.value || '',
+          pinned: false,
+          createdAt: nowIso,
+          updatedAt: nowIso
+        };
+        if (!Array.isArray(state.notes)) state.notes = [];
+        state.notes.unshift(newNote);
+        saveState();
+
+        titleEl.value = '';
+        bodyEl.value = '';
+        chunkEl.value = '';
+        catEl.value = 'General';
+        renderNotesTab();
+        showToast('Note saved', 'success');
+      });
+
+      document.getElementById('btnClearNoteForm').addEventListener('click', function () {
+        document.getElementById('noteTitleInput').value = '';
+        document.getElementById('noteBodyInput').value = '';
+        document.getElementById('noteChunkInput').value = '';
+        document.getElementById('noteCategoryInput').value = 'General';
+        document.getElementById('noteFormError').textContent = '';
+      });
+
+      document.getElementById('noteSearch').addEventListener('input', function (e) {
+        state.noteSearch = e.target.value;
+        saveState();
+        renderNotesTab();
+      });
+
+      document.querySelectorAll('[data-note-filter]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.noteFilter = btn.getAttribute('data-note-filter');
+          document.querySelectorAll('[data-note-filter]').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          saveState();
+          renderNotesTab();
+        });
+      });
+
+      document.getElementById('btnExportNotesMd').addEventListener('click', exportNotesMarkdown);
+      document.getElementById('btnCopyNotesMd').addEventListener('click', copyNotesMarkdown);
+      document.getElementById('btnSaveNotesGh').addEventListener('click', saveNotesToGitHub);
+      document.getElementById('btnImportNotesMd').addEventListener('click', function () {
+        document.getElementById('noteImportFile').click();
+      });
+      document.getElementById('noteImportFile').addEventListener('change', function (e) {
+        var file = e.target.files && e.target.files[0];
+        if (file) importNotesFromFile(file);
+        e.target.value = '';
+      });
+      document.getElementById('btnQuickFillRepo').addEventListener('click', function () {
+        document.getElementById('inputRepo').value = 'BernardProCode17/hearth-solo-os';
+        document.getElementById('inputBranch').value = 'main';
+      });
+
+      // Sync Notes search & filter pills from saved state
+      document.getElementById('noteSearch').value = state.noteSearch || '';
+      document.querySelectorAll('[data-note-filter]').forEach(function (b) {
+        b.classList.toggle('active', b.getAttribute('data-note-filter') === (state.noteFilter || 'All'));
+      });
 
       // Populate static snippets
       document.getElementById('conventionSnippet').textContent = CONVENTION_MD;
@@ -3053,5 +4555,5 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, or c0:..c10: (case-insensitive)
       }
     })();
   </script>
-</body>
-</html>
+
+</body></html>
