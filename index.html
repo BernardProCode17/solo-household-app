@@ -1934,6 +1934,27 @@
       </div>
 
       <div id="whatsNextContainer"><div class="next-card"><div style="min-width:0;flex:1 1 300px;"><div class="next-eyebrow">What's Next · C0</div><h2 class="next-title">Repo Setup, Expo + TS + NativeWind &amp; 3-File Repo Memory</h2><p class="next-meta">Bootstrap the Expo TypeScript app, Inter font, Hearth design tokens, and persistent AI context files.</p></div><div class="next-actions"><button class="btn btn-primary" id="btnNextCopyPrompt" type="button">Copy AI Prompt</button><button class="btn" id="btnNextJump" type="button">Jump to [C0]</button><button class="btn btn-soft" id="btnNextMarkDone" type="button">Mark Done</button></div></div></div>
+      <div class="card" id="polishWrapupCardB">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">v1.0.1b Updates &mdash; Complete</h2>
+            <p class="card-sub">Hearth &mdash; Solo OS v1.0.1b &middot; 2026-12-20 &middot; commit <code>02936b7</code> (<code>feat(v1.0.1): in-app collapsible feedback, named greeting, today quick-create, replay onboarding</code>)</p>
+          </div>
+          <span class="badge badge-done">v1.0.1b Shipped</span>
+        </div>
+        <div class="checklist">
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Collapsible in-app Feedback</strong> &mdash; Profile Feedback card is collapsed by default and sends straight to Supabase <code>public.feedback</code> with sending / success / error states; mailto and the personal email address are removed from the client bundle.</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Feedback schema</strong> &mdash; <code>supabase/migrations/007_feedback.sql</code> creates the <code>feedback</code> table (<code>id</code>, <code>user_id</code>, <code>category</code>, <code>message</code>, <code>app_version</code>, <code>created_at</code>) with RLS enabled so authenticated users can INSERT and SELECT only their own rows.</span></label>
+          <label class="check-row"><input type="checkbox" disabled><span><strong>Pending manual step:</strong> run <code>007_feedback.sql</code> in the Supabase SQL Editor (or <code>supabase db push</code>) &mdash; migrations are not applied from the repo environment. <span class="badge badge-progress">007 manual SQL pending</span></span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Named Today greeting</strong> &mdash; time-of-day greeting now includes the profile first name (&ldquo;Good morning, Alex&rdquo;) with a graceful fallback when no name is set.</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Today blue + opens the full Quick Create menu</strong> &mdash; all categories to choose from on Today; page-level add buttons (Notes + New, Supplies/Vault +, Vault Add document) keep their direct create popups.</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Replay onboarding</strong> &mdash; new Settings row opens <code>/onboarding?replay=1</code> with existing answers prefilled and re-seeding skipped, so the wizard can be tested without deleting an account. Sign Out routes to the Auth screen with a visible &ldquo;Create account&rdquo; option.</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Verified</strong> &mdash; <code>npx tsc --noEmit</code> 0 errors; Node pure-rule check 32/32; no mailto / personal email left in <code>src/</code> or <code>app/</code>.</span></label>
+        </div>
+        <p class="card-sub" style="margin-top:10px;"><strong>Next up (queued):</strong> v1.1 &mdash; Grocery &amp; purchase planning + tax calculation. <span class="badge badge-next">v1.1 Queued</span></p>
+      </div>
+
+
       <div class="card" id="polishWrapupCard">
         <div class="card-header">
           <div>
