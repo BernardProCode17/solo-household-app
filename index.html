@@ -1934,6 +1934,28 @@
       </div>
 
       <div id="whatsNextContainer"><div class="next-card"><div style="min-width:0;flex:1 1 300px;"><div class="next-eyebrow">What's Next · C0</div><h2 class="next-title">Repo Setup, Expo + TS + NativeWind &amp; 3-File Repo Memory</h2><p class="next-meta">Bootstrap the Expo TypeScript app, Inter font, Hearth design tokens, and persistent AI context files.</p></div><div class="next-actions"><button class="btn btn-primary" id="btnNextCopyPrompt" type="button">Copy AI Prompt</button><button class="btn" id="btnNextJump" type="button">Jump to [C0]</button><button class="btn btn-soft" id="btnNextMarkDone" type="button">Mark Done</button></div></div></div>
+      <div class="card" id="v11BuyingCard">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">v1.1 Buying / Purchase List &mdash; Complete</h2>
+            <p class="card-sub">Hearth &mdash; Solo OS v1.1 &middot; 2026-12-20 &middot; commit <code>7753fa4</code> (<code>feat(v1.1): budget buying list with canada-wide tax presets and expenses/supplies links</code>)</p>
+          </div>
+          <span class="badge badge-done">v1.1 Shipped</span>
+        </div>
+        <div class="checklist">
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Buying lives inside the Budget tab</strong> &mdash; clean 3-button segmented switcher at the top (<strong>Budget | Expenses | Buying</strong>), short labels that fit narrow phones; <strong>no new bottom tab or route</strong>.</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Buying UI</strong> &mdash; Planned vs History tabs, category pills (All / Grocery / Household / Personal / Other), Planned summary (item count, subtotal, estimated tax, estimated total; tax-exempt + tax-inclusive aware), Add/Edit modal (name, category, qty + unit, store, est. price, tax-exempt toggle defaulting on for groceries, notes, optional Supply link).</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>One-tap Mark bought</strong> &mdash; confirm sheet prefilled with estimated price &amp; store, final actual price/quantity, live Subtotal/Tax/Total, <strong>Add to Expenses</strong> (default on) and <strong>Restock in Supplies</strong> (linked/selected supply) then moves to History with Expense + Supply links.</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Canada-wide tax presets</strong> &mdash; all 13 provinces/territories (AB 5% &middot; BC 12% GST+PST &middot; MB 12% &middot; NB 15% HST &middot; NL 15% HST &middot; NT 5% &middot; NS 14% HST [note: reduced from 15% on 2025-04-01] &middot; NU 5% &middot; ON 13% HST &middot; PE 15% HST &middot; QC 14.975% GST+QST &middot; SK 11% &middot; YT 5%) plus optional custom tax rate override, Prices-include-tax toggle, and City label in <strong>Profile &rarr; Tax &amp; region</strong>. Future US/UK/AU/EU = data rows only.</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Today Quick Create shortcut</strong> &mdash; &ldquo;Planned purchase&rdquo; in the Today + menu opens the Buying Add modal directly (Budget &rarr; Buying, Add modal pre-opened).</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Schema &mdash; <code>008_purchase_list.sql</code></strong> &mdash; new <code>purchase_items</code> table with RLS (own rows only, full CRUD) + <code>profiles</code> regional tax columns (<code>country_code</code>, <code>region_code</code>, <code>currency_code</code>, <code>tax_inclusive</code>, <code>custom_tax_rate</code>, <code>city_label</code>); <code>purchase_items</code> added to JSON export.</span></label>
+          <label class="check-row"><input type="checkbox" disabled><span><strong>Pending manual step:</strong> run <code>008_purchase_list.sql</code> in the Supabase SQL Editor (or <code>supabase db push</code>) &mdash; <code>007_feedback.sql</code> / <code>006_vault_mime_allowlist.sql</code> also still pending if not yet applied. <span class="badge badge-progress">008 manual SQL pending</span></span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Verified</strong> &mdash; <code>npx tsc --noEmit</code> 0 errors; Node pure-rule check 68/68 (tax presets, summary math, draft validation, filtering, expense payloads, quick actions, profile tax).</span></label>
+        </div>
+        <p class="card-sub" style="margin-top:10px;"><strong>Next up:</strong> v1.1 QA &mdash; apply migrations <code>001</code>&ndash;<code>008</code> to the live Supabase project and run the manual QA checklist (Budget &rarr; Buying, tax presets, Mark bought &rarr; Expenses/Supplies, RLS across two users).</p>
+      </div>
+
+
       <div class="card" id="polishWrapupCardB">
         <div class="card-header">
           <div>
