@@ -1934,6 +1934,26 @@
       </div>
 
       <div id="whatsNextContainer"><div class="next-card"><div style="min-width:0;flex:1 1 300px;"><div class="next-eyebrow">What's Next · C0</div><h2 class="next-title">Repo Setup, Expo + TS + NativeWind &amp; 3-File Repo Memory</h2><p class="next-meta">Bootstrap the Expo TypeScript app, Inter font, Hearth design tokens, and persistent AI context files.</p></div><div class="next-actions"><button class="btn btn-primary" id="btnNextCopyPrompt" type="button">Copy AI Prompt</button><button class="btn" id="btnNextJump" type="button">Jump to [C0]</button><button class="btn btn-soft" id="btnNextMarkDone" type="button">Mark Done</button></div></div></div>
+      <div class="card" id="polishWrapupCard">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">v1.0.1 Polish &mdash; Complete</h2>
+            <p class="card-sub">Hearth &mdash; Solo OS v1.0.1 &middot; 2026-12-20 &middot; commit <code>cdc3732</code> (<code>feat(v1.0.1): polish today glance header, direct modals, onboarding, splash, and feedback</code>)</p>
+          </div>
+          <span class="badge badge-done">v1.0.1 Shipped</span>
+        </div>
+        <div class="checklist">
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Today glance header</strong> &mdash; time-of-day greeting (Good morning / Good afternoon / Good evening) plus compact chips for overdue, due today, done today, next bill, and low supplies (<code>src/lib/todayRules.ts</code>, <code>TodayGlanceHeader.tsx</code>).</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Direct create popups</strong> &mdash; page add buttons, the center FAB, and Vault &ldquo;Add document&rdquo; open the matching create form immediately via the new <code>action</code> param; the back chevron still shows the full action list.</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Onboarding enrichment</strong> &mdash; 5-step wizard adds Routine (default energy + week start) and optional Budget &amp; Quiet Hours (skippable); uses existing <code>home_profile</code> columns, no migration.</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Branded animated splash</strong> &mdash; Hearth logo tile + wordmark + Solo OS tagline fade/scale on launch (<code>HearthSplash.tsx</code>, <code>expo.splash.backgroundColor: #EFF6FF</code>, no new packages).</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Profile Feedback</strong> &mdash; topic chips + message + optional reply-to open a prefilled <code>mailto:</code> to the developer; no new tables or storage.</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Verified</strong> &mdash; <code>npx tsc --noEmit</code> 0 errors; Node pure-rule check 39/39; app/package version bumped to 1.0.1.</span></label>
+        </div>
+        <p class="card-sub" style="margin-top:10px;"><strong>Next up (queued):</strong> v1.1 &mdash; Grocery &amp; purchase planning + tax calculation. <span class="badge badge-next">v1.1 Queued</span></p>
+      </div>
+
+
       <div class="card" id="auditWrapupCard">
         <div class="card-header">
           <div>
