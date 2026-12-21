@@ -1883,7 +1883,7 @@
     <nav class="nav-tabs" role="tablist" aria-label="Tracker Views">
       <button class="nav-tab" data-tab="roadmap" role="tab" aria-selected="false" type="button">
         <span>Overview &amp; Roadmap</span>
-        <span class="tab-badge" id="tabBadgeChunks">22/22</span>
+        <span class="tab-badge" id="tabBadgeChunks">23/23</span>
       </button>
       <button class="nav-tab" data-tab="schema" role="tab" aria-selected="false" type="button">
         <span>Schema &amp; Connections</span>
@@ -1911,7 +1911,7 @@
       <div class="kpi-grid">
         <div class="kpi-card">
           <div class="kpi-label"><span>Overall Progress</span><span id="kpiPctText">0%</span></div>
-          <div class="kpi-value" id="kpiDoneCount">22 / 22</div>
+          <div class="kpi-value" id="kpiDoneCount">23 / 23</div>
           <div class="kpi-sub">RC chunks + release stages shipped</div>
           <div class="progress-bar"><div class="progress-fill green" id="kpiProgressBar" style="width:0%"></div></div>
         </div>
@@ -1937,10 +1937,10 @@
       <div class="card" id="shippedStagesCard">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Shipped Release Stages &mdash; v1.0 RC (C0&ndash;C10) &rarr; v1.5 UI 1 (Linen + Sage)</h2>
+            <h2 class="card-title">Shipped Release Stages &mdash; v1.0 RC (C0&ndash;C10) &rarr; v1.5 UI 2 (Plan, Budget, Supplies &amp; Work)</h2>
             <p class="card-sub">Full post-RC progression with commit SHAs, feature bullets, and migration refs (generated from the <code>STAGES</code> data).</p>
           </div>
-          <span class="badge badge-done">11 RC chunks + 11 stages</span>
+          <span class="badge badge-done">11 RC chunks + 12 stages</span>
         </div>
         <div id="stagesTimeline"></div>
       </div>
@@ -1960,6 +1960,26 @@
           </table>
         </div>
         <p class="card-sub" style="margin-top:10px;">All migrations <code>001</code>&ndash;<code>015</code> are applied &mdash; nothing pending. Run the Supabase SQL Editor (or <code>supabase db push</code>) only when a new migration file is added.</p>
+      </div>
+
+      <div class="card" id="v15Ui2Card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">v1.5 UI Chunk 2 &mdash; Plan, Budget, Supplies &amp; Work Declutter + Month/Year Date Picker &mdash; Complete</h2>
+            <p class="card-sub">Hearth &mdash; Solo OS v1.5 &middot; 2026-12-20 &middot; commit <code>2e73128</code> (<code>feat(v1.5-ui-2): declutter Plan, Budget, Supplies, Work and add Year/Month date picker</code>)</p>
+          </div>
+          <span class="badge badge-done">v1.5 UI 2 Shipped</span>
+        </div>
+        <div class="checklist">
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>CalendarDateField Month / Year jump selectors</strong> &mdash; calendar modal header now has <code>Dec &#9662;</code> / <code>2026 &#9662;</code> pill selectors beside the Prev/Next arrows: inline 4&times;3 month grid and a 12-year paged year grid (100 years back &rarr; 30 years ahead &mdash; covers past shifts + far-future ID expiries); pure helpers in <code>calendarPickerRules.ts</code>; lands on every date field (ID issue/expiry, lease, shifts, paydays, vehicles, maintenance, purchase dates).</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Plan declutter</strong> &mdash; one <code>Tasks | Calendar</code> switcher; compact <code>Today &middot; Upcoming &middot; Recurring</code> text tabs with counts + one Filter icon button (energy pills moved into a compact bottom sheet); grouped hairline <code>GroupedCard</code> task rows with subtle energy dots (shared <code>TaskRow</code>, also on Today); calendar dots + agenda rows restyled (flat event / bill rows, sage dot &ldquo;Today&rdquo;, tabular amounts).</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Budget &mdash; Fund &amp; ExIn</strong> &mdash; Fund hero Current Funds card + 3-line ledger (<code>Current Funds &minus; Planned Spend = Projected Leftover</code>), flat Upcoming Bills rows (circular check = Mark paid), and the Edit Current Funds row puts the input on its own full row with <code>Save | Cancel</code> below so it never clips at 360&ndash;390 px (same fix for Edit income); ExIn 2-column Income (<code>Last mo | Est. this mo</code>) and Expenses (<code>This mo | Last mo</code> + compact delta chip) cards; flat Recent Expenses rows.</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Purchases (major declutter)</strong> &mdash; 4 stacked filter rows &rarr; one <code>Planned | History</code> toggle + one Filter button (Category &amp; List chips in a bottom sheet, live-applied, Reset/Done); compact inline summary strip (<code>4 items &middot; $1,352.81 + $161.95 tax = $1,514.76</code>); sleek flat rows &mdash; circular check button (opens Mark Bought sheet) + title + single-line middot meta + right-aligned total; tap the row to edit, delete now lives in the edit modal (two-step).</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Supplies</strong> &mdash; clean <code>Inventory | Purchase List</code> switcher + top-right <code>+ Add</code> (inventory item / new list or add item inside a list); flat hairline rows with qty + unit on the right, subtle amber/danger dot when low/out, slim fill bar only while <code>track_fill_level</code> is on; Purchase List index as grouped list rows (<code>Week 2 Grocery &middot; 1 item &middot; $3.25</code>) with a decluttered detail view.</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Work &amp; Income</strong> &mdash; nested card-inside-card boxes removed; calm hero <code>Next payday</code> card + clean 2&times;2 monthly grid (<code>Hours</code>, <code>Gross</code>, <code>Deductions</code>, <code>Net</code> in sage) with tabular numerals; flat grouped Job rows (sage dot, meta, this-month net, tiny Edit / Archive) and flat Shift log with <code>+ Log shift</code>.</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Verified</strong> &mdash; <code>npx tsc --noEmit</code> 0 errors; <code>--noUnusedLocals</code> now only flags the pre-existing <code>ProfileAvatar.tsx:6</code> (dead <code>router</code> import in <code>app/work.tsx</code> fixed); pure picker helpers verified with Node; no schema/RLS/context/business-math changes (migrations 001&ndash;015 unchanged).</span></label>
+        </div>
+        <p class="card-sub" style="margin-top:10px;"><strong>Next up:</strong> v1.5 UI Chunk 3 (remaining stack screens re-skinned on the linen + sage system).</p>
       </div>
 
       <div class="card" id="v15Ui1Card">
@@ -2479,6 +2499,7 @@ When finished: run npx tsc --noEmit, update STATE.md to v1.0 RC, and commit with
         <option value="v1.3.1">v1.3.1 Polish</option>
         <option value="v1.4">v1.4 Digital ID &amp; Contacts</option>
         <option value="v1.5-ui-1">v1.5 UI 1 &mdash; Linen + Sage</option>
+        <option value="v1.5-ui-2">v1.5 UI 2 &mdash; Plan, Budget, Supplies &amp; Work</option>
             </select>
           </div>
           <textarea class="note-textarea" id="noteBodyInput" placeholder="Write a note, reminder, edge case, or UX tweak... (required)"></textarea>
@@ -3151,6 +3172,19 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
             'Sign in + splash + app.json: linen auth with geometric sage HearthMark + Sign in | Create account toggle; linen branded splash; top-level splash moved to expo-splash-screen plugin (#F7F5F2) - expo-doctor 20/20; version 1.5.0. No schema/RLS/context/math changes.'
           ],
           migrations: []
+        },
+        {
+          id: 'v1.5-ui-2', version: 'v1.5 UI 2 — Plan, Budget, Supplies & Work', title: 'Plan, Budget, Supplies & Work Declutter + Month/Year Date Picker', date: '2026-12-20',
+          shas: ['2e73128'], subject: 'feat(v1.5-ui-2): declutter Plan, Budget, Supplies, Work and add Year/Month date picker',
+          bullets: [
+            'CalendarDateField: Month + Year jump selectors in the calendar modal header (inline 4x3 month grid, 12-year paged year grid, 100 yrs back to 30 yrs ahead) - pure helpers in calendarPickerRules; applies to every date field app-wide.',
+            'Plan: one Tasks | Calendar switcher; Today / Upcoming / Recurring text tabs with counts + one Filter button (energy pills in a bottom sheet); grouped hairline GroupedCard task rows with energy dots (shared TaskRow); calendar dots + flat agenda rows restyled.',
+            'Budget: Fund hero card + 3-line ledger (Current Funds - Planned Spend = Projected Leftover), flat Upcoming Bills rows with circular check Mark paid, Edit Current Funds/income rows put the input on its own row with Save | Cancel below (no 360px clipping); ExIn 2-column Income + Expenses cards with compact delta chip; flat Recent Expenses rows.',
+            'Purchases: 4 filter rows -> one Planned | History toggle + one Filter button (Category & List bottom sheet); compact inline summary strip (N items - subtotal + tax = total); sleek flat rows (circular check -> Mark Bought sheet, middot meta, right-aligned total, tap to edit, delete in the edit modal).',
+            'Supplies: Inventory | Purchase List switcher + top-right + Add; flat rows with qty + unit on the right, amber/danger dot when low/out, slim fill bar only while track_fill_level is on; Purchase List as grouped list rows (Week 2 Grocery - 1 item - $3.25).',
+            'Work: nested card boxes removed; hero Next payday card + 2x2 monthly grid (Hours / Gross / Deductions / Net in sage) with tabular numerals; flat grouped Job rows (JobRow) and flat Shift log with + Log shift. tsc 0 errors; no schema/RLS/context/math changes.'
+          ],
+          migrations: []
         }
       ];
 
@@ -3723,7 +3757,7 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
             '<div class="next-card all-done">' +
               '<div>' +
                 '<div class="next-eyebrow">' + (pendingMigs.length ? 'All Stages Shipped · Manual SQL Pending' : 'All Stages Shipped') + '</div>' +
-                '<h2 class="next-title">Hearth — Solo OS v1.5 UI Chunk 1 is shipped end-to-end</h2>' +
+                '<h2 class="next-title">Hearth — Solo OS v1.5 UI Chunk 2 is shipped end-to-end</h2>' +
                 '<p class="next-meta">' + pendingLabel + CHUNKS.length + ' RC chunks (C0–C10) + ' + STAGES.length + ' release stages shipped across 19 screens. Copy your status summary for a final QA review.</p>' +
               '</div>' +
               '<div class="next-actions">' +
