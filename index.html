@@ -1883,11 +1883,11 @@
     <nav class="nav-tabs" role="tablist" aria-label="Tracker Views">
       <button class="nav-tab" data-tab="roadmap" role="tab" aria-selected="false" type="button">
         <span>Overview &amp; Roadmap</span>
-        <span class="tab-badge" id="tabBadgeChunks">20/20</span>
+        <span class="tab-badge" id="tabBadgeChunks">21/21</span>
       </button>
       <button class="nav-tab" data-tab="schema" role="tab" aria-selected="false" type="button">
         <span>Schema &amp; Connections</span>
-        <span class="tab-badge">17 screens</span>
+        <span class="tab-badge">19 screens</span>
       </button>
       <button class="nav-tab" data-tab="github" role="tab" aria-selected="false" type="button">
         <span>Live GitHub Feed</span>
@@ -1911,7 +1911,7 @@
       <div class="kpi-grid">
         <div class="kpi-card">
           <div class="kpi-label"><span>Overall Progress</span><span id="kpiPctText">0%</span></div>
-          <div class="kpi-value" id="kpiDoneCount">20 / 20</div>
+          <div class="kpi-value" id="kpiDoneCount">21 / 21</div>
           <div class="kpi-sub">RC chunks + release stages shipped</div>
           <div class="progress-bar"><div class="progress-fill green" id="kpiProgressBar" style="width:0%"></div></div>
         </div>
@@ -1937,10 +1937,10 @@
       <div class="card" id="shippedStagesCard">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Shipped Release Stages &mdash; v1.0 RC (C0&ndash;C10) &rarr; v1.3.1 Polish</h2>
+            <h2 class="card-title">Shipped Release Stages &mdash; v1.0 RC (C0&ndash;C10) &rarr; v1.4 Digital ID &amp; Contacts</h2>
             <p class="card-sub">Full post-RC progression with commit SHAs, feature bullets, and migration refs (generated from the <code>STAGES</code> data).</p>
           </div>
-          <span class="badge badge-done">11 RC chunks + 9 stages</span>
+          <span class="badge badge-done">11 RC chunks + 10 stages</span>
         </div>
         <div id="stagesTimeline"></div>
       </div>
@@ -1948,10 +1948,10 @@
       <div class="card" id="sqlStatusCard">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Supabase SQL Migration Status (001&ndash;014)</h2>
+            <h2 class="card-title">Supabase SQL Migration Status (001&ndash;015)</h2>
             <p class="card-sub" id="sqlStatusSummary">Loading migration status&hellip;</p>
           </div>
-          <span class="badge badge-progress" id="sqlPendingBadge">013, 014 pending manual run</span>
+          <span class="badge badge-progress" id="sqlPendingBadge">015 pending manual run</span>
         </div>
         <div class="table-wrap">
           <table>
@@ -1959,7 +1959,26 @@
             <tbody id="sqlStatusBody"></tbody>
           </table>
         </div>
-        <p class="card-sub" style="margin-top:10px;">If the badge above says pending, run the pending files in the Supabase SQL Editor (or <code>supabase db push</code>). Migrations <code>006</code>&ndash;<code>012</code> are already applied; <code>013_renter_care.sql</code> and <code>014_v131_polish.sql</code> still need a manual run.</p>
+        <p class="card-sub" style="margin-top:10px;">If the badge above says pending, run the pending files in the Supabase SQL Editor (or <code>supabase db push</code>). Migrations <code>006</code>&ndash;<code>014</code> are already applied; <code>015_ids_and_contacts.sql</code> still needs a manual run.</p>
+      </div>
+
+      <div class="card" id="v14IdContactsCard">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">v1.4 Digital ID Cards &amp; Contact Book &mdash; Complete</h2>
+            <p class="card-sub">Hearth &mdash; Solo OS v1.4 &middot; 2026-12-20 &middot; commit <code>ad117f1</code> (<code>feat(v1.4): private vault ID cards and contact book</code>)</p>
+          </div>
+          <span class="badge badge-done">v1.4 Shipped</span>
+        </div>
+        <div class="checklist">
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>ID Cards (/ids #18)</strong> &mdash; wallet-style tiles (type badge, label, holder, issuing region) with <strong>document numbers masked by default</strong> (<code>&bull;&bull;&bull;&bull;&bull;4567</code>) and an eye toggle to reveal. Front/back scans live <strong>only</strong> in the private <code>vault</code> bucket (strict 6-MIME / 20 MB <code>validateVaultFile</code> + <code>uploadVaultFile</code>, signed-URL previews only, PDF chip for PDF scans, nothing cached publicly) and stay hidden behind the reveal gate; reveal resets on refresh. Expiry warnings at &le;90 days + Expired badge + <strong>Expiry watch</strong> card; <code>IdCardFormModal</code> with <code>CalendarDateField</code> issue/expiry (expiry &ge; issue) and two-step delete (DB row first, then best-effort Vault cleanup); More row badge <code>N expiring</code>.</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Contacts (/contacts #19)</strong> &mdash; search + relationship filter pills with counts (Family / Friend / Landlord / Emergency / Service / Work / Other), <strong>favorites pinned first</strong> (star toggle), tap-to-call (<code>tel:</code>) and tap-to-email (<code>mailto:</code>) pills, address, social handles, notes, Add/Edit modal with two-step delete; initials avatar + relationship badge; empty states + pull-to-refresh.</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>More tab polish</strong> &mdash; <strong>Settings</strong> and <strong>Profile</strong> rows at the <strong>bottom</strong> of the More hub for quick access; small <strong>sign-out icon</strong> on the left side of the More header (<code>MoreSignOutButton</code>, new <code>ScreenHeader.left</code> slot) with a brief in-app confirmation modal before <code>signOut()</code> &rarr; <code>/sign-in</code>; top-right gear still opens Settings.</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Schema &mdash; <code>015_ids_and_contacts.sql</code></strong> &mdash; <code>id_cards</code> (card_type passport/drivers_license/health_card/national_id/student_id/other, non-empty label, holder/region/dates/notes, <code>front_photo_path</code>/<code>back_photo_path</code> as private Vault object paths, timestamps + trigger, indexes, strict own-row RLS) and <code>contacts</code> (non-empty full_name, relationship CHECK, phone/email/address/social_handles/notes, <code>is_favorite</code>, timestamps + trigger, index, strict own-row RLS). JSON export + <code>EXPORT_TABLE_KEYS</code> now cover <strong>22 tables</strong> (scan paths exported as metadata only); <strong>Sync now</strong> refreshes ID Cards + Contacts.</span></label>
+          <label class="check-row"><input type="checkbox" disabled><span><strong>Pending manual step:</strong> run <code>015_ids_and_contacts.sql</code> in the Supabase SQL Editor (or <code>supabase db push</code>) &mdash; <code>006</code>&ndash;<code>014</code> are already applied. <span class="badge badge-progress">015 manual SQL pending</span></span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Verified</strong> &mdash; <code>npx tsc --noEmit</code> 0 errors; temp Node 24 pure-rule check 7/7 groups (ID masking edge cases, ID draft validation incl. expiry &ge; issue + invalid dates, expiry status/labels/counts with 90-day boundary + expired + unset, contact validation incl. email/phone checks, contact search + relationship filter + favorites-first sort, initials/tel/mailto builders, export keys 22 incl. id_cards + contacts).</span></label>
+        </div>
+        <p class="card-sub" style="margin-top:10px;"><strong>Next up:</strong> run <code>015_ids_and_contacts.sql</code> manually, then v1.4 live-device QA.</p>
       </div>
 
       <div class="card" id="v131PolishCard">
@@ -2208,7 +2227,7 @@ When finished: run npx tsc --noEmit, update STATE.md to v1.0 RC, and commit with
             <h2 class="card-title">Linear Dependency &amp; Data Connection Map</h2>
             <p class="card-sub">Click any chunk or layer node to inspect connected tables, routes, and Stitch screens.</p>
           </div>
-          <span class="badge badge-next">v1.0 RC (C0 → C10) + v1.0.1b → v1.3.1 shipped</span>
+          <span class="badge badge-next">v1.0 RC (C0 → C10) + v1.0.1b → v1.4 shipped</span>
         </div>
         <div class="svg-wrap">
           <svg viewBox="0 0 1120 340" width="1120" height="340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hearth Solo OS Linear Dependency Pipeline">
@@ -2339,7 +2358,7 @@ When finished: run npx tsc --noEmit, update STATE.md to v1.0 RC, and commit with
       <div class="card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Supabase Relational Schema (20 Tables + RLS, migrations 001&ndash;014)</h2>
+            <h2 class="card-title">Supabase Relational Schema (22 Tables + RLS, migrations 001&ndash;015)</h2>
             <p class="card-sub">Every table enforces <code>auth.uid() = user_id</code> row-level security. Copy the SQL starter for <code>[C1]</code>.</p>
           </div>
           <button class="btn btn-sm btn-soft" id="btnCopySql" type="button">Copy Schema SQL</button>
@@ -2439,6 +2458,7 @@ When finished: run npx tsc --noEmit, update STATE.md to v1.0 RC, and commit with
               <option value="v1.2.1">v1.2.1 Polish</option>
               <option value="v1.3">v1.3 Renter Care</option>
         <option value="v1.3.1">v1.3.1 Polish</option>
+        <option value="v1.4">v1.4 Digital ID &amp; Contacts</option>
             </select>
           </div>
           <textarea class="note-textarea" id="noteBodyInput" placeholder="Write a note, reminder, edge case, or UX tweak... (required)"></textarea>
@@ -2995,7 +3015,7 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
         }
       ];
 
-            // ---------- DATA: SHIPPED RELEASE STAGES AFTER v1.0 RC (v1.0 Audit -> v1.3.1) ----------
+            // ---------- DATA: SHIPPED RELEASE STAGES AFTER v1.0 RC (v1.0 Audit -> v1.4) ----------
       var STAGES = [
         {
           id: 'v1.0-audit', version: 'v1.0 Audit Fixes', title: 'Production Readiness Audit Wrap-Up', date: '2026-12-20',
@@ -3089,10 +3109,21 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
             'Supplies optional fill levels: Track fill level toggle (liquids only, default off) with Full/75%/Half/25%/Empty presets + percent field; fill bar + Low fill (<=25%) / Fill empty badges only while tracking is on - 014_v131_polish.sql (notebooks, vehicles, notes.notebook_id, profiles.has_transport/transport_types, consumables fill columns); JSON export now 20 tables.'
           ],
           migrations: ['014_v131_polish.sql']
+        },
+        {
+          id: 'v1.4', version: 'v1.4 Digital ID & Contacts', title: 'Private Vault ID Cards, Contact Book & More Polish', date: '2026-12-20',
+          shas: ['ad117f1'], subject: 'feat(v1.4): private vault ID cards and contact book',
+          bullets: [
+            'ID Cards (/ids, #18): wallet tiles with document numbers MASKED by default + eye reveal, expiry warnings <=90 days + Expiry watch card, front/back scans stored only in the private vault bucket (6-MIME / 20 MB validateVaultFile, signed-URL previews, PDF chip), reveal resets on refresh; IdCardFormModal with CalendarDateField issue/expiry + two-step delete (row first, then best-effort Vault cleanup).',
+            'Contacts (/contacts, #19): search + relationship filter pills with counts, favorites pinned first (star toggle), tap-to-call (tel:) + tap-to-email (mailto:), address, social handles, notes, Add/Edit modal with two-step delete.',
+            'More tab polish: Settings + Profile rows at the bottom of the More hub; small sign-out icon on the left of the More header with an in-app confirmation modal before signOut() -> /sign-in (ScreenHeader.left slot + MoreSignOutButton); gear stays top-right.',
+            '015_ids_and_contacts.sql: id_cards + contacts with strict own-row RLS; JSON export now 22 tables; Sync now refreshes both contexts.'
+          ],
+          migrations: ['015_ids_and_contacts.sql']
         }
       ];
 
-      // ---------- DATA: SUPABASE MIGRATION STATUS (001-014) ----------
+      // ---------- DATA: SUPABASE MIGRATION STATUS (001-015) ----------
       var MIGRATIONS = [
         { file: '001_initial_schema.sql', status: 'run', note: '11 core tables + RLS + triggers' },
         { file: '002_seed_idempotency.sql', status: 'run', note: 'seed uniqueness indexes' },
@@ -3106,14 +3137,15 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
         { file: '010_profile_address_unit.sql', status: 'run', note: 'profiles.address_unit' },
         { file: '011_work_tracker.sql', status: 'run', note: 'jobs + work_shifts + strict RLS' },
         { file: '012_v121_polish.sql', status: 'run', note: 'shift breaks/left-early, schedule_date, purchase_lists, item list/date cols' },
-        { file: '013_renter_care.sql', status: 'pending', note: 'maintenance_requests, lease_profiles, condition_logs' },
-        { file: '014_v131_polish.sql', status: 'pending', note: 'notebooks, notes.notebook_id, profiles.has_transport/transport_types, vehicles, consumables fill level' }
+        { file: '013_renter_care.sql', status: 'run', note: 'maintenance_requests, lease_profiles, condition_logs' },
+        { file: '014_v131_polish.sql', status: 'run', note: 'notebooks, notes.notebook_id, profiles.has_transport/transport_types, vehicles, consumables fill level' },
+        { file: '015_ids_and_contacts.sql', status: 'pending', note: 'id_cards (private vault scan paths, masked numbers), contacts (favorites, relationship)' }
       ];
 
       // v1.0 RC chunks C0-C10 are all shipped (keep manual/GitHub toggles working too).
       CHUNKS.forEach(function (c) { c.shipped = true; });
       STAGES.forEach(function (s) { s.status = 'done'; });
-// ---------- DATA: 17 SCREENS (13 STITCH + WORK + MAINTENANCE + LEASE + VEHICLES) ----------
+// ---------- DATA: 19 SCREENS (13 STITCH + WORK + MAINTENANCE + LEASE + VEHICLES + ID CARDS + CONTACTS) ----------
       var SCREENS = [
         { num: 1, name: 'Onboarding — Home Setup', chunk: 'C3', route: 'app/onboarding/index.tsx', tables: 'home_profile, tasks, consumables', notes: '30-sec wizard (home type, laundry, pets) auto-seeding starter tasks & supplies.' },
         { num: 2, name: 'Today', chunk: 'C4', route: 'app/(tabs)/today.tsx', tables: 'tasks, task_logs, budget_bills', notes: 'Energy filter Low/Med/High, daily tasks, next upcoming bill ([C6]), gear → Settings.' },
@@ -3125,16 +3157,18 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
         { num: 8, name: 'Plan — Calendar View', chunk: 'C5', route: 'app/(tabs)/plan.tsx', tables: 'calendar_events, tasks, budget_bills', notes: 'Monthly grid w/ colored dots + selected day agenda (tasks + events + bills).' },
         { num: 9, name: 'Budget', chunk: 'C6', route: 'app/(tabs)/budget.tsx', tables: 'budget_bills, expenses', notes: 'Monthly CAD summary (Income/Spent/Remaining), Mark Paid → green ✓ Paid.' },
         { num: 10, name: 'Notes', chunk: 'C8', route: 'app/more/notes.tsx', tables: 'notes, notebooks', notes: 'Searchable reference notes, Single Notes + Notebooks (chips, notebook view, Add note, notebook pill), + New, < More back header (v1.3.1, 014).' },
-        { num: 11, name: 'More', chunk: 'C8', route: 'app/(tabs)/more.tsx', tables: '— (hub route)', notes: 'Hub linking Supplies, Notes, Vault, Safety & ICE Card, top-right gear → Settings.' },
+        { num: 11, name: 'More', chunk: 'C8', route: 'app/(tabs)/more.tsx', tables: '— (hub route)', notes: 'Hub linking every section + ID Cards & Contacts (v1.4); Settings + Profile rows at the bottom; header-left sign-out icon with confirm; gear → Settings.' },
         { num: 12, name: 'Settings', chunk: 'C10', route: 'app/settings/index.tsx', tables: 'profiles, home_profile', notes: 'INCLUDES FIX: Add missing < Back arrow + optional hidden tab bar matching Profile.' },
         { num: 13, name: 'Profile sub-page', chunk: 'C10', route: 'app/settings/profile.tsx', tables: 'profiles, emergency_card', notes: '< Settings back, avatar/photo, contact info, emergency default contact, Save Changes, hidden tab bar.' },
         { num: 14, name: 'Work & Income Tracker', chunk: 'v1.2', route: 'app/work.tsx', tables: 'jobs, work_shifts', notes: 'Multi-job shifts, next payday + this-month gross/deductions/net; wired into Budget -> ExIn (v1.2, 011).' },
         { num: 15, name: 'Maintenance', chunk: 'v1.3', route: 'app/maintenance.tsx', tables: 'maintenance_requests', notes: 'Open / In Progress / Resolved pills, request cards, CalendarDateField modal (v1.3, 013).' },
         { num: 16, name: 'Lease & Condition Log', chunk: 'v1.3', route: 'app/lease.tsx', tables: 'lease_profiles, condition_logs (+ private vault photos)', notes: 'Lease + notice/insurance countdowns, Move-In/Move-Out condition log, Export Report PDF/Share (v1.3, 013).' },
-        { num: 17, name: 'Vehicles', chunk: 'v1.3.1', route: 'app/vehicles.tsx', tables: 'vehicles, profiles', notes: 'Insurance / registration / next-service countdowns, key-date reminders card, CalendarDateField add/edit modal; More row only when profiles.has_transport (v1.3.1, 014).' }
+        { num: 17, name: 'Vehicles', chunk: 'v1.3.1', route: 'app/vehicles.tsx', tables: 'vehicles, profiles', notes: 'Insurance / registration / next-service countdowns, key-date reminders card, CalendarDateField add/edit modal; More row only when profiles.has_transport (v1.3.1, 014).' },
+        { num: 18, name: 'ID Cards', chunk: 'v1.4', route: 'app/ids.tsx', tables: 'id_cards (+ private vault scans)', notes: 'Wallet tiles: masked number + eye reveal, expiry watch (<=90d), front/back private Vault scans via signed URLs, CalendarDateField modal, two-step delete (v1.4, 015).' },
+        { num: 19, name: 'Contacts', chunk: 'v1.4', route: 'app/contacts.tsx', tables: 'contacts', notes: 'Search + relationship filter pills, favorites pinned first, tap-to-call / tap-to-email, add/edit modal with two-step delete (v1.4, 015).' }
       ];
 
-      // ---------- DATA: 20 CORE TABLES + feedback (001-014) ----------
+      // ---------- DATA: 22 CORE TABLES + feedback (001-015) ----------
       var SCHEMA_TABLES = [
         { name: 'profiles', cols: 'id (PK, FK auth.users)\nfull_name text\nemail text\nphone text\naddress text\navatar_url text\ndefault_ice_contact_id uuid\ncurrency text default \'CAD\'\ndefault_energy text\nquiet_hours_start text\nquiet_hours_end text\nstart_of_week int default 0\ncountry_code text\nregion_code text\ncurrency_code text\ntax_inclusive boolean\ncustom_tax_rate numeric\ncity_label text\naddress_unit text\npostal_code text\ncurrent_funds numeric(12,2)\nhas_transport boolean default false\ntransport_types text[] default \'{}\'', fk: 'PK references auth.users(id) · migrations 008-010 + 014' },
         { name: 'home_profile', cols: 'id (PK)\nuser_id (FK auth.users)\nhome_type text\nlaundry_type text\nhas_pets boolean\npet_details text\nonboarding_completed boolean\nupdated_at timestamptz', fk: 'user_id → auth.users(id)' },
@@ -3156,6 +3190,8 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
         { name: 'condition_logs', cols: 'id (PK)\nuser_id (FK auth.users)\nlease_id uuid\nlog_type text (move_in|move_out)\nroom_name text\ncondition_rating text (excellent|good|fair|damaged)\nnotes text\nphoto_path text (private vault)\nlogged_date date\ncreated_at timestamptz', fk: 'lease_id → lease_profiles(id) SET NULL · migration 013' },
         { name: 'notebooks', cols: 'id (PK)\nuser_id (FK auth.users)\ntitle text (non-empty)\ncolor text (blue|green|amber|red|purple|slate)\ncreated_at / updated_at timestamptz', fk: 'user_id → auth.users(id) · strict own-row RLS · migration 014' },
         { name: 'vehicles', cols: 'id (PK)\nuser_id (FK auth.users)\nname text (non-empty)\nvehicle_type text (car|bike|scooter|motorcycle|other)\nmake_model text\nplate_or_serial text\ninsurance_renewal_date / registration_renewal_date date\nlast_service_date / next_service_date date\nnotes text\ncreated_at / updated_at timestamptz', fk: 'user_id → auth.users(id) · strict own-row RLS · migration 014' },
+        { name: 'id_cards', cols: 'id (PK)\nuser_id (FK auth.users)\ncard_type text (passport|drivers_license|health_card|national_id|student_id|other)\nlabel text (non-empty)\nholder_name text\ndocument_number text (masked in UI)\nissuing_region text\nissue_date / expiry_date date\nfront_photo_path / back_photo_path text (private vault)\nnotes text\ncreated_at / updated_at timestamptz', fk: 'user_id → auth.users(id) · strict own-row RLS · migration 015' },
+        { name: 'contacts', cols: 'id (PK)\nuser_id (FK auth.users)\nfull_name text (non-empty)\nrelationship text (family|friend|landlord|emergency|service|work|other)\nphone / email text\naddress / social_handles / notes text\nis_favorite boolean default false\ncreated_at / updated_at timestamptz', fk: 'user_id → auth.users(id) · strict own-row RLS · migration 015' },
         { name: 'feedback', cols: 'id (PK)\nuser_id (FK auth.users)\ncategory text\nmessage text\napp_version text\ncreated_at timestamptz', fk: 'user_id → auth.users(id) · insert/select own rows only · migration 007' }
       ];
 
@@ -3656,8 +3692,8 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
             '<div class="next-card all-done">' +
               '<div>' +
                 '<div class="next-eyebrow">' + (pendingMigs.length ? 'All Stages Shipped · Manual SQL Pending' : 'All Stages Shipped') + '</div>' +
-                '<h2 class="next-title">Hearth — Solo OS v1.3.1 is shipped end-to-end</h2>' +
-                '<p class="next-meta">' + pendingLabel + CHUNKS.length + ' RC chunks (C0–C10) + ' + STAGES.length + ' release stages shipped across 17 screens. Copy your status summary for a final QA review.</p>' +
+                '<h2 class="next-title">Hearth — Solo OS v1.4 is shipped end-to-end</h2>' +
+                '<p class="next-meta">' + pendingLabel + CHUNKS.length + ' RC chunks (C0–C10) + ' + STAGES.length + ' release stages shipped across 19 screens. Copy your status summary for a final QA review.</p>' +
               '</div>' +
               '<div class="next-actions">' +
                 '<button class="btn btn-success" id="btnNextCopyReview" type="button">Copy Final Review Summary</button>' +
@@ -4014,7 +4050,7 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
         } else if (state.isDemo) {
           metaSub.textContent = 'Showing local demo commits to preview auto-matching. Click "Configure Repo" to link GitHub.';
         } else {
-          metaSub.textContent = 'Connect any public or private GitHub repository to auto-match commits to chunks [C0]–[C10] and release stages (v1.0 → v1.3.1).';
+          metaSub.textContent = 'Connect any public or private GitHub repository to auto-match commits to chunks [C0]–[C10] and release stages (v1.0 → v1.4).';
         }
 
         var errBox = document.getElementById('ghErrorBox');
