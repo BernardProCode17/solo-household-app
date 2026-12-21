@@ -1883,11 +1883,11 @@
     <nav class="nav-tabs" role="tablist" aria-label="Tracker Views">
       <button class="nav-tab" data-tab="roadmap" role="tab" aria-selected="false" type="button">
         <span>Overview &amp; Roadmap</span>
-        <span class="tab-badge" id="tabBadgeChunks">19/19</span>
+        <span class="tab-badge" id="tabBadgeChunks">20/20</span>
       </button>
       <button class="nav-tab" data-tab="schema" role="tab" aria-selected="false" type="button">
         <span>Schema &amp; Connections</span>
-        <span class="tab-badge">16 screens</span>
+        <span class="tab-badge">17 screens</span>
       </button>
       <button class="nav-tab" data-tab="github" role="tab" aria-selected="false" type="button">
         <span>Live GitHub Feed</span>
@@ -1911,7 +1911,7 @@
       <div class="kpi-grid">
         <div class="kpi-card">
           <div class="kpi-label"><span>Overall Progress</span><span id="kpiPctText">0%</span></div>
-          <div class="kpi-value" id="kpiDoneCount">19 / 19</div>
+          <div class="kpi-value" id="kpiDoneCount">20 / 20</div>
           <div class="kpi-sub">RC chunks + release stages shipped</div>
           <div class="progress-bar"><div class="progress-fill green" id="kpiProgressBar" style="width:0%"></div></div>
         </div>
@@ -1937,10 +1937,10 @@
       <div class="card" id="shippedStagesCard">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Shipped Release Stages &mdash; v1.0 RC (C0&ndash;C10) &rarr; v1.3 Renter Care</h2>
+            <h2 class="card-title">Shipped Release Stages &mdash; v1.0 RC (C0&ndash;C10) &rarr; v1.3.1 Polish</h2>
             <p class="card-sub">Full post-RC progression with commit SHAs, feature bullets, and migration refs (generated from the <code>STAGES</code> data).</p>
           </div>
-          <span class="badge badge-done">11 RC chunks + 8 stages</span>
+          <span class="badge badge-done">11 RC chunks + 9 stages</span>
         </div>
         <div id="stagesTimeline"></div>
       </div>
@@ -1948,10 +1948,10 @@
       <div class="card" id="sqlStatusCard">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Supabase SQL Migration Status (001&ndash;013)</h2>
+            <h2 class="card-title">Supabase SQL Migration Status (001&ndash;014)</h2>
             <p class="card-sub" id="sqlStatusSummary">Loading migration status&hellip;</p>
           </div>
-          <span class="badge badge-progress" id="sqlPendingBadge">013 pending manual run</span>
+          <span class="badge badge-progress" id="sqlPendingBadge">013, 014 pending manual run</span>
         </div>
         <div class="table-wrap">
           <table>
@@ -1959,7 +1959,27 @@
             <tbody id="sqlStatusBody"></tbody>
           </table>
         </div>
-        <p class="card-sub" style="margin-top:10px;">If the badge above says pending, run the pending file in the Supabase SQL Editor (or <code>supabase db push</code>). Migrations <code>006</code>&ndash;<code>012</code> are already applied.</p>
+        <p class="card-sub" style="margin-top:10px;">If the badge above says pending, run the pending files in the Supabase SQL Editor (or <code>supabase db push</code>). Migrations <code>006</code>&ndash;<code>012</code> are already applied; <code>013_renter_care.sql</code> and <code>014_v131_polish.sql</code> still need a manual run.</p>
+      </div>
+
+      <div class="card" id="v131PolishCard">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">v1.3.1 Polish &mdash; Notebooks, Vehicles &amp; Supply Fill Levels &mdash; Complete</h2>
+            <p class="card-sub">Hearth &mdash; Solo OS v1.3.1 &middot; 2026-12-20 &middot; commit <code>3f8f23c</code> (<code>feat(v1.3.1): notebooks, vehicles onboarding toggle, optional supply fill levels</code>)</p>
+          </div>
+          <span class="badge badge-done">v1.3.1 Shipped</span>
+        </div>
+        <div class="checklist">
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Notes &rarr; Single Notes + Notebooks</strong> &mdash; notebook chips with live note counts + <strong>New notebook</strong> modal (name*, colour Blue/Green/Amber/Red/Purple/Slate); notebook view with <strong>Add note</strong> (Quick Create preselects the notebook), <strong>All notes</strong>, and an Edit pencil (rename/recolour; two-step delete keeps its notes as Single Notes); <strong>Single Notes</strong> section for standalone notes; search stays flat across all notes with notebook pills on cards; inline note editor + Quick Create note form move notes between Single Notes and any notebook via <code>notes.notebook_id</code>.</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Onboarding: vehicles / transport question</strong> &mdash; wizard grows to <strong>6 steps</strong> (home type &rarr; laundry &rarr; pets &rarr; <strong>vehicles &amp; transport</strong> &rarr; routine &rarr; budget/quiet hours): &ldquo;Do you own a vehicle or transport?&rdquo; with multi-select type chips (Car / Bike / Scooter / Transit pass / Other) persisted to <code>profiles.has_transport</code> + <code>profiles.transport_types</code>. Replay prefills from the profile, and a <strong>Vehicles &amp; transport</strong> card in Settings &rarr; Profile keeps it editable for existing users (turn off clears stored types).</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Vehicles (/vehicles #17)</strong> &mdash; the <strong>Vehicles</strong> row in More appears only when <code>profiles.has_transport</code> is true (<code>N due</code> warning badge for overdue / due-soon dates). Screen: <strong>Key-date reminders</strong> card (three soonest insurance / registration / next-service countdowns), vehicle cards (name, type badge, make/model, plate or serial, Insurance renewal + Registration renewal + Next service + Last service rows with countdown colouring), Add/Edit modal (<code>CalendarDateField</code> on all four dates, type chips Car/Bike/Scooter/Motorcycle/Other, two-step delete), empty state + hidden-from-More hint. <strong>Sync now</strong> refreshes Vehicles.</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Supplies: optional fill levels</strong> &mdash; inventory items gain a <strong>Track fill level</strong> toggle (default off, liquids like dish soap / detergent / oil) with preset chips Full / 75% / Half / 25% / Empty + whole-percent field + live preview bar. Rows show a fill bar + percent and <strong>Low fill</strong> (&le;25%) / <strong>Fill empty</strong> (0%) badges <em>only</em> when tracking is on &mdash; non-tracked items render exactly as before, so no confusing level warnings.</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Schema &mdash; <code>014_v131_polish.sql</code></strong> &mdash; new <code>notebooks</code> table (title non-empty, colour, timestamps + trigger, strict own-row RLS); <code>notes.notebook_id</code> (ON DELETE SET NULL) + index; <code>profiles.has_transport</code> / <code>transport_types text[]</code>; new <code>vehicles</code> table (car/bike/scooter/motorcycle/other CHECK, renewal + service dates, notes, timestamps + trigger, strict own-row RLS); <code>consumables.track_fill_level</code> + <code>fill_level_pct</code> (nullable, 0&ndash;100 CHECK). JSON export now covers <strong>20 tables</strong> (notebooks + vehicles added).</span></label>
+          <label class="check-row"><input type="checkbox" disabled><span><strong>Pending manual step:</strong> run <code>014_v131_polish.sql</code> in the Supabase SQL Editor (or <code>supabase db push</code>) &mdash; <code>013_renter_care.sql</code> also still pending if not yet applied. <span class="badge badge-progress">014 manual SQL pending</span></span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Verified</strong> &mdash; <code>npx tsc --noEmit</code> 0 errors; temp Node 24 pure-rule check 9/9 groups (notebook drafts/validation + grouping/counts/orphan fallback, vehicle draft validation + reminder statuses/countdowns/labels/sort, onboarding 6 steps + transport payload/normalize/toggle, profile transport settings payload, fill-level status/low-cue/labels/fractions/presets + percent input/draft validation, export keys 20 incl. notebooks + vehicles).</span></label>
+        </div>
+        <p class="card-sub" style="margin-top:10px;"><strong>Next up:</strong> run <code>013_renter_care.sql</code> + <code>014_v131_polish.sql</code> manually, then v1.3.1 live-device QA.</p>
       </div>
 
       <div class="card" id="v121PolishCard">
@@ -2188,7 +2208,7 @@ When finished: run npx tsc --noEmit, update STATE.md to v1.0 RC, and commit with
             <h2 class="card-title">Linear Dependency &amp; Data Connection Map</h2>
             <p class="card-sub">Click any chunk or layer node to inspect connected tables, routes, and Stitch screens.</p>
           </div>
-          <span class="badge badge-next">v1.0 RC (C0 → C10) + v1.0.1b → v1.3 shipped</span>
+          <span class="badge badge-next">v1.0 RC (C0 → C10) + v1.0.1b → v1.3.1 shipped</span>
         </div>
         <div class="svg-wrap">
           <svg viewBox="0 0 1120 340" width="1120" height="340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hearth Solo OS Linear Dependency Pipeline">
@@ -2319,7 +2339,7 @@ When finished: run npx tsc --noEmit, update STATE.md to v1.0 RC, and commit with
       <div class="card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Supabase Relational Schema (18 Tables + RLS, migrations 001&ndash;013)</h2>
+            <h2 class="card-title">Supabase Relational Schema (20 Tables + RLS, migrations 001&ndash;014)</h2>
             <p class="card-sub">Every table enforces <code>auth.uid() = user_id</code> row-level security. Copy the SQL starter for <code>[C1]</code>.</p>
           </div>
           <button class="btn btn-sm btn-soft" id="btnCopySql" type="button">Copy Schema SQL</button>
@@ -2418,6 +2438,7 @@ When finished: run npx tsc --noEmit, update STATE.md to v1.0 RC, and commit with
               <option value="v1.2">v1.2 Work Tracker</option>
               <option value="v1.2.1">v1.2.1 Polish</option>
               <option value="v1.3">v1.3 Renter Care</option>
+        <option value="v1.3.1">v1.3.1 Polish</option>
             </select>
           </div>
           <textarea class="note-textarea" id="noteBodyInput" placeholder="Write a note, reminder, edge case, or UX tweak... (required)"></textarea>
@@ -2974,7 +2995,7 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
         }
       ];
 
-            // ---------- DATA: SHIPPED RELEASE STAGES AFTER v1.0 RC (v1.0 Audit -> v1.3) ----------
+            // ---------- DATA: SHIPPED RELEASE STAGES AFTER v1.0 RC (v1.0 Audit -> v1.3.1) ----------
       var STAGES = [
         {
           id: 'v1.0-audit', version: 'v1.0 Audit Fixes', title: 'Production Readiness Audit Wrap-Up', date: '2026-12-20',
@@ -3057,10 +3078,21 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
             '013_renter_care.sql: maintenance_requests, lease_profiles, condition_logs with strict own-row RLS; JSON export now 18 tables.'
           ],
           migrations: ['013_renter_care.sql']
+        },
+        {
+          id: 'v1.3.1', version: 'v1.3.1 Polish', title: 'Notebooks, Vehicles & Optional Supply Fill Levels', date: '2026-12-20',
+          shas: ['3f8f23c'], subject: 'feat(v1.3.1): notebooks, vehicles onboarding toggle, optional supply fill levels',
+          bullets: [
+            'Notes -> Single Notes + Notebooks: notebook chips with live counts, New notebook modal (name + colour), notebook view with Add note / All notes / Edit + delete (notes kept as Single Notes), notebook picker in the note editor and Quick Create note form.',
+            'Onboarding 6th step asks "Do you own a vehicle or transport?" (profiles.has_transport + optional transport_types), editable in Settings -> Profile; the More -> Vehicles row appears only when transport is on.',
+            'Vehicles (/vehicles, #17): key-date reminder card + vehicle cards with insurance / registration / next-service countdowns, CalendarDateField add/edit modal (car/bike/scooter/motorcycle/other), two-step delete.',
+            'Supplies optional fill levels: Track fill level toggle (liquids only, default off) with Full/75%/Half/25%/Empty presets + percent field; fill bar + Low fill (<=25%) / Fill empty badges only while tracking is on - 014_v131_polish.sql (notebooks, vehicles, notes.notebook_id, profiles.has_transport/transport_types, consumables fill columns); JSON export now 20 tables.'
+          ],
+          migrations: ['014_v131_polish.sql']
         }
       ];
 
-      // ---------- DATA: SUPABASE MIGRATION STATUS (001-013) ----------
+      // ---------- DATA: SUPABASE MIGRATION STATUS (001-014) ----------
       var MIGRATIONS = [
         { file: '001_initial_schema.sql', status: 'run', note: '11 core tables + RLS + triggers' },
         { file: '002_seed_idempotency.sql', status: 'run', note: 'seed uniqueness indexes' },
@@ -3074,13 +3106,14 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
         { file: '010_profile_address_unit.sql', status: 'run', note: 'profiles.address_unit' },
         { file: '011_work_tracker.sql', status: 'run', note: 'jobs + work_shifts + strict RLS' },
         { file: '012_v121_polish.sql', status: 'run', note: 'shift breaks/left-early, schedule_date, purchase_lists, item list/date cols' },
-        { file: '013_renter_care.sql', status: 'pending', note: 'maintenance_requests, lease_profiles, condition_logs' }
+        { file: '013_renter_care.sql', status: 'pending', note: 'maintenance_requests, lease_profiles, condition_logs' },
+        { file: '014_v131_polish.sql', status: 'pending', note: 'notebooks, notes.notebook_id, profiles.has_transport/transport_types, vehicles, consumables fill level' }
       ];
 
       // v1.0 RC chunks C0-C10 are all shipped (keep manual/GitHub toggles working too).
       CHUNKS.forEach(function (c) { c.shipped = true; });
       STAGES.forEach(function (s) { s.status = 'done'; });
-// ---------- DATA: 16 SCREENS (13 STITCH + WORK + MAINTENANCE + LEASE) ----------
+// ---------- DATA: 17 SCREENS (13 STITCH + WORK + MAINTENANCE + LEASE + VEHICLES) ----------
       var SCREENS = [
         { num: 1, name: 'Onboarding — Home Setup', chunk: 'C3', route: 'app/onboarding/index.tsx', tables: 'home_profile, tasks, consumables', notes: '30-sec wizard (home type, laundry, pets) auto-seeding starter tasks & supplies.' },
         { num: 2, name: 'Today', chunk: 'C4', route: 'app/(tabs)/today.tsx', tables: 'tasks, task_logs, budget_bills', notes: 'Energy filter Low/Med/High, daily tasks, next upcoming bill ([C6]), gear → Settings.' },
@@ -3091,26 +3124,27 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
         { num: 7, name: 'Plan — Tasks View', chunk: 'C4', route: 'app/(tabs)/plan.tsx', tables: 'tasks, task_logs', notes: 'Today, Upcoming, Recurring segments with shared energy filter.' },
         { num: 8, name: 'Plan — Calendar View', chunk: 'C5', route: 'app/(tabs)/plan.tsx', tables: 'calendar_events, tasks, budget_bills', notes: 'Monthly grid w/ colored dots + selected day agenda (tasks + events + bills).' },
         { num: 9, name: 'Budget', chunk: 'C6', route: 'app/(tabs)/budget.tsx', tables: 'budget_bills, expenses', notes: 'Monthly CAD summary (Income/Spent/Remaining), Mark Paid → green ✓ Paid.' },
-        { num: 10, name: 'Notes', chunk: 'C8', route: 'app/more/notes.tsx', tables: 'notes', notes: 'Searchable reference note cards, + New, < More back header.' },
+        { num: 10, name: 'Notes', chunk: 'C8', route: 'app/more/notes.tsx', tables: 'notes, notebooks', notes: 'Searchable reference notes, Single Notes + Notebooks (chips, notebook view, Add note, notebook pill), + New, < More back header (v1.3.1, 014).' },
         { num: 11, name: 'More', chunk: 'C8', route: 'app/(tabs)/more.tsx', tables: '— (hub route)', notes: 'Hub linking Supplies, Notes, Vault, Safety & ICE Card, top-right gear → Settings.' },
         { num: 12, name: 'Settings', chunk: 'C10', route: 'app/settings/index.tsx', tables: 'profiles, home_profile', notes: 'INCLUDES FIX: Add missing < Back arrow + optional hidden tab bar matching Profile.' },
         { num: 13, name: 'Profile sub-page', chunk: 'C10', route: 'app/settings/profile.tsx', tables: 'profiles, emergency_card', notes: '< Settings back, avatar/photo, contact info, emergency default contact, Save Changes, hidden tab bar.' },
         { num: 14, name: 'Work & Income Tracker', chunk: 'v1.2', route: 'app/work.tsx', tables: 'jobs, work_shifts', notes: 'Multi-job shifts, next payday + this-month gross/deductions/net; wired into Budget -> ExIn (v1.2, 011).' },
         { num: 15, name: 'Maintenance', chunk: 'v1.3', route: 'app/maintenance.tsx', tables: 'maintenance_requests', notes: 'Open / In Progress / Resolved pills, request cards, CalendarDateField modal (v1.3, 013).' },
-        { num: 16, name: 'Lease & Condition Log', chunk: 'v1.3', route: 'app/lease.tsx', tables: 'lease_profiles, condition_logs (+ private vault photos)', notes: 'Lease + notice/insurance countdowns, Move-In/Move-Out condition log, Export Report PDF/Share (v1.3, 013).' }
+        { num: 16, name: 'Lease & Condition Log', chunk: 'v1.3', route: 'app/lease.tsx', tables: 'lease_profiles, condition_logs (+ private vault photos)', notes: 'Lease + notice/insurance countdowns, Move-In/Move-Out condition log, Export Report PDF/Share (v1.3, 013).' },
+        { num: 17, name: 'Vehicles', chunk: 'v1.3.1', route: 'app/vehicles.tsx', tables: 'vehicles, profiles', notes: 'Insurance / registration / next-service countdowns, key-date reminders card, CalendarDateField add/edit modal; More row only when profiles.has_transport (v1.3.1, 014).' }
       ];
 
-      // ---------- DATA: 11 SUPABASE TABLES ----------
+      // ---------- DATA: 20 CORE TABLES + feedback (001-014) ----------
       var SCHEMA_TABLES = [
-        { name: 'profiles', cols: 'id (PK, FK auth.users)\nfull_name text\nemail text\nphone text\naddress text\navatar_url text\ndefault_ice_contact_id uuid\ncurrency text default \'CAD\'\ndefault_energy text\nquiet_hours_start text\nquiet_hours_end text\nstart_of_week int default 0\ncountry_code text\nregion_code text\ncurrency_code text\ntax_inclusive boolean\ncustom_tax_rate numeric\ncity_label text\naddress_unit text\npostal_code text\ncurrent_funds numeric(12,2)', fk: 'PK references auth.users(id) · migrations 008-010' },
+        { name: 'profiles', cols: 'id (PK, FK auth.users)\nfull_name text\nemail text\nphone text\naddress text\navatar_url text\ndefault_ice_contact_id uuid\ncurrency text default \'CAD\'\ndefault_energy text\nquiet_hours_start text\nquiet_hours_end text\nstart_of_week int default 0\ncountry_code text\nregion_code text\ncurrency_code text\ntax_inclusive boolean\ncustom_tax_rate numeric\ncity_label text\naddress_unit text\npostal_code text\ncurrent_funds numeric(12,2)\nhas_transport boolean default false\ntransport_types text[] default \'{}\'', fk: 'PK references auth.users(id) · migrations 008-010 + 014' },
         { name: 'home_profile', cols: 'id (PK)\nuser_id (FK auth.users)\nhome_type text\nlaundry_type text\nhas_pets boolean\npet_details text\nonboarding_completed boolean\nupdated_at timestamptz', fk: 'user_id → auth.users(id)' },
         { name: 'tasks', cols: 'id (PK)\nuser_id (FK auth.users)\ntitle text\ndue_date date\nenergy_level text (low|med|high)\nis_recurring boolean\nrecurrence_rule text\nstatus text (open|done)\ncreated_at timestamptz', fk: 'user_id → auth.users(id)' },
         { name: 'task_logs', cols: 'id (PK)\nuser_id (FK auth.users)\ntask_id (FK tasks)\ncompleted_at timestamptz\nenergy_used text', fk: 'task_id → tasks(id) ON DELETE CASCADE' },
         { name: 'calendar_events', cols: 'id (PK)\nuser_id (FK auth.users)\ntitle text\nevent_date date\nstart_time text\nend_time text\nlocation text\nnotes text', fk: 'user_id → auth.users(id)' },
         { name: 'budget_bills', cols: 'id (PK)\nuser_id (FK auth.users)\ntitle text\namount_cad numeric(10,2)\ndue_date date\nis_recurring boolean\nstatus text (unpaid|paid)\npaid_at timestamptz\ncategory text', fk: 'user_id → auth.users(id)' },
         { name: 'expenses', cols: 'id (PK)\nuser_id (FK auth.users)\nbill_id (FK budget_bills, null)\ntitle text\namount_cad numeric(10,2)\nspent_date date\ncategory text', fk: 'bill_id → budget_bills(id) ON DELETE SET NULL' },
-        { name: 'notes', cols: 'id (PK)\nuser_id (FK auth.users)\ntitle text\nbody text\ncategory text\nis_pinned boolean\nupdated_at timestamptz', fk: 'user_id → auth.users(id)' },
-        { name: 'consumables', cols: 'id (PK)\nuser_id (FK auth.users)\nname text\ncategory text\nstatus text (ok|low|out)\nlast_restocked_at timestamptz\nrestock_cadence_days int\nlast_price numeric', fk: 'user_id → auth.users(id)' },
+        { name: 'notes', cols: 'id (PK)\nuser_id (FK auth.users)\ntitle text\nbody text\ncategory text\nis_pinned boolean\nnotebook_id uuid (FK notebooks SET NULL)\nupdated_at timestamptz', fk: 'user_id → auth.users(id) · notebook_id → notebooks(id) ON DELETE SET NULL · migration 014' },
+        { name: 'consumables', cols: 'id (PK)\nuser_id (FK auth.users)\nname text\ncategory text\nstatus text (ok|low|out)\nlast_restocked_at timestamptz\nrestock_cadence_days int\nlast_price numeric\ntrack_fill_level boolean default false\nfill_level_pct int (0-100, null)', fk: 'user_id → auth.users(id) · migrations 009 + 014' },
         { name: 'documents', cols: 'id (PK)\nuser_id (FK auth.users)\ntitle text\ncategory text\nstorage_path text\nmime_type text\nfile_size_bytes int\ncreated_at timestamptz', fk: 'user_id → auth.users(id) + Private Storage RLS' },
         { name: 'emergency_card', cols: 'id (PK)\nuser_id (FK auth.users)\nmedical_notes text\nallergies text\npet_care_notes text\nhome_entry_notes text\ncontacts_json jsonb\nupdated_at timestamptz', fk: 'user_id → auth.users(id) · Syncs w/ profiles' },
         { name: 'jobs', cols: 'id (PK)\nuser_id (FK auth.users)\nname text\njob_type text (full_time|part_time|gig|other)\nlocation text\nschedule_notes text\npay_type text (hourly|salary|per_shift)\npay_rate numeric\npay_frequency text (weekly|biweekly|semi_monthly|monthly)\nnext_payday date\nschedule_date date\ndeductions_pct numeric\ndeductions_fixed numeric\nincome_tax_pct numeric\nis_active boolean', fk: 'user_id → auth.users(id) · migration 011 + 012' },
@@ -3120,6 +3154,8 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
         { name: 'maintenance_requests', cols: 'id (PK)\nuser_id (FK auth.users)\ntitle text\ncategory text (plumbing|electrical|hvac|appliance|pest|general|other)\npriority text (low|normal|urgent)\nstatus text (open|in_progress|resolved)\nlocation_room text\ndescription text\nlandlord_contact text\nsubmitted_date / scheduled_date / resolved_date date\ncost_estimate numeric\ncreated_at / updated_at timestamptz', fk: 'user_id → auth.users(id) · migration 013' },
         { name: 'lease_profiles', cols: 'id (PK)\nuser_id (FK auth.users)\nproperty_label text\nlandlord_name / landlord_phone / landlord_email text\nlease_start / lease_end date\nnotice_days_before int default 60\ndeposit_amount numeric\ninsurance_renewal_date date\nnotes text\ncreated_at / updated_at timestamptz', fk: 'user_id → auth.users(id) · migration 013' },
         { name: 'condition_logs', cols: 'id (PK)\nuser_id (FK auth.users)\nlease_id uuid\nlog_type text (move_in|move_out)\nroom_name text\ncondition_rating text (excellent|good|fair|damaged)\nnotes text\nphoto_path text (private vault)\nlogged_date date\ncreated_at timestamptz', fk: 'lease_id → lease_profiles(id) SET NULL · migration 013' },
+        { name: 'notebooks', cols: 'id (PK)\nuser_id (FK auth.users)\ntitle text (non-empty)\ncolor text (blue|green|amber|red|purple|slate)\ncreated_at / updated_at timestamptz', fk: 'user_id → auth.users(id) · strict own-row RLS · migration 014' },
+        { name: 'vehicles', cols: 'id (PK)\nuser_id (FK auth.users)\nname text (non-empty)\nvehicle_type text (car|bike|scooter|motorcycle|other)\nmake_model text\nplate_or_serial text\ninsurance_renewal_date / registration_renewal_date date\nlast_service_date / next_service_date date\nnotes text\ncreated_at / updated_at timestamptz', fk: 'user_id → auth.users(id) · strict own-row RLS · migration 014' },
         { name: 'feedback', cols: 'id (PK)\nuser_id (FK auth.users)\ncategory text\nmessage text\napp_version text\ncreated_at timestamptz', fk: 'user_id → auth.users(id) · insert/select own rows only · migration 007' }
       ];
 
@@ -3620,8 +3656,8 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
             '<div class="next-card all-done">' +
               '<div>' +
                 '<div class="next-eyebrow">' + (pendingMigs.length ? 'All Stages Shipped · Manual SQL Pending' : 'All Stages Shipped') + '</div>' +
-                '<h2 class="next-title">Hearth — Solo OS v1.3 is shipped end-to-end</h2>' +
-                '<p class="next-meta">' + pendingLabel + CHUNKS.length + ' RC chunks (C0–C10) + ' + STAGES.length + ' release stages shipped across 16 screens. Copy your status summary for a final QA review.</p>' +
+                '<h2 class="next-title">Hearth — Solo OS v1.3.1 is shipped end-to-end</h2>' +
+                '<p class="next-meta">' + pendingLabel + CHUNKS.length + ' RC chunks (C0–C10) + ' + STAGES.length + ' release stages shipped across 17 screens. Copy your status summary for a final QA review.</p>' +
               '</div>' +
               '<div class="next-actions">' +
                 '<button class="btn btn-success" id="btnNextCopyReview" type="button">Copy Final Review Summary</button>' +
@@ -3978,7 +4014,7 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
         } else if (state.isDemo) {
           metaSub.textContent = 'Showing local demo commits to preview auto-matching. Click "Configure Repo" to link GitHub.';
         } else {
-          metaSub.textContent = 'Connect any public or private GitHub repository to auto-match commits to chunks [C0]–[C10] and release stages (v1.0 → v1.3).';
+          metaSub.textContent = 'Connect any public or private GitHub repository to auto-match commits to chunks [C0]–[C10] and release stages (v1.0 → v1.3.1).';
         }
 
         var errBox = document.getElementById('ghErrorBox');
