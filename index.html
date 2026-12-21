@@ -1883,7 +1883,7 @@
     <nav class="nav-tabs" role="tablist" aria-label="Tracker Views">
       <button class="nav-tab" data-tab="roadmap" role="tab" aria-selected="false" type="button">
         <span>Overview &amp; Roadmap</span>
-        <span class="tab-badge" id="tabBadgeChunks">23/23</span>
+        <span class="tab-badge" id="tabBadgeChunks">24/24</span>
       </button>
       <button class="nav-tab" data-tab="schema" role="tab" aria-selected="false" type="button">
         <span>Schema &amp; Connections</span>
@@ -1911,7 +1911,7 @@
       <div class="kpi-grid">
         <div class="kpi-card">
           <div class="kpi-label"><span>Overall Progress</span><span id="kpiPctText">0%</span></div>
-          <div class="kpi-value" id="kpiDoneCount">23 / 23</div>
+          <div class="kpi-value" id="kpiDoneCount">24 / 24</div>
           <div class="kpi-sub">RC chunks + release stages shipped</div>
           <div class="progress-bar"><div class="progress-fill green" id="kpiProgressBar" style="width:0%"></div></div>
         </div>
@@ -1937,10 +1937,10 @@
       <div class="card" id="shippedStagesCard">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Shipped Release Stages &mdash; v1.0 RC (C0&ndash;C10) &rarr; v1.5 UI 2 (Plan, Budget, Supplies &amp; Work)</h2>
+            <h2 class="card-title">Shipped Release Stages &mdash; v1.0 RC (C0&ndash;C10) &rarr; v1.5 UI 3 (Final Refresh, Onboarding &amp; Recovery)</h2>
             <p class="card-sub">Full post-RC progression with commit SHAs, feature bullets, and migration refs (generated from the <code>STAGES</code> data).</p>
           </div>
-          <span class="badge badge-done">11 RC chunks + 12 stages</span>
+          <span class="badge badge-done">11 RC chunks + 13 stages</span>
         </div>
         <div id="stagesTimeline"></div>
       </div>
@@ -1948,7 +1948,7 @@
       <div class="card" id="sqlStatusCard">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Supabase SQL Migration Status (001&ndash;015)</h2>
+            <h2 class="card-title">Supabase SQL Migration Status (001&ndash;016)</h2>
             <p class="card-sub" id="sqlStatusSummary">Loading migration status&hellip;</p>
           </div>
           <span class="badge badge-done" id="sqlPendingBadge">All migrations run</span>
@@ -1960,6 +1960,27 @@
           </table>
         </div>
         <p class="card-sub" style="margin-top:10px;">All migrations <code>001</code>&ndash;<code>015</code> are applied &mdash; nothing pending. Run the Supabase SQL Editor (or <code>supabase db push</code>) only when a new migration file is added.</p>
+      </div>
+
+      <div class="card" id="v15Ui3Card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">v1.5 UI Chunk 3 &mdash; More Hub, Sub-Screens, Maintenance Photos, ID/Avatar Fixes, Account Recovery &amp; 5-Step Onboarding &mdash; Complete</h2>
+            <p class="card-sub">Hearth &mdash; Solo OS v1.5 &middot; 2026-12-20 &middot; commit <code>2d96f43</code> (<code>feat(v1.5-ui-3): More screens, ID/avatar fixes, Maintenance uploads, 5-step onboarding, account recovery</code>)</p>
+          </div>
+          <span class="badge badge-done">v1.5 UI 3 Shipped</span>
+        </div>
+        <div class="checklist">
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Device-recording bug fixes</strong> &mdash; Plan Tasks tabs render <code>Today 0 &middot; Upcoming 10 &middot; Recurring 10</code> with middot spacing + tabular counts; Work <code>JobRow</code> moves Edit / Archive onto their own right-aligned row; <code>CalendarDateField</code> year grid renders ascending in a 4&times;3 grid.</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>More hub + remaining sub-screens</strong> &mdash; More hub is now 4 grouped white cards (Work &amp; Supplies / Home &amp; Care / Records &amp; People / App) with flat <code>ListRow</code> rows, muted trailing counts + subtle status dots (Settings + Profile at the bottom, sign-out icon + confirm modal in header). Maintenance, Lease &amp; Condition Log, Vehicles, Notes, Vault, Safety &amp; ICE and Contacts restyled to linen + sage grouped cards, flat rows and hairline dividers.</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Maintenance photos (migration 016)</strong> &mdash; up to 6 photos per request stored ONLY in the private <code>vault</code> bucket under <code>&lt;uid&gt;/maintenance/</code> (existing 6-MIME / 20 MB allowlist + owner-folder RLS, signed URLs via cache). Multi-pick form (upload on save + compensation, removed photos cleaned after save), row-first cleanup on delete, photo strip + full-size viewer. <code>016_maintenance_photos.sql</code> adds <code>photo_paths text[] not null default '{}'</code> &mdash; <strong>pending manual run</strong>.</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>ID Cards eye toggle + Profile avatar</strong> &mdash; eye/eye-off toggle now renders on every card with a number OR scans (36 px target, sage fill when revealed); the reveal gate hides BOTH the masked number and front/back Vault scan previews; lock banner is tappable; reveal re-masks on pull-to-refresh and screen blur. <code>ProfileAvatar</code> falls back to initials on load error (<code>onError</code> + <code>onLoadError</code>), cache-busts on new upload / focus, and Today&rsquo;s header now shows the real avatar; Profile shows a subtle inline error when the photo fails.</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Account recovery</strong> &mdash; <code>Forgot password?</code> on Sign in opens a clean recovery sheet calling <code>resetPasswordForEmail(email, { redirectTo })</code>; <code>PASSWORD_RECOVERY</code> event + deep-link handling (<code>#access_token</code> / <code>?code=</code>) lands on the new <code>/reset-password</code> &ldquo;Set new password&rdquo; screen (<code>updateUser({ password })</code>, validation, loading, success &rarr; Enter Today). Sign In / Sign Up / Reset share Linen + Sage styling and friendly errors (no raw stacks).</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>5-step onboarding</strong> &mdash; 1) You &amp; Home (first name, home type, laundry) &middot; 2) Location &amp; Auto-Tax (street, unit, city, province dropdown &rarr; Canada tax preset preview) &middot; 3) Funds &amp; Work (Current Funds starting balance + optional primary-job toggle &rarr; opens Work job form once) &middot; 4) Pets &amp; Transport (unlocks Pet Care + Vehicles) &middot; 5) Daily Rhythm (quiet hours + morning reminder time &rarr; &ldquo;Enter Today&rdquo;). Skip kept; Replay onboarding prefills all 5 steps; existing <code>home_profile</code>/<code>profiles</code> columns only.</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Audit cleanups</strong> &mdash; M3 in-memory signed-URL cache (TTL skew, in-flight dedupe, invalidation) wired into condition / ID / maintenance thumbs + avatar; M4 segmented labels shrink-to-fit; M5 both dead imports removed (0 errors under <code>--noUnusedLocals</code>); L7 avatar <code>onError</code>; L8 <code>documents.ts</code> comment; L9 <code>expo-linking</code> now used for the recovery redirect.</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Verified</strong> &mdash; <code>npx tsc --noEmit</code> 0 errors; <code>--noUnusedLocals --noUnusedParameters</code> 0 errors; <code>npx expo-doctor</code> 20/20; Node rules check PASS (recovery URL/validation/errors, 5-step onboarding, maintenance paths, ascending year page); no <code>console.*</code>. Schema cards 23 / screens 19 unchanged.</span></label>
+        </div>
+        <p class="card-sub" style="margin-top:10px;"><strong>Next up:</strong> run <code>016_maintenance_photos.sql</code> + add the recovery redirect URL in Supabase Auth, then live-device QA of the full v1.5 refresh.</p>
       </div>
 
       <div class="card" id="v15Ui2Card">
@@ -2500,6 +2521,7 @@ When finished: run npx tsc --noEmit, update STATE.md to v1.0 RC, and commit with
         <option value="v1.4">v1.4 Digital ID &amp; Contacts</option>
         <option value="v1.5-ui-1">v1.5 UI 1 &mdash; Linen + Sage</option>
         <option value="v1.5-ui-2">v1.5 UI 2 &mdash; Plan, Budget, Supplies &amp; Work</option>
+        <option value="v1.5-ui-3">v1.5 UI 3 &mdash; Final Refresh, Onboarding &amp; Recovery</option>
             </select>
           </div>
           <textarea class="note-textarea" id="noteBodyInput" placeholder="Write a note, reminder, edge case, or UX tweak... (required)"></textarea>
@@ -3185,10 +3207,24 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
             'Work: nested card boxes removed; hero Next payday card + 2x2 monthly grid (Hours / Gross / Deductions / Net in sage) with tabular numerals; flat grouped Job rows (JobRow) and flat Shift log with + Log shift. tsc 0 errors; no schema/RLS/context/math changes.'
           ],
           migrations: []
+        },
+        {
+          id: 'v1.5-ui-3', version: 'v1.5 UI 3 — Final Refresh, Onboarding & Recovery', title: 'More Hub, Sub-Screens, Maintenance Photos, ID/Avatar Fixes, Account Recovery & 5-Step Onboarding', date: '2026-12-20',
+          shas: ['2d96f43'], subject: 'feat(v1.5-ui-3): More screens, ID/avatar fixes, Maintenance uploads, 5-step onboarding, account recovery',
+          bullets: [
+            'Device-recording fixes: Plan Tasks tabs render "Today 0 · Upcoming 10 · Recurring 10" (middot spacing + tabular counts); Work JobRow Edit/Archive on their own right-aligned row; CalendarDateField year grid ascending 4x3.',
+            'More hub: 4 grouped white cards (Work & Supplies / Home & Care / Records & People / App) with flat ListRow rows + muted counts/dots; Maintenance, Lease & Condition Log, Vehicles, Notes, Vault, Safety & ICE and Contacts restyled to linen + sage grouped cards, flat rows and hairline dividers.',
+            'Maintenance photos: migration 016 adds photo_paths text[] not null default {} (pending manual run) - up to 6 images per request in the private vault bucket under <uid>/maintenance/ (existing 6-MIME / 20 MB allowlist + owner-folder RLS, signed URLs via cache); multi-pick form uploads on save with compensation, removed photos cleaned after save, row-first cleanup on delete, photo strip + full-size viewer.',
+            'ID Cards + avatar: eye/eye-off toggle renders on every card with a number OR scans (36px target, sage fill when revealed), reveal gate hides number + front/back scans, lock banner tappable, re-masks on refresh/blur; ProfileAvatar onError -> initials fallback + onLoadError + cache-bust, Today header shows the real avatar, Profile inline error.',
+            'Account recovery: Forgot password? on Sign in -> ForgotPasswordSheet -> resetPasswordForEmail(email, { redirectTo }) -> /reset-password "Set new password" (PASSWORD_RECOVERY event + deep link #access_token / ?code -> updateUser({ password })) with validation, loading, success; friendly errors (no raw stacks).',
+            '5-step onboarding: You & Home -> Location & Auto-Tax (province dropdown + Canada preset preview) -> Funds & Work (Current Funds + primary-job toggle -> /work?log=1 once) -> Pets & Transport -> Daily Rhythm (quiet hours + morning reminder -> DigestPrefs.digestHour) with Skip + Enter Today; replay prefills all 5 steps; existing home_profile/profiles columns only.',
+            'Audit: M3 in-memory signedUrlCache (TTL skew, dedupe, invalidate) wired into condition/ID/maintenance thumbs + avatar; M4 segmented shrink-to-fit; M5 dead imports removed (0 under --noUnusedLocals); L7 avatar onError; L8 documents comment; L9 expo-linking used for recovery redirect. Verified: tsc 0 errors, expo-doctor 20/20, Node rules check PASS.'
+          ],
+          migrations: []
         }
       ];
 
-      // ---------- DATA: SUPABASE MIGRATION STATUS (001-015) ----------
+      // ---------- DATA: SUPABASE MIGRATION STATUS (001-016) ----------
       var MIGRATIONS = [
         { file: '001_initial_schema.sql', status: 'run', note: '11 core tables + RLS + triggers' },
         { file: '002_seed_idempotency.sql', status: 'run', note: 'seed uniqueness indexes' },
@@ -3204,7 +3240,8 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
         { file: '012_v121_polish.sql', status: 'run', note: 'shift breaks/left-early, schedule_date, purchase_lists, item list/date cols' },
         { file: '013_renter_care.sql', status: 'run', note: 'maintenance_requests, lease_profiles, condition_logs' },
         { file: '014_v131_polish.sql', status: 'run', note: 'notebooks, notes.notebook_id, profiles.has_transport/transport_types, vehicles, consumables fill level' },
-        { file: '015_ids_and_contacts.sql', status: 'run', note: 'id_cards (private vault scan paths, masked numbers), contacts (favorites, relationship)' }
+        { file: '015_ids_and_contacts.sql', status: 'run', note: 'id_cards (private vault scan paths, masked numbers), contacts (favorites, relationship)' },
+        { file: '016_maintenance_photos.sql', status: 'pending', note: 'maintenance_requests.photo_paths text[] not null default {} - up to 6 private vault photos per request (<uid>/maintenance/); additive + idempotent, no RLS change' }
       ];
 
       // v1.0 RC chunks C0-C10 are all shipped (keep manual/GitHub toggles working too).
@@ -3757,7 +3794,7 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
             '<div class="next-card all-done">' +
               '<div>' +
                 '<div class="next-eyebrow">' + (pendingMigs.length ? 'All Stages Shipped · Manual SQL Pending' : 'All Stages Shipped') + '</div>' +
-                '<h2 class="next-title">Hearth — Solo OS v1.5 UI Chunk 2 is shipped end-to-end</h2>' +
+                '<h2 class="next-title">Hearth — Solo OS v1.5 UI Chunk 3 is shipped end-to-end</h2>' +
                 '<p class="next-meta">' + pendingLabel + CHUNKS.length + ' RC chunks (C0–C10) + ' + STAGES.length + ' release stages shipped across 19 screens. Copy your status summary for a final QA review.</p>' +
               '</div>' +
               '<div class="next-actions">' +
