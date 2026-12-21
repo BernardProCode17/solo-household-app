@@ -1934,6 +1934,29 @@
       </div>
 
       <div id="whatsNextContainer"><div class="next-card"><div style="min-width:0;flex:1 1 300px;"><div class="next-eyebrow">What's Next · C0</div><h2 class="next-title">Repo Setup, Expo + TS + NativeWind &amp; 3-File Repo Memory</h2><p class="next-meta">Bootstrap the Expo TypeScript app, Inter font, Hearth design tokens, and persistent AI context files.</p></div><div class="next-actions"><button class="btn btn-primary" id="btnNextCopyPrompt" type="button">Copy AI Prompt</button><button class="btn" id="btnNextJump" type="button">Jump to [C0]</button><button class="btn btn-soft" id="btnNextMarkDone" type="button">Mark Done</button></div></div></div>
+      <div class="card" id="v12WorkTrackerCard">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">v1.2 Work &amp; Income Tracker &mdash; Complete</h2>
+            <p class="card-sub">Hearth &mdash; Solo OS v1.2 &middot; 2026-12-20 &middot; commit <code>9a76741</code> (<code>feat(v1.2): multi-job work and shift tracker wired into ExIn income</code>)</p>
+          </div>
+          <span class="badge badge-done">v1.2 Shipped</span>
+        </div>
+        <div class="checklist">
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Work screen from More + Budget &rarr; ExIn</strong> &mdash; new <code>/work</code> root route (back to More); More hub gains a <strong>Work &amp; Income</strong> row with an <code>N active</code> jobs badge; ExIn shows a <strong>Log shift in Work</strong> / <strong>Set up Work</strong> shortcut that opens <code>/work?log=1</code> (auto-opens the Log Shift modal, or Add job when no active jobs exist).</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>1 or more jobs &mdash; add / edit / archive / restore</strong> &mdash; full-time, part-time, gig/side job, or other; pay type <strong>hourly / annual salary / per shift</strong>; pay frequency weekly / biweekly / semi-monthly / monthly; next payday anchor date; location + schedule notes; archived jobs keep shift history but stop counting toward estimates.</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Province tax prefill + editable overrides</strong> &mdash; a new job&rsquo;s <strong>income tax %</strong> is prefilled from the Profile province/territory estimate (combined federal + provincial, all 13 regions e.g. BC 20.1%, ON 20.05%, AB 25%; rough editable estimate) with a <strong>Use N%</strong> reset; deductions % (CPP/EI/union/benefits) and fixed deductions $/month are editable too.</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Fast Log Shift / Days Worked modal</strong> &mdash; pick a job, work date (defaults to today), hours worked, optional notes; tap any shift in the recent list to edit it or delete it.</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Summary header across ALL active jobs</strong> &mdash; <strong>Next payday</strong> = soonest upcoming date with countdown + per-job breakdown (the pay date advances weekly / biweekly / semi-monthly / monthly, day-clamped); <strong>This month</strong> = total hours, <strong>gross income</strong>, <strong>deductions &amp; taxes</strong> (income tax / % deductions / fixed breakdown), <strong>estimated net take-home</strong>, and per-job rows (hourly = hours &times; rate; per shift = shifts &times; rate; salary = annual &divide; 12).</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Budget &rarr; ExIn reads live</strong> &mdash; &ldquo;This month&rsquo;s estimated income&rdquo; = estimated net take-home across active jobs (caption: Gross &middot; Deductions &amp; taxes &middot; hours &middot; active jobs); &ldquo;Last month&rsquo;s total income&rdquo; = Work gross when last month has work data, else the saved monthly income setting (inline Edit income fallback); expenses comparison unchanged; the old <code>v1.2 Work</code> badge is gone.</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Schema &mdash; <code>011_work_tracker.sql</code></strong> &mdash; new <code>jobs</code> and <code>work_shifts</code> tables (cascade delete shifts with the job) with strict RLS: SELECT/INSERT/UPDATE/DELETE own rows only, and shift writes must reference a job owned by the same user; Cloud Sync refreshes Work; JSON export now covers 14 tables.</span></label>
+          <label class="check-row"><input type="checkbox" disabled><span><strong>Pending manual step:</strong> run <code>011_work_tracker.sql</code> in the Supabase SQL Editor (or <code>supabase db push</code>) &mdash; <code>006</code>&ndash;<code>010</code> also still pending if not yet applied. <span class="badge badge-progress">011 manual SQL pending</span></span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Verified</strong> &mdash; <code>npx tsc --noEmit</code> 0 errors; Node pure-rule check 15/15 (region estimates, job/shift drafts + validation, hourly/per-shift/salary math, multi-job summary, payday recurrence, ExIn manual fallback + live Work income).</span></label>
+        </div>
+        <p class="card-sub" style="margin-top:10px;"><strong>Next up:</strong> live-device QA + remaining polish (no new feature committed yet after v1.2).</p>
+      </div>
+
+
       <div class="card" id="v111RefinementCard">
         <div class="card-header">
           <div>
