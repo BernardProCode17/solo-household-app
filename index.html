@@ -1951,7 +1951,7 @@
             <h2 class="card-title">Supabase SQL Migration Status (001&ndash;015)</h2>
             <p class="card-sub" id="sqlStatusSummary">Loading migration status&hellip;</p>
           </div>
-          <span class="badge badge-progress" id="sqlPendingBadge">015 pending manual run</span>
+          <span class="badge badge-done" id="sqlPendingBadge">All migrations run</span>
         </div>
         <div class="table-wrap">
           <table>
@@ -1959,7 +1959,7 @@
             <tbody id="sqlStatusBody"></tbody>
           </table>
         </div>
-        <p class="card-sub" style="margin-top:10px;">If the badge above says pending, run the pending files in the Supabase SQL Editor (or <code>supabase db push</code>). Migrations <code>006</code>&ndash;<code>014</code> are already applied; <code>015_ids_and_contacts.sql</code> still needs a manual run.</p>
+        <p class="card-sub" style="margin-top:10px;">All migrations <code>001</code>&ndash;<code>015</code> are applied &mdash; nothing pending. Run the Supabase SQL Editor (or <code>supabase db push</code>) only when a new migration file is added.</p>
       </div>
 
       <div class="card" id="v14IdContactsCard">
@@ -1975,10 +1975,10 @@
           <label class="check-row"><input type="checkbox" checked disabled><span><strong>Contacts (/contacts #19)</strong> &mdash; search + relationship filter pills with counts (Family / Friend / Landlord / Emergency / Service / Work / Other), <strong>favorites pinned first</strong> (star toggle), tap-to-call (<code>tel:</code>) and tap-to-email (<code>mailto:</code>) pills, address, social handles, notes, Add/Edit modal with two-step delete; initials avatar + relationship badge; empty states + pull-to-refresh.</span></label>
           <label class="check-row"><input type="checkbox" checked disabled><span><strong>More tab polish</strong> &mdash; <strong>Settings</strong> and <strong>Profile</strong> rows at the <strong>bottom</strong> of the More hub for quick access; small <strong>sign-out icon</strong> on the left side of the More header (<code>MoreSignOutButton</code>, new <code>ScreenHeader.left</code> slot) with a brief in-app confirmation modal before <code>signOut()</code> &rarr; <code>/sign-in</code>; top-right gear still opens Settings.</span></label>
           <label class="check-row"><input type="checkbox" checked disabled><span><strong>Schema &mdash; <code>015_ids_and_contacts.sql</code></strong> &mdash; <code>id_cards</code> (card_type passport/drivers_license/health_card/national_id/student_id/other, non-empty label, holder/region/dates/notes, <code>front_photo_path</code>/<code>back_photo_path</code> as private Vault object paths, timestamps + trigger, indexes, strict own-row RLS) and <code>contacts</code> (non-empty full_name, relationship CHECK, phone/email/address/social_handles/notes, <code>is_favorite</code>, timestamps + trigger, index, strict own-row RLS). JSON export + <code>EXPORT_TABLE_KEYS</code> now cover <strong>22 tables</strong> (scan paths exported as metadata only); <strong>Sync now</strong> refreshes ID Cards + Contacts.</span></label>
-          <label class="check-row"><input type="checkbox" disabled><span><strong>Pending manual step:</strong> run <code>015_ids_and_contacts.sql</code> in the Supabase SQL Editor (or <code>supabase db push</code>) &mdash; <code>006</code>&ndash;<code>014</code> are already applied. <span class="badge badge-progress">015 manual SQL pending</span></span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Manual step complete:</strong> <code>015_ids_and_contacts.sql</code> applied in the Supabase SQL Editor &mdash; all migrations <code>001</code>&ndash;<code>015</code> are live. <span class="badge badge-done">015 Applied</span></span></label>
           <label class="check-row"><input type="checkbox" checked disabled><span><strong>Verified</strong> &mdash; <code>npx tsc --noEmit</code> 0 errors; temp Node 24 pure-rule check 7/7 groups (ID masking edge cases, ID draft validation incl. expiry &ge; issue + invalid dates, expiry status/labels/counts with 90-day boundary + expired + unset, contact validation incl. email/phone checks, contact search + relationship filter + favorites-first sort, initials/tel/mailto builders, export keys 22 incl. id_cards + contacts).</span></label>
         </div>
-        <p class="card-sub" style="margin-top:10px;"><strong>Next up:</strong> run <code>015_ids_and_contacts.sql</code> manually, then v1.4 live-device QA.</p>
+        <p class="card-sub" style="margin-top:10px;"><strong>Next up:</strong> v1.4 live-device QA (migrations <code>001</code>&ndash;<code>015</code> applied).</p>
       </div>
 
       <div class="card" id="v131PolishCard">
@@ -1995,10 +1995,10 @@
           <label class="check-row"><input type="checkbox" checked disabled><span><strong>Vehicles (/vehicles #17)</strong> &mdash; the <strong>Vehicles</strong> row in More appears only when <code>profiles.has_transport</code> is true (<code>N due</code> warning badge for overdue / due-soon dates). Screen: <strong>Key-date reminders</strong> card (three soonest insurance / registration / next-service countdowns), vehicle cards (name, type badge, make/model, plate or serial, Insurance renewal + Registration renewal + Next service + Last service rows with countdown colouring), Add/Edit modal (<code>CalendarDateField</code> on all four dates, type chips Car/Bike/Scooter/Motorcycle/Other, two-step delete), empty state + hidden-from-More hint. <strong>Sync now</strong> refreshes Vehicles.</span></label>
           <label class="check-row"><input type="checkbox" checked disabled><span><strong>Supplies: optional fill levels</strong> &mdash; inventory items gain a <strong>Track fill level</strong> toggle (default off, liquids like dish soap / detergent / oil) with preset chips Full / 75% / Half / 25% / Empty + whole-percent field + live preview bar. Rows show a fill bar + percent and <strong>Low fill</strong> (&le;25%) / <strong>Fill empty</strong> (0%) badges <em>only</em> when tracking is on &mdash; non-tracked items render exactly as before, so no confusing level warnings.</span></label>
           <label class="check-row"><input type="checkbox" checked disabled><span><strong>Schema &mdash; <code>014_v131_polish.sql</code></strong> &mdash; new <code>notebooks</code> table (title non-empty, colour, timestamps + trigger, strict own-row RLS); <code>notes.notebook_id</code> (ON DELETE SET NULL) + index; <code>profiles.has_transport</code> / <code>transport_types text[]</code>; new <code>vehicles</code> table (car/bike/scooter/motorcycle/other CHECK, renewal + service dates, notes, timestamps + trigger, strict own-row RLS); <code>consumables.track_fill_level</code> + <code>fill_level_pct</code> (nullable, 0&ndash;100 CHECK). JSON export now covers <strong>20 tables</strong> (notebooks + vehicles added).</span></label>
-          <label class="check-row"><input type="checkbox" disabled><span><strong>Pending manual step:</strong> run <code>014_v131_polish.sql</code> in the Supabase SQL Editor (or <code>supabase db push</code>) &mdash; <code>013_renter_care.sql</code> also still pending if not yet applied. <span class="badge badge-progress">014 manual SQL pending</span></span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Manual step complete:</strong> <code>013_renter_care.sql</code> + <code>014_v131_polish.sql</code> applied in the Supabase SQL Editor. <span class="badge badge-done">013 + 014 Applied</span></span></label>
           <label class="check-row"><input type="checkbox" checked disabled><span><strong>Verified</strong> &mdash; <code>npx tsc --noEmit</code> 0 errors; temp Node 24 pure-rule check 9/9 groups (notebook drafts/validation + grouping/counts/orphan fallback, vehicle draft validation + reminder statuses/countdowns/labels/sort, onboarding 6 steps + transport payload/normalize/toggle, profile transport settings payload, fill-level status/low-cue/labels/fractions/presets + percent input/draft validation, export keys 20 incl. notebooks + vehicles).</span></label>
         </div>
-        <p class="card-sub" style="margin-top:10px;"><strong>Next up:</strong> run <code>013_renter_care.sql</code> + <code>014_v131_polish.sql</code> manually, then v1.3.1 live-device QA.</p>
+        <p class="card-sub" style="margin-top:10px;"><strong>Next up:</strong> v1.3.1 live-device QA.</p>
       </div>
 
       <div class="card" id="v121PolishCard">
@@ -3139,7 +3139,7 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
         { file: '012_v121_polish.sql', status: 'run', note: 'shift breaks/left-early, schedule_date, purchase_lists, item list/date cols' },
         { file: '013_renter_care.sql', status: 'run', note: 'maintenance_requests, lease_profiles, condition_logs' },
         { file: '014_v131_polish.sql', status: 'run', note: 'notebooks, notes.notebook_id, profiles.has_transport/transport_types, vehicles, consumables fill level' },
-        { file: '015_ids_and_contacts.sql', status: 'pending', note: 'id_cards (private vault scan paths, masked numbers), contacts (favorites, relationship)' }
+        { file: '015_ids_and_contacts.sql', status: 'run', note: 'id_cards (private vault scan paths, masked numbers), contacts (favorites, relationship)' }
       ];
 
       // v1.0 RC chunks C0-C10 are all shipped (keep manual/GitHub toggles working too).
