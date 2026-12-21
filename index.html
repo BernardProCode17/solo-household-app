@@ -1883,7 +1883,7 @@
     <nav class="nav-tabs" role="tablist" aria-label="Tracker Views">
       <button class="nav-tab" data-tab="roadmap" role="tab" aria-selected="false" type="button">
         <span>Overview &amp; Roadmap</span>
-        <span class="tab-badge" id="tabBadgeChunks">21/21</span>
+        <span class="tab-badge" id="tabBadgeChunks">22/22</span>
       </button>
       <button class="nav-tab" data-tab="schema" role="tab" aria-selected="false" type="button">
         <span>Schema &amp; Connections</span>
@@ -1911,7 +1911,7 @@
       <div class="kpi-grid">
         <div class="kpi-card">
           <div class="kpi-label"><span>Overall Progress</span><span id="kpiPctText">0%</span></div>
-          <div class="kpi-value" id="kpiDoneCount">21 / 21</div>
+          <div class="kpi-value" id="kpiDoneCount">22 / 22</div>
           <div class="kpi-sub">RC chunks + release stages shipped</div>
           <div class="progress-bar"><div class="progress-fill green" id="kpiProgressBar" style="width:0%"></div></div>
         </div>
@@ -1937,10 +1937,10 @@
       <div class="card" id="shippedStagesCard">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Shipped Release Stages &mdash; v1.0 RC (C0&ndash;C10) &rarr; v1.4 Digital ID &amp; Contacts</h2>
+            <h2 class="card-title">Shipped Release Stages &mdash; v1.0 RC (C0&ndash;C10) &rarr; v1.5 UI 1 (Linen + Sage)</h2>
             <p class="card-sub">Full post-RC progression with commit SHAs, feature bullets, and migration refs (generated from the <code>STAGES</code> data).</p>
           </div>
-          <span class="badge badge-done">11 RC chunks + 10 stages</span>
+          <span class="badge badge-done">11 RC chunks + 11 stages</span>
         </div>
         <div id="stagesTimeline"></div>
       </div>
@@ -1960,6 +1960,25 @@
           </table>
         </div>
         <p class="card-sub" style="margin-top:10px;">All migrations <code>001</code>&ndash;<code>015</code> are applied &mdash; nothing pending. Run the Supabase SQL Editor (or <code>supabase db push</code>) only when a new migration file is added.</p>
+      </div>
+
+      <div class="card" id="v15Ui1Card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">v1.5 UI Chunk 1 &mdash; Linen + Sage Design System, Today Dashboard, Quick Create Grid &amp; Auth/Splash &mdash; Complete</h2>
+            <p class="card-sub">Hearth &mdash; Solo OS v1.5 &middot; 2026-12-20 &middot; commit <code>3780de3</code> (<code>feat(v1.5-ui-1): linen + sage design system, Today dashboard, Quick Create grid, auth and splash</code>)</p>
+          </div>
+          <span class="badge badge-done">v1.5 UI 1 Shipped</span>
+        </div>
+        <div class="checklist">
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Design tokens &mdash; Stitch &ldquo;Linen + Sage&rdquo;</strong> &mdash; Warm Linen canvas <code>#F7F5F2</code>, crisp white cards, hairline border <code>#E8E3DA</code>, Deep Forest Sage <code>#3B5F4E</code> + soft sage <code>#EBF1EE</code>, warm charcoal text <code>#1F2421</code> / muted <code>#6E6A63</code>, subtle semantic sage/amber/danger <code>#2F6F4E / #B4690E / #B42318</code> + calm soft tints; tabular numerals on money &amp; countdown values; loud hex tints replaced with calm soft tokens across 19 files. No schema/RLS/context/math changes.</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Shared UI primitives</strong> &mdash; <code>SegmentedControl</code> (white hairline container, sage active segment, <code>px-1.5</code> + 13px labels so 360px screens never crowd); new <code>GroupedCard</code> + <code>ListRow</code> (single white card with hairline dividers); new <code>StatusDot</code> (subtle dots replacing loud pills); calmer <code>Badge</code> / <code>EnergyPill</code> tones.</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Bottom tabs + Quick Create</strong> &mdash; 4 clean tabs (Today, Plan, Budget, More) with sage active tint, white hairline tab bar, centered circular sage <code>+</code> button; Quick Create sheet rebuilt as a <strong>2&times;3 icon grid</strong> (Task, Event, Expense / Bill, Note, Supply / Doc, Planned Purchase) with a subtle sage dot for the suggested action &mdash; existing sub-forms unchanged (inherit tokens).</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Today dashboard</strong> &mdash; date micro-label + named greeting + circular initials avatar &rarr; Profile; <strong>Money Snapshot</strong> (hero tabular Current Funds + Projected Leftover &middot; Next Payday, taps &rarr; Budget / Work, same pure Fund math); <strong>Focus Today</strong> flat checkable rows with subtle energy dots inside a GroupedCard + calm all-clear state; <strong>Up Next</strong> (soonest bill / open maintenance / ID &middot; lease &middot; vehicle expiry &mdash; only items that exist); <strong>Supplies Pulse</strong> (low count + top low items &rarr; Supplies). Removed TodayGlanceHeader + NextBillSlot.</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Sign in + branded splash + app.json (audit H3)</strong> &mdash; linen auth screen with geometric sage <code>HearthMark</code> &ldquo;H&rdquo;, <code>Sign in | Create account</code> segmented toggle, calm hairline inputs, sage CTA; linen splash with the same mark; top-level <code>splash</code> moved into the <code>expo-splash-screen</code> plugin (<code>#F7F5F2</code>) &mdash; <strong>expo-doctor 20/20</strong>; version bumped to <code>1.5.0</code>.</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Verified</strong> &mdash; <code>npx tsc --noEmit</code> 0 errors; <code>npx expo-doctor</code> 20/20 checks passed; no migration/RLS/context/business-math changes (migrations 001&ndash;015 remain all applied).</span></label>
+        </div>
+        <p class="card-sub" style="margin-top:10px;"><strong>Next up:</strong> v1.5 UI Chunk 2 (remaining screens re-skinned on the linen + sage system).</p>
       </div>
 
       <div class="card" id="v14IdContactsCard">
@@ -2459,6 +2478,7 @@ When finished: run npx tsc --noEmit, update STATE.md to v1.0 RC, and commit with
               <option value="v1.3">v1.3 Renter Care</option>
         <option value="v1.3.1">v1.3.1 Polish</option>
         <option value="v1.4">v1.4 Digital ID &amp; Contacts</option>
+        <option value="v1.5-ui-1">v1.5 UI 1 &mdash; Linen + Sage</option>
             </select>
           </div>
           <textarea class="note-textarea" id="noteBodyInput" placeholder="Write a note, reminder, edge case, or UX tweak... (required)"></textarea>
@@ -2554,7 +2574,7 @@ Prefix every commit message with its chunk tag so the Live GitHub Tracker update
 - [C9] vault documents storage and safety ice card pdf
 - [C10] settings, profile, digest notifications, export, and qa
 
-Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes like feat(v1.3): (case-insensitive).</pre>
+Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes like feat(v1.5-ui-1): (case-insensitive).</pre>
         </div>
 
         <div class="sub-box">
@@ -3015,7 +3035,7 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
         }
       ];
 
-            // ---------- DATA: SHIPPED RELEASE STAGES AFTER v1.0 RC (v1.0 Audit -> v1.4) ----------
+            // ---------- DATA: SHIPPED RELEASE STAGES AFTER v1.0 RC (v1.0 Audit -> v1.5) ----------
       var STAGES = [
         {
           id: 'v1.0-audit', version: 'v1.0 Audit Fixes', title: 'Production Readiness Audit Wrap-Up', date: '2026-12-20',
@@ -3120,6 +3140,17 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
             '015_ids_and_contacts.sql: id_cards + contacts with strict own-row RLS; JSON export now 22 tables; Sync now refreshes both contexts.'
           ],
           migrations: ['015_ids_and_contacts.sql']
+        },
+        {
+          id: 'v1.5-ui-1', version: 'v1.5 UI 1 — Linen + Sage', title: 'Linen + Sage Design System, Today Dashboard, Quick Create Grid, Auth & Splash', date: '2026-12-20',
+          shas: ['3780de3'], subject: 'feat(v1.5-ui-1): linen + sage design system, Today dashboard, Quick Create grid, auth and splash',
+          bullets: [
+            'Design tokens: Warm Linen canvas #F7F5F2, white cards, hairline #E8E3DA, Deep Forest Sage #3B5F4E + soft #EBF1EE, warm charcoal text; tabular numerals for money/countdowns; loud hex tints replaced with calm soft tokens.',
+            'Primitives: SegmentedControl (px-1.5, 13px), GroupedCard + ListRow (hairline dividers), StatusDot, calmer Badge/EnergyPill; 4 tabs + centered circular sage + button; Quick Create 2x3 icon grid (Task, Event, Expense / Bill, Note, Supply / Doc, Planned Purchase) - sub-forms unchanged.',
+            'Today dashboard: date micro-label + named greeting + initials avatar -> Profile; Money Snapshot (Current Funds / Projected Leftover / Next Payday); Focus Today flat checkable rows with energy dots; Up Next (bill / maintenance / ID / lease / vehicle only when present); Supplies Pulse.',
+            'Sign in + splash + app.json: linen auth with geometric sage HearthMark + Sign in | Create account toggle; linen branded splash; top-level splash moved to expo-splash-screen plugin (#F7F5F2) - expo-doctor 20/20; version 1.5.0. No schema/RLS/context/math changes.'
+          ],
+          migrations: []
         }
       ];
 
@@ -3337,7 +3368,7 @@ Prefix every commit message with its chunk tag so the Live GitHub Tracker update
 - [C9] vault documents storage and safety ice card pdf
 - [C10] settings, profile, digest notifications, export, and qa
 
-Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes like feat(v1.3): (case-insensitive).`;
+Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes like feat(v1.5-ui-1): (case-insensitive).`;
 
       var STATE_STARTER_MD = `# Hearth — Solo OS: STATE.md
 
@@ -3477,9 +3508,9 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
         });
         // Release-stage tags: [v1.3], v1.3: or conventional commit scope feat(v1.3):
         var stagePatterns = [
-          /\[(v\d+\.\d+(?:\.\d+[a-z]?)?)\]/gi,
-          /(?:^|\s)(v\d+\.\d+(?:\.\d+[a-z]?)?):/gi,
-          /\((v\d+\.\d+(?:\.\d+[a-z]?)?)\)/gi
+          /\[(v\d+\.\d+(?:[-.][a-z0-9]+)*)\]/gi,
+          /(?:^|\s)(v\d+\.\d+(?:[-.][a-z0-9]+)*):/gi,
+          /\((v\d+\.\d+(?:[-.][a-z0-9]+)*)\)/gi
         ];
         stagePatterns.forEach(function (re) {
           var m;
@@ -3692,7 +3723,7 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
             '<div class="next-card all-done">' +
               '<div>' +
                 '<div class="next-eyebrow">' + (pendingMigs.length ? 'All Stages Shipped · Manual SQL Pending' : 'All Stages Shipped') + '</div>' +
-                '<h2 class="next-title">Hearth — Solo OS v1.4 is shipped end-to-end</h2>' +
+                '<h2 class="next-title">Hearth — Solo OS v1.5 UI Chunk 1 is shipped end-to-end</h2>' +
                 '<p class="next-meta">' + pendingLabel + CHUNKS.length + ' RC chunks (C0–C10) + ' + STAGES.length + ' release stages shipped across 19 screens. Copy your status summary for a final QA review.</p>' +
               '</div>' +
               '<div class="next-actions">' +
@@ -4050,7 +4081,7 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
         } else if (state.isDemo) {
           metaSub.textContent = 'Showing local demo commits to preview auto-matching. Click "Configure Repo" to link GitHub.';
         } else {
-          metaSub.textContent = 'Connect any public or private GitHub repository to auto-match commits to chunks [C0]–[C10] and release stages (v1.0 → v1.4).';
+          metaSub.textContent = 'Connect any public or private GitHub repository to auto-match commits to chunks [C0]–[C10] and release stages (v1.0 → v1.5).';
         }
 
         var errBox = document.getElementById('ghErrorBox');
