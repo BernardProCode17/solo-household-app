@@ -1883,11 +1883,11 @@
     <nav class="nav-tabs" role="tablist" aria-label="Tracker Views">
       <button class="nav-tab" data-tab="roadmap" role="tab" aria-selected="false" type="button">
         <span>Overview &amp; Roadmap</span>
-        <span class="tab-badge" id="tabBadgeChunks">0/11</span>
+        <span class="tab-badge" id="tabBadgeChunks">19/19</span>
       </button>
       <button class="nav-tab" data-tab="schema" role="tab" aria-selected="false" type="button">
         <span>Schema &amp; Connections</span>
-        <span class="tab-badge">13 screens</span>
+        <span class="tab-badge">16 screens</span>
       </button>
       <button class="nav-tab" data-tab="github" role="tab" aria-selected="false" type="button">
         <span>Live GitHub Feed</span>
@@ -1911,8 +1911,8 @@
       <div class="kpi-grid">
         <div class="kpi-card">
           <div class="kpi-label"><span>Overall Progress</span><span id="kpiPctText">0%</span></div>
-          <div class="kpi-value" id="kpiDoneCount">0 / 11</div>
-          <div class="kpi-sub">Sequential chunks completed</div>
+          <div class="kpi-value" id="kpiDoneCount">19 / 19</div>
+          <div class="kpi-sub">RC chunks + release stages shipped</div>
           <div class="progress-bar"><div class="progress-fill green" id="kpiProgressBar" style="width:0%"></div></div>
         </div>
         <div class="kpi-card">
@@ -1934,6 +1934,34 @@
       </div>
 
       <div id="whatsNextContainer"><div class="next-card"><div style="min-width:0;flex:1 1 300px;"><div class="next-eyebrow">What's Next · C0</div><h2 class="next-title">Repo Setup, Expo + TS + NativeWind &amp; 3-File Repo Memory</h2><p class="next-meta">Bootstrap the Expo TypeScript app, Inter font, Hearth design tokens, and persistent AI context files.</p></div><div class="next-actions"><button class="btn btn-primary" id="btnNextCopyPrompt" type="button">Copy AI Prompt</button><button class="btn" id="btnNextJump" type="button">Jump to [C0]</button><button class="btn btn-soft" id="btnNextMarkDone" type="button">Mark Done</button></div></div></div>
+      <div class="card" id="shippedStagesCard">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Shipped Release Stages &mdash; v1.0 RC (C0&ndash;C10) &rarr; v1.3 Renter Care</h2>
+            <p class="card-sub">Full post-RC progression with commit SHAs, feature bullets, and migration refs (generated from the <code>STAGES</code> data).</p>
+          </div>
+          <span class="badge badge-done">11 RC chunks + 8 stages</span>
+        </div>
+        <div id="stagesTimeline"></div>
+      </div>
+
+      <div class="card" id="sqlStatusCard">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Supabase SQL Migration Status (001&ndash;013)</h2>
+            <p class="card-sub" id="sqlStatusSummary">Loading migration status&hellip;</p>
+          </div>
+          <span class="badge badge-progress" id="sqlPendingBadge">013 pending manual run</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Migration</th><th>Status</th><th>Notes</th></tr></thead>
+            <tbody id="sqlStatusBody"></tbody>
+          </table>
+        </div>
+        <p class="card-sub" style="margin-top:10px;">If the badge above says pending, run the pending file in the Supabase SQL Editor (or <code>supabase db push</code>). Migrations <code>006</code>&ndash;<code>012</code> are already applied.</p>
+      </div>
+
       <div class="card" id="v121PolishCard">
         <div class="card-header">
           <div>
@@ -2091,7 +2119,7 @@
           <input type="text" id="chunkSearch" placeholder="Search chunks, screens, tables, files...">
         </div>
         <div class="filter-group">
-          <button class="pill-btn active" data-filter="all" type="button">All (11)</button>
+          <button class="pill-btn active" data-filter="all" id="filterPillAll" type="button">All (19)</button>
           <button class="pill-btn" data-filter="next" type="button">Next Up</button>
           <button class="pill-btn" data-filter="in_progress" type="button">In Progress</button>
           <button class="pill-btn" data-filter="done" type="button">Done</button>
@@ -2160,7 +2188,7 @@ When finished: run npx tsc --noEmit, update STATE.md to v1.0 RC, and commit with
             <h2 class="card-title">Linear Dependency &amp; Data Connection Map</h2>
             <p class="card-sub">Click any chunk or layer node to inspect connected tables, routes, and Stitch screens.</p>
           </div>
-          <span class="badge badge-next">Strict Linear C0 → C10</span>
+          <span class="badge badge-next">v1.0 RC (C0 → C10) + v1.0.1b → v1.3 shipped</span>
         </div>
         <div class="svg-wrap">
           <svg viewBox="0 0 1120 340" width="1120" height="340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hearth Solo OS Linear Dependency Pipeline">
@@ -2267,7 +2295,7 @@ When finished: run npx tsc --noEmit, update STATE.md to v1.0 RC, and commit with
       <div class="card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">All 13 Finalized Stitch Screens</h2>
+            <h2 class="card-title">Screens — 13 Finalized Stitch Screens + Work, Maintenance &amp; Lease (16)</h2>
             <p class="card-sub">Every screen mapped to its owning chunk, Expo Router path, and Supabase tables.</p>
           </div>
         </div>
@@ -2291,7 +2319,7 @@ When finished: run npx tsc --noEmit, update STATE.md to v1.0 RC, and commit with
       <div class="card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Supabase Relational Schema (11 Tables + RLS)</h2>
+            <h2 class="card-title">Supabase Relational Schema (18 Tables + RLS, migrations 001&ndash;013)</h2>
             <p class="card-sub">Every table enforces <code>auth.uid() = user_id</code> row-level security. Copy the SQL starter for <code>[C1]</code>.</p>
           </div>
           <button class="btn btn-sm btn-soft" id="btnCopySql" type="button">Copy Schema SQL</button>
@@ -2306,7 +2334,7 @@ When finished: run npx tsc --noEmit, update STATE.md to v1.0 RC, and commit with
         <div class="card-header">
           <div>
             <h2 class="card-title">GitHub Repository Sync &amp; Memory Check</h2>
-            <p class="card-sub" id="ghMetaSub">Connect any public or private GitHub repository to auto-match commits to chunks [C0]–[C10].</p>
+            <p class="card-sub" id="ghMetaSub">Connect any public or private GitHub repository to auto-match commits to chunks [C0]–[C10] and release stages (v1.0 → v1.3).</p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="btn btn-sm" id="btnLoadDemo" type="button">Preview Demo Commits</button>
@@ -2382,6 +2410,14 @@ When finished: run npx tsc --noEmit, update STATE.md to v1.0 RC, and commit with
               <option value="C8">[C8] Supplies &amp; Notes</option>
               <option value="C9">[C9] Vault &amp; ICE</option>
               <option value="C10">[C10] Settings &amp; QA</option>
+              <option value="v1.0-audit">v1.0 Audit Fixes</option>
+              <option value="v1.0.1">v1.0.1 Polish</option>
+              <option value="v1.0.1b">v1.0.1b Updates</option>
+              <option value="v1.1">v1.1 Buying &amp; Taxes</option>
+              <option value="v1.1.1">v1.1.1 Fund / ExIn / Purchases</option>
+              <option value="v1.2">v1.2 Work Tracker</option>
+              <option value="v1.2.1">v1.2.1 Polish</option>
+              <option value="v1.3">v1.3 Renter Care</option>
             </select>
           </div>
           <textarea class="note-textarea" id="noteBodyInput" placeholder="Write a note, reminder, edge case, or UX tweak... (required)"></textarea>
@@ -2477,7 +2513,7 @@ Prefix every commit message with its chunk tag so the Live GitHub Tracker update
 - [C9] vault documents storage and safety ice card pdf
 - [C10] settings, profile, digest notifications, export, and qa
 
-Matcher accepts: [C0]..[C10], chunk-0..chunk-10, or c0:..c10: (case-insensitive).</pre>
+Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes like feat(v1.3): (case-insensitive).</pre>
         </div>
 
         <div class="sub-box">
@@ -2938,7 +2974,113 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, or c0:..c10: (case-insensitive)
         }
       ];
 
-      // ---------- DATA: 13 FINALIZED STITCH SCREENS ----------
+            // ---------- DATA: SHIPPED RELEASE STAGES AFTER v1.0 RC (v1.0 Audit -> v1.3) ----------
+      var STAGES = [
+        {
+          id: 'v1.0-audit', version: 'v1.0 Audit Fixes', title: 'Production Readiness Audit Wrap-Up', date: '2026-12-20',
+          shas: ['d163c3c'], subject: 'fix(v1.0): resolve 4 medium audit items and add vault mime allowlist',
+          bullets: [
+            'Medium #3 bill-payment compensation revert now checked; Medium #4a Safety card snapshot restore; Medium #4b Vault delete removes row first then best-effort Storage object; Medium #7 root-gate bypass removed.',
+            '006_vault_mime_allowlist.sql - strict vault MIME allowlist (PDF, JPEG, PNG, WebP, HEIC/HEIF) + explicit 20 MB cap, bucket stays private.'
+          ],
+          migrations: ['006_vault_mime_allowlist.sql']
+        },
+        {
+          id: 'v1.0.1', version: 'v1.0.1 Polish', title: 'Today Glance Header, Direct Modals, Onboarding, Splash & Feedback', date: '2026-12-20',
+          shas: ['cdc3732'], subject: 'feat(v1.0.1): polish today glance header, direct modals, onboarding, splash, and feedback',
+          bullets: [
+            'Today glance header with time-of-day greeting + overdue / due today / done today / next bill / low supplies chips.',
+            'Direct create popups via action param (page add buttons, center FAB, Vault Add document).',
+            'Onboarding 5-step wizard adds Routine (default energy + week start) + optional Budget & Quiet Hours; branded animated splash.',
+            'Profile Feedback card (first mailto version).'
+          ],
+          migrations: []
+        },
+        {
+          id: 'v1.0.1b', version: 'v1.0.1b', title: 'In-App Feedback, Named Greeting, Today Quick Create & Replay Onboarding', date: '2026-12-20',
+          shas: ['02936b7'], subject: 'feat(v1.0.1): in-app collapsible feedback, named greeting, today quick-create, replay onboarding',
+          bullets: [
+            'Collapsible in-app Feedback card sends to public.feedback (sending / success / error states; no mailto, no personal email in bundle) - 007_feedback.sql.',
+            'Today greeting includes the profile first name; Today blue + opens the full Quick Create menu; Settings Replay onboarding (/onboarding?replay=1, seed skipped).'
+          ],
+          migrations: ['007_feedback.sql']
+        },
+        {
+          id: 'v1.1', version: 'v1.1', title: 'Budget Buying / Purchase List + Canada-Wide Tax Presets', date: '2026-12-20',
+          shas: ['7753fa4'], subject: 'feat(v1.1): budget buying list with canada-wide tax presets and expenses/supplies links',
+          bullets: [
+            'Buying inside the Budget tab (segmented switcher, no new tab/route): Planned vs History, category pills, tax-aware summary, Add/Edit modal.',
+            'Mark bought confirm sheet: live Subtotal/Tax/Total, Add to Expenses (deducts funds later) + Restock in Supplies, then moves to History with links.',
+            '13 Canadian tax presets (AB-BC-MB-NB-NL-NT-NS-NU-ON-PE-QC-SK-YT) + custom override + Prices include tax + City label - 008_purchase_list.sql; Today Quick Create Planned purchase opens the Add modal.'
+          ],
+          migrations: ['008_purchase_list.sql']
+        },
+        {
+          id: 'v1.1.1', version: 'v1.1.1', title: 'Fund | ExIn | Purchases, Auto-Sync, History Autocomplete & Address Tax', date: '2026-12-20',
+          shas: ['e123650', 'd7ca5af'], subject: 'feat(v1.1.1): Fund/ExIn/Purchases tabs, auto-Supplies sync, history autocomplete, and address auto-tax',
+          bullets: [
+            'Budget switcher renamed Fund | ExIn | Purchases; Fund = Current Funds model (Current Funds - Planned Spend = Projected Leftover; expenses, paid bills and bought purchases auto-deduct).',
+            'ExIn income/expense view; Supplies start empty (clean empty state + Add supply); Mark bought ALWAYS syncs Supplies (restock matched/chosen or auto-create, last_price, last-bought date).',
+            'Purchase-history autocomplete in the Purchases add form; Profile Address -> automatic Canadian tax preset + read-only summary + Advanced overrides - 009_current_funds_supplies_address.sql.',
+            'Address refinement (d7ca5af): Province/Territory modal dropdown with full names only, required Street, optional Unit - 010_profile_address_unit.sql.'
+          ],
+          migrations: ['009_current_funds_supplies_address.sql', '010_profile_address_unit.sql']
+        },
+        {
+          id: 'v1.2', version: 'v1.2', title: 'Work & Income Tracker + Budget -> ExIn wiring', date: '2026-12-20',
+          shas: ['9a76741'], subject: 'feat(v1.2): multi-job work and shift tracker wired into ExIn income',
+          bullets: [
+            'Work screen (/work, from More + ExIn shortcut): 1+ jobs (full-time/part-time/gig/other), pay type hourly / annual salary / per shift, frequency, next payday anchor, add/edit/archive/restore.',
+            'Income tax % prefilled from Profile province estimate (editable) + deductions % + fixed monthly deductions; fast Log Shift modal.',
+            'Summary across ALL active jobs: Next payday (soonest + per-job breakdown) and This month total hours / gross / deductions & taxes / estimated net take-home; ExIn reads this month net take-home + last month Work gross - 011_work_tracker.sql.'
+          ],
+          migrations: ['011_work_tracker.sql']
+        },
+        {
+          id: 'v1.2.1', version: 'v1.2.1', title: 'Calendar Pickers, Shift Breaks/Early Leave, Supplies Split & Purchase Lists', date: '2026-12-20',
+          shas: ['afee2f0'], subject: 'feat(v1.2.1): calendar pickers, shift breaks/early-leave, supplies split, optional purchase date and list',
+          bullets: [
+            'Pure-RN CalendarDateField (bottom-sheet calendar modal, no new deps) on every date field: next payday, job schedule/reminder date, shift work date, purchase target date, inventory last-bought date.',
+            'Log Shift break chips (None/15/30/60 + custom) + Left early toggle/minutes; paid hours (worked - break - early leave) drive this-month gross/net, paydays and ExIn.',
+            'Supplies split Inventory | Purchase List: + Add item inventory modal (low-stock toggle, last price/date); user-created purchase_lists (name + type), items added inside a list default category from list type.',
+            'Budget -> Purchases optional target date + attach-to-list (existing or new name), Target/list badges + list filter - 012_v121_polish.sql.'
+          ],
+          migrations: ['012_v121_polish.sql']
+        },
+        {
+          id: 'v1.3', version: 'v1.3 Renter Care', title: 'Maintenance, Lease Countdown & Move-In Condition Log', date: '2026-12-20',
+          shas: ['a4feec6'], subject: 'feat(v1.3): household maintenance, lease countdown, move-in condition log',
+          bullets: [
+            'Maintenance (/maintenance, More + ExIn-style header link to Lease): Open / In Progress / Resolved summary pills with live counts, request cards (priority/status/category badges, room, dates, landlord contact, cost), Add/Edit modal with CalendarDateField on every date.',
+            'Lease & Condition Log (/lease): days left on lease, notice-to-vacate deadline (lease_end - notice_days_before), renter insurance renewal countdown, deposit, tap-to-call/email landlord contact, lease history.',
+            'Move-In / Move-Out Deposit Protector: room-by-room cards with condition rating + notes + dated photo uploaded to the private vault bucket (6-MIME / 20 MB) previewed via signed URL; Export Report (PDF / Share) via expo-print + expo-sharing.',
+            '013_renter_care.sql: maintenance_requests, lease_profiles, condition_logs with strict own-row RLS; JSON export now 18 tables.'
+          ],
+          migrations: ['013_renter_care.sql']
+        }
+      ];
+
+      // ---------- DATA: SUPABASE MIGRATION STATUS (001-013) ----------
+      var MIGRATIONS = [
+        { file: '001_initial_schema.sql', status: 'run', note: '11 core tables + RLS + triggers' },
+        { file: '002_seed_idempotency.sql', status: 'run', note: 'seed uniqueness indexes' },
+        { file: '003_budget_income.sql', status: 'run', note: 'home_profile.monthly_income' },
+        { file: '004_vault_storage.sql', status: 'run', note: 'private vault bucket + storage RLS' },
+        { file: '005_avatars_storage.sql', status: 'run', note: 'private avatars bucket + storage RLS' },
+        { file: '006_vault_mime_allowlist.sql', status: 'run', note: 'strict 6-MIME allowlist + 20 MB cap' },
+        { file: '007_feedback.sql', status: 'run', note: 'public.feedback table' },
+        { file: '008_purchase_list.sql', status: 'run', note: 'purchase_items + profiles regional tax columns' },
+        { file: '009_current_funds_supplies_address.sql', status: 'run', note: 'current_funds, postal_code, consumables.last_price' },
+        { file: '010_profile_address_unit.sql', status: 'run', note: 'profiles.address_unit' },
+        { file: '011_work_tracker.sql', status: 'run', note: 'jobs + work_shifts + strict RLS' },
+        { file: '012_v121_polish.sql', status: 'run', note: 'shift breaks/left-early, schedule_date, purchase_lists, item list/date cols' },
+        { file: '013_renter_care.sql', status: 'pending', note: 'maintenance_requests, lease_profiles, condition_logs' }
+      ];
+
+      // v1.0 RC chunks C0-C10 are all shipped (keep manual/GitHub toggles working too).
+      CHUNKS.forEach(function (c) { c.shipped = true; });
+      STAGES.forEach(function (s) { s.status = 'done'; });
+// ---------- DATA: 16 SCREENS (13 STITCH + WORK + MAINTENANCE + LEASE) ----------
       var SCREENS = [
         { num: 1, name: 'Onboarding — Home Setup', chunk: 'C3', route: 'app/onboarding/index.tsx', tables: 'home_profile, tasks, consumables', notes: '30-sec wizard (home type, laundry, pets) auto-seeding starter tasks & supplies.' },
         { num: 2, name: 'Today', chunk: 'C4', route: 'app/(tabs)/today.tsx', tables: 'tasks, task_logs, budget_bills', notes: 'Energy filter Low/Med/High, daily tasks, next upcoming bill ([C6]), gear → Settings.' },
@@ -2952,12 +3094,15 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, or c0:..c10: (case-insensitive)
         { num: 10, name: 'Notes', chunk: 'C8', route: 'app/more/notes.tsx', tables: 'notes', notes: 'Searchable reference note cards, + New, < More back header.' },
         { num: 11, name: 'More', chunk: 'C8', route: 'app/(tabs)/more.tsx', tables: '— (hub route)', notes: 'Hub linking Supplies, Notes, Vault, Safety & ICE Card, top-right gear → Settings.' },
         { num: 12, name: 'Settings', chunk: 'C10', route: 'app/settings/index.tsx', tables: 'profiles, home_profile', notes: 'INCLUDES FIX: Add missing < Back arrow + optional hidden tab bar matching Profile.' },
-        { num: 13, name: 'Profile sub-page', chunk: 'C10', route: 'app/settings/profile.tsx', tables: 'profiles, emergency_card', notes: '< Settings back, avatar/photo, contact info, emergency default contact, Save Changes, hidden tab bar.' }
+        { num: 13, name: 'Profile sub-page', chunk: 'C10', route: 'app/settings/profile.tsx', tables: 'profiles, emergency_card', notes: '< Settings back, avatar/photo, contact info, emergency default contact, Save Changes, hidden tab bar.' },
+        { num: 14, name: 'Work & Income Tracker', chunk: 'v1.2', route: 'app/work.tsx', tables: 'jobs, work_shifts', notes: 'Multi-job shifts, next payday + this-month gross/deductions/net; wired into Budget -> ExIn (v1.2, 011).' },
+        { num: 15, name: 'Maintenance', chunk: 'v1.3', route: 'app/maintenance.tsx', tables: 'maintenance_requests', notes: 'Open / In Progress / Resolved pills, request cards, CalendarDateField modal (v1.3, 013).' },
+        { num: 16, name: 'Lease & Condition Log', chunk: 'v1.3', route: 'app/lease.tsx', tables: 'lease_profiles, condition_logs (+ private vault photos)', notes: 'Lease + notice/insurance countdowns, Move-In/Move-Out condition log, Export Report PDF/Share (v1.3, 013).' }
       ];
 
       // ---------- DATA: 11 SUPABASE TABLES ----------
       var SCHEMA_TABLES = [
-        { name: 'profiles', cols: 'id (PK, FK auth.users)\nfull_name text\nemail text\nphone text\naddress text\navatar_url text\ndefault_ice_contact_id uuid\ncurrency text default \'CAD\'\ndefault_energy text\nquiet_hours_start text\nquiet_hours_end text\nstart_of_week int default 0', fk: 'PK references auth.users(id)' },
+        { name: 'profiles', cols: 'id (PK, FK auth.users)\nfull_name text\nemail text\nphone text\naddress text\navatar_url text\ndefault_ice_contact_id uuid\ncurrency text default \'CAD\'\ndefault_energy text\nquiet_hours_start text\nquiet_hours_end text\nstart_of_week int default 0\ncountry_code text\nregion_code text\ncurrency_code text\ntax_inclusive boolean\ncustom_tax_rate numeric\ncity_label text\naddress_unit text\npostal_code text\ncurrent_funds numeric(12,2)', fk: 'PK references auth.users(id) · migrations 008-010' },
         { name: 'home_profile', cols: 'id (PK)\nuser_id (FK auth.users)\nhome_type text\nlaundry_type text\nhas_pets boolean\npet_details text\nonboarding_completed boolean\nupdated_at timestamptz', fk: 'user_id → auth.users(id)' },
         { name: 'tasks', cols: 'id (PK)\nuser_id (FK auth.users)\ntitle text\ndue_date date\nenergy_level text (low|med|high)\nis_recurring boolean\nrecurrence_rule text\nstatus text (open|done)\ncreated_at timestamptz', fk: 'user_id → auth.users(id)' },
         { name: 'task_logs', cols: 'id (PK)\nuser_id (FK auth.users)\ntask_id (FK tasks)\ncompleted_at timestamptz\nenergy_used text', fk: 'task_id → tasks(id) ON DELETE CASCADE' },
@@ -2965,9 +3110,17 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, or c0:..c10: (case-insensitive)
         { name: 'budget_bills', cols: 'id (PK)\nuser_id (FK auth.users)\ntitle text\namount_cad numeric(10,2)\ndue_date date\nis_recurring boolean\nstatus text (unpaid|paid)\npaid_at timestamptz\ncategory text', fk: 'user_id → auth.users(id)' },
         { name: 'expenses', cols: 'id (PK)\nuser_id (FK auth.users)\nbill_id (FK budget_bills, null)\ntitle text\namount_cad numeric(10,2)\nspent_date date\ncategory text', fk: 'bill_id → budget_bills(id) ON DELETE SET NULL' },
         { name: 'notes', cols: 'id (PK)\nuser_id (FK auth.users)\ntitle text\nbody text\ncategory text\nis_pinned boolean\nupdated_at timestamptz', fk: 'user_id → auth.users(id)' },
-        { name: 'consumables', cols: 'id (PK)\nuser_id (FK auth.users)\nname text\ncategory text\nstatus text (ok|low|out)\nlast_restocked_at timestamptz\nrestock_cadence_days int', fk: 'user_id → auth.users(id)' },
+        { name: 'consumables', cols: 'id (PK)\nuser_id (FK auth.users)\nname text\ncategory text\nstatus text (ok|low|out)\nlast_restocked_at timestamptz\nrestock_cadence_days int\nlast_price numeric', fk: 'user_id → auth.users(id)' },
         { name: 'documents', cols: 'id (PK)\nuser_id (FK auth.users)\ntitle text\ncategory text\nstorage_path text\nmime_type text\nfile_size_bytes int\ncreated_at timestamptz', fk: 'user_id → auth.users(id) + Private Storage RLS' },
-        { name: 'emergency_card', cols: 'id (PK)\nuser_id (FK auth.users)\nmedical_notes text\nallergies text\npet_care_notes text\nhome_entry_notes text\ncontacts_json jsonb\nupdated_at timestamptz', fk: 'user_id → auth.users(id) · Syncs w/ profiles' }
+        { name: 'emergency_card', cols: 'id (PK)\nuser_id (FK auth.users)\nmedical_notes text\nallergies text\npet_care_notes text\nhome_entry_notes text\ncontacts_json jsonb\nupdated_at timestamptz', fk: 'user_id → auth.users(id) · Syncs w/ profiles' },
+        { name: 'jobs', cols: 'id (PK)\nuser_id (FK auth.users)\nname text\njob_type text (full_time|part_time|gig|other)\nlocation text\nschedule_notes text\npay_type text (hourly|salary|per_shift)\npay_rate numeric\npay_frequency text (weekly|biweekly|semi_monthly|monthly)\nnext_payday date\nschedule_date date\ndeductions_pct numeric\ndeductions_fixed numeric\nincome_tax_pct numeric\nis_active boolean', fk: 'user_id → auth.users(id) · migration 011 + 012' },
+        { name: 'work_shifts', cols: 'id (PK)\nuser_id (FK auth.users)\njob_id (FK jobs)\nwork_date date\nhours_worked numeric\nbreak_minutes int\nleft_early boolean\nleft_early_minutes int\nnotes text\ncreated_at timestamptz', fk: 'job_id → jobs(id) ON DELETE CASCADE · migrations 011 + 012' },
+        { name: 'purchase_items', cols: 'id (PK)\nuser_id (FK auth.users)\nname text\ncategory text\nquantity numeric\nunit text\nstore_location text\nestimated_price numeric\nactual_price numeric\ntax_exempt boolean\nstatus text (planned|bought)\nnotes text\nlinked_supply_id uuid\nlinked_expense_id uuid\nlist_id uuid\nlist_name text\nplanned_date date\npurchased_at timestamptz', fk: 'list_id → purchase_lists(id) SET NULL · migrations 008 + 012' },
+        { name: 'purchase_lists', cols: 'id (PK)\nuser_id (FK auth.users)\nname text\nlist_type text (grocery|household|personal|large_items|other)\nnotes text\ncreated_at / updated_at timestamptz', fk: 'user_id → auth.users(id) · migration 012' },
+        { name: 'maintenance_requests', cols: 'id (PK)\nuser_id (FK auth.users)\ntitle text\ncategory text (plumbing|electrical|hvac|appliance|pest|general|other)\npriority text (low|normal|urgent)\nstatus text (open|in_progress|resolved)\nlocation_room text\ndescription text\nlandlord_contact text\nsubmitted_date / scheduled_date / resolved_date date\ncost_estimate numeric\ncreated_at / updated_at timestamptz', fk: 'user_id → auth.users(id) · migration 013' },
+        { name: 'lease_profiles', cols: 'id (PK)\nuser_id (FK auth.users)\nproperty_label text\nlandlord_name / landlord_phone / landlord_email text\nlease_start / lease_end date\nnotice_days_before int default 60\ndeposit_amount numeric\ninsurance_renewal_date date\nnotes text\ncreated_at / updated_at timestamptz', fk: 'user_id → auth.users(id) · migration 013' },
+        { name: 'condition_logs', cols: 'id (PK)\nuser_id (FK auth.users)\nlease_id uuid\nlog_type text (move_in|move_out)\nroom_name text\ncondition_rating text (excellent|good|fair|damaged)\nnotes text\nphoto_path text (private vault)\nlogged_date date\ncreated_at timestamptz', fk: 'lease_id → lease_profiles(id) SET NULL · migration 013' },
+        { name: 'feedback', cols: 'id (PK)\nuser_id (FK auth.users)\ncategory text\nmessage text\napp_version text\ncreated_at timestamptz', fk: 'user_id → auth.users(id) · insert/select own rows only · migration 007' }
       ];
 
       var SQL_STARTER = `-- Hearth — Solo OS Initial Schema [C1]
@@ -3112,7 +3265,7 @@ Prefix every commit message with its chunk tag so the Live GitHub Tracker update
 - [C9] vault documents storage and safety ice card pdf
 - [C10] settings, profile, digest notifications, export, and qa
 
-Matcher accepts: [C0]..[C10], chunk-0..chunk-10, or c0:..c10: (case-insensitive).`;
+Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes like feat(v1.3): (case-insensitive).`;
 
       var STATE_STARTER_MD = `# Hearth — Solo OS: STATE.md
 
@@ -3250,6 +3403,18 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, or c0:..c10: (case-insensitive)
             found['C' + m[1]] = true;
           }
         });
+        // Release-stage tags: [v1.3], v1.3: or conventional commit scope feat(v1.3):
+        var stagePatterns = [
+          /\[(v\d+\.\d+(?:\.\d+[a-z]?)?)\]/gi,
+          /(?:^|\s)(v\d+\.\d+(?:\.\d+[a-z]?)?):/gi,
+          /\((v\d+\.\d+(?:\.\d+[a-z]?)?)\)/gi
+        ];
+        stagePatterns.forEach(function (re) {
+          var m;
+          while ((m = re.exec(message)) !== null) {
+            found[m[1].toLowerCase()] = true;
+          }
+        });
         return Object.keys(found);
       }
 
@@ -3320,7 +3485,7 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, or c0:..c10: (case-insensitive)
             if (state.manualChecks[c.id + ':' + idx]) checkedCount++;
           });
           var allChecked = checkedCount === c.criteria.length && c.criteria.length > 0;
-          var isDone = manual || allChecked || matched.length > 0;
+          var isDone = c.shipped || manual || allChecked || matched.length > 0;
           var isInProgress = !isDone && checkedCount > 0;
 
           if (isDone) {
@@ -3348,6 +3513,8 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, or c0:..c10: (case-insensitive)
         renderKpis(info);
         renderWhatsNext(info);
         renderChunks(info);
+        renderStages();
+        renderSqlStatus();
         renderSchemaTab();
         renderGitHubTab(info);
         renderNotesTab();
@@ -3408,12 +3575,15 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, or c0:..c10: (case-insensitive)
           });
         });
 
-        var pct = Math.round((doneCount / CHUNKS.length) * 100);
+        var stageDoneCount = STAGES.filter(function (s) { return s.status === 'done'; }).length;
+        var totalUnits = CHUNKS.length + STAGES.length;
+        var doneUnits = doneCount + stageDoneCount;
+        var pct = Math.round((doneUnits / totalUnits) * 100);
         var checkPct = totalChecks ? Math.round((checkedTotal / totalChecks) * 100) : 0;
         var matchedTotal = Object.keys(matchedCommitIds).length;
 
         document.getElementById('kpiPctText').textContent = pct + '%';
-        document.getElementById('kpiDoneCount').textContent = doneCount + ' / ' + CHUNKS.length;
+        document.getElementById('kpiDoneCount').textContent = doneUnits + ' / ' + totalUnits;
         document.getElementById('kpiProgressBar').style.width = pct + '%';
         document.getElementById('kpiCheckPct').textContent = checkPct + '%';
         document.getElementById('kpiCheckCount').textContent = checkedTotal + ' / ' + totalChecks;
@@ -3423,7 +3593,9 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, or c0:..c10: (case-insensitive)
           ? (liveData.commits.length + ' commits fetched from ' + state.branch)
           : (state.isDemo ? 'From demo commit preview' : 'Connect repo to auto-match');
 
-        document.getElementById('tabBadgeChunks').textContent = doneCount + '/' + CHUNKS.length;
+        document.getElementById('tabBadgeChunks').textContent = doneUnits + '/' + totalUnits;
+        var pillAll = document.getElementById('filterPillAll');
+        if (pillAll) pillAll.textContent = 'All (' + totalUnits + ')';
         document.getElementById('tabBadgeCommits').textContent = liveData.commits.length;
 
         if (liveData.memoryFiles) {
@@ -3440,18 +3612,32 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, or c0:..c10: (case-insensitive)
       function renderWhatsNext(info) {
         var el = document.getElementById('whatsNextContainer');
         if (!info.firstIncomplete) {
+          var pendingMigs = getPendingMigrations();
+          var pendingLabel = pendingMigs.length
+            ? ('Pending manual SQL: ' + pendingMigs.map(function (m) { return m.file; }).join(', ') + ' — run in the Supabase SQL Editor (or supabase db push). ')
+            : '';
           el.innerHTML =
             '<div class="next-card all-done">' +
               '<div>' +
-                '<div class="next-eyebrow">All Chunks Complete</div>' +
-                '<h2 class="next-title">Hearth — Solo OS (v1.0 RC) is built end-to-end</h2>' +
-                '<p class="next-meta">All 11 sequential chunks and 13 finalized Stitch screens are marked complete. Copy your status summary for a final QA review.</p>' +
+                '<div class="next-eyebrow">' + (pendingMigs.length ? 'All Stages Shipped · Manual SQL Pending' : 'All Stages Shipped') + '</div>' +
+                '<h2 class="next-title">Hearth — Solo OS v1.3 is shipped end-to-end</h2>' +
+                '<p class="next-meta">' + pendingLabel + CHUNKS.length + ' RC chunks (C0–C10) + ' + STAGES.length + ' release stages shipped across 16 screens. Copy your status summary for a final QA review.</p>' +
               '</div>' +
               '<div class="next-actions">' +
                 '<button class="btn btn-success" id="btnNextCopyReview" type="button">Copy Final Review Summary</button>' +
+                '<button class="btn" id="btnNextSqlStatus" type="button">Jump to SQL Status</button>' +
               '</div>' +
             '</div>';
           document.getElementById('btnNextCopyReview').addEventListener('click', copyReviewSummary);
+          var nextSqlBtn = document.getElementById('btnNextSqlStatus');
+          if (nextSqlBtn) {
+            nextSqlBtn.addEventListener('click', function () {
+              var tab = document.querySelector('[data-tab="roadmap"]');
+              if (tab) tab.click();
+              var card = document.getElementById('sqlStatusCard');
+              if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+          }
           return;
         }
 
@@ -3693,6 +3879,70 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, or c0:..c10: (case-insensitive)
         });
       }
 
+      function getPendingMigrations() {
+        return MIGRATIONS.filter(function (m) { return m.status !== 'run'; });
+      }
+
+      function renderStages() {
+        var wrap = document.getElementById('stagesTimeline');
+        if (!wrap) return;
+        wrap.innerHTML = STAGES.map(function (s) {
+          var shaHtml = s.shas.map(function (sha) {
+            return '<a class="commit-sha" href="https://github.com/BernardProCode17/hearth-solo-os/commit/' + encodeURIComponent(sha) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(sha) + '</a>';
+          }).join(' ');
+          var bullets = s.bullets.map(function (b) { return '<li>' + escapeHtml(b) + '</li>'; }).join('');
+          var migs = (s.migrations || []).map(function (m) {
+            var pending = MIGRATIONS.some(function (x) { return x.file === m && x.status !== 'run'; });
+            return '<span class="badge ' + (pending ? 'badge-progress' : 'badge-done') + ' badge-mono">' + escapeHtml(m) + '</span>';
+          }).join(' ');
+          return (
+            '<div class="stage-row" id="stage-' + escapeHtml(s.id) + '" style="display:flex;gap:12px;padding:14px 0;border-top:1px solid var(--border);">' +
+              '<div class="chunk-node" style="flex:0 0 auto;">✓</div>' +
+              '<div style="flex:1;min-width:0;">' +
+                '<div class="chunk-title-row" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">' +
+                  '<span class="badge badge-done">Shipped</span>' +
+                  '<span class="badge badge-mono badge-next">' + escapeHtml(s.version) + '</span>' +
+                  '<h3 class="chunk-title">' + escapeHtml(s.title) + '</h3>' +
+                '</div>' +
+                '<p class="chunk-summary">' + escapeHtml(s.date) + ' · ' + shaHtml + ' · ' + escapeHtml(s.subject) + '</p>' +
+                '<ul style="margin:8px 0 0 16px;font-size:12.5px;line-height:1.55;color:var(--text-2);">' + bullets + '</ul>' +
+                (migs ? '<div class="chunk-meta-row" style="margin-top:8px;">' + migs + '</div>' : '') +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function renderSqlStatus() {
+        var body = document.getElementById('sqlStatusBody');
+        if (!body) return;
+        body.innerHTML = MIGRATIONS.map(function (m) {
+          var isRun = m.status === 'run';
+          return (
+            '<tr>' +
+              '<td><code>' + escapeHtml(m.file) + '</code></td>' +
+              '<td>' + (isRun ? '<span class="badge badge-done">Run</span>' : '<span class="badge badge-progress">Pending manual run</span>') + '</td>' +
+              '<td style="font-size:12px;color:var(--text-2);">' + escapeHtml(m.note) + '</td>' +
+            '</tr>'
+          );
+        }).join('');
+        var summary = document.getElementById('sqlStatusSummary');
+        if (summary) {
+          var pending = getPendingMigrations();
+          summary.textContent = pending.length
+            ? (MIGRATIONS.length - pending.length) + ' / ' + MIGRATIONS.length + ' applied · Pending manual run: ' + pending.map(function (m) { return m.file; }).join(', ')
+            : 'All ' + MIGRATIONS.length + ' migrations applied';
+        }
+        var badge = document.getElementById('sqlPendingBadge');
+        if (badge) {
+          var pendingBadge = getPendingMigrations();
+          badge.textContent = pendingBadge.length
+            ? (pendingBadge.map(function (m) { return m.file.replace('.sql', ''); }).join(', ') + ' pending manual run')
+            : 'All migrations run';
+          badge.className = 'badge ' + (pendingBadge.length ? 'badge-progress' : 'badge-done');
+        }
+      }
+
       function renderSchemaTab() {
         var sBody = document.getElementById('screensTableBody');
         sBody.innerHTML = SCREENS.map(function (s) {
@@ -3728,7 +3978,7 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, or c0:..c10: (case-insensitive)
         } else if (state.isDemo) {
           metaSub.textContent = 'Showing local demo commits to preview auto-matching. Click "Configure Repo" to link GitHub.';
         } else {
-          metaSub.textContent = 'Connect any public or private GitHub repository to auto-match commits to chunks [C0]–[C10].';
+          metaSub.textContent = 'Connect any public or private GitHub repository to auto-match commits to chunks [C0]–[C10] and release stages (v1.0 → v1.3).';
         }
 
         var errBox = document.getElementById('ghErrorBox');
@@ -4357,6 +4607,7 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, or c0:..c10: (case-insensitive)
       // ---------- COPY STATUS FOR AI REVIEW ----------
       function copyReviewSummary() {
         var info = computeChunkStatuses();
+        var stageDoneCount = STAGES.filter(function (s) { return s.status === 'done'; }).length;
         var doneList = [];
         var progList = [];
         var pendingList = [];
@@ -4378,10 +4629,12 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, or c0:..c10: (case-insensitive)
         var summary = [
           '# Hearth — Solo OS Status Snapshot (for AI Code Review)',
           '- **Repo:** ' + (state.repo ? ('https://github.com/' + state.repo + ' (branch: ' + state.branch + ')') : (state.isDemo ? 'Local Demo Mode' : 'Not connected')),
-          '- **Progress:** ' + doneList.length + ' / ' + CHUNKS.length + ' chunks done',
+          '- **Progress:** ' + (doneList.length + stageDoneCount) + ' / ' + (CHUNKS.length + STAGES.length) + ' units shipped (' + CHUNKS.length + ' RC chunks + ' + STAGES.length + ' release stages)',
           '- **Done:** ' + (doneList.join(', ') || 'None'),
           '- **In Progress:** ' + (progList.join(', ') || 'None'),
           '- **Next Up:** ' + (info.firstIncomplete ? '[' + info.firstIncomplete + ']' : 'All complete!'),
+          '- **Release Stages:** ' + STAGES.map(function (s) { return s.version + ' (' + s.shas.join(', ') + ')'; }).join(', '),
+          '- **Pending Manual SQL:** ' + (getPendingMigrations().map(function (m) { return m.file; }).join(', ') || 'None'),
           '- **Repo Memory Files:** ' + mfText,
           '',
           '## Latest Commits',
