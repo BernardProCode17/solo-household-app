@@ -1883,7 +1883,7 @@
     <nav class="nav-tabs" role="tablist" aria-label="Tracker Views">
       <button class="nav-tab" data-tab="roadmap" role="tab" aria-selected="false" type="button">
         <span>Overview &amp; Roadmap</span>
-        <span class="tab-badge" id="tabBadgeChunks">26/26</span>
+        <span class="tab-badge" id="tabBadgeChunks">27/27</span>
       </button>
       <button class="nav-tab" data-tab="schema" role="tab" aria-selected="false" type="button">
         <span>Schema &amp; Connections</span>
@@ -1911,7 +1911,7 @@
       <div class="kpi-grid">
         <div class="kpi-card">
           <div class="kpi-label"><span>Overall Progress</span><span id="kpiPctText">0%</span></div>
-          <div class="kpi-value" id="kpiDoneCount">26 / 26</div>
+          <div class="kpi-value" id="kpiDoneCount">27 / 27</div>
           <div class="kpi-sub">RC chunks + release stages shipped</div>
           <div class="progress-bar"><div class="progress-fill green" id="kpiProgressBar" style="width:0%"></div></div>
         </div>
@@ -1937,10 +1937,10 @@
       <div class="card" id="shippedStagesCard">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Shipped Release Stages &mdash; v1.0 RC (C0&ndash;C10) &rarr; v1.5.2 (Image Fix, Job Sheet, Contact Picker &amp; Exports)</h2>
+            <h2 class="card-title">Shipped Release Stages &mdash; v1.0 RC (C0&ndash;C10) &rarr; v1.5.3 (Upload Fix, Dark-Mode Overlay, Sign-Out Row, Image Reasons, Contrast)</h2>
             <p class="card-sub">Full post-RC progression with commit SHAs, feature bullets, and migration refs (generated from the <code>STAGES</code> data).</p>
           </div>
-          <span class="badge badge-done">11 RC chunks + 15 stages</span>
+          <span class="badge badge-done">11 RC chunks + 16 stages</span>
         </div>
         <div id="stagesTimeline"></div>
       </div>
@@ -1979,6 +1979,25 @@
           <label class="check-row"><input type="checkbox" checked disabled><span><strong>Verified</strong> &mdash; <code>npx tsc --noEmit</code> 0 errors; <code>--noUnusedLocals --noUnusedParameters</code> 0 errors; <code>npx expo-doctor</code> 20/20; 65 Node rules checks PASS (path/MIME helpers, CSV + PDF HTML rules, recipient priority, contact ordering, job detail rows, and the real signed-URL cache compiled with stubbed signers); no <code>console.*</code>; no BOM.</span></label>
         </div>
         <p class="card-sub" style="margin-top:10px;"><strong>Next up:</strong> device QA &mdash; Android avatar + ID scan loading (and the Retry states), job detail sheet, maintenance contact picker, and the PDF/CSV exports.</p>
+      </div>
+      <div class="card" id="v153Card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">v1.5.3 &mdash; Android Upload Root-Cause Fix, Web Dark-Mode Overlay, More Sign-Out Row, Image Error Reasons, Warning Contrast &amp; No Nested Web Buttons &mdash; Complete</h2>
+            <p class="card-sub">Hearth &mdash; Solo OS v1.5.3 &middot; 2026-12-22 &middot; commit <code>0d869a8</code> (<code>fix(v1.5.3): native upload bytes via expo-file-system File, corrupt-payload guard, web dark-mode class flag, More sign-out row, image error reasons, warning contrast, nested-button fixes</code>)</p>
+          </div>
+          <span class="badge badge-done">v1.5.3 Shipped</span>
+        </div>
+        <div class="checklist">
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Android upload root cause fixed</strong> &mdash; the authenticated audit showed every vault object and an Android-uploaded avatar was a 14-byte <code>File not found</code> body (the <code>expo/fetch</code> file-URL interceptor's 404, uploaded because <code>response.ok</code> was never checked). New <code>localFile.readPickedFileBytes</code> (<code>expo-file-system</code> <code>File.arrayBuffer()</code> on native; browser <code>fetch</code> + <code>response.ok</code> on web) and <code>uploadRules.getUploadBytesError</code> (<code>MIN_UPLOAD_BYTES = 64</code>) now guard <code>uploadVaultFile</code> and <code>uploadAvatar</code>. Corrupt objects are left for you to re-upload (list in STATE.md).</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Web dark-mode overlay fixed</strong> &mdash; <code>tailwind.config.js</code> sets <code>darkMode: "class"</code> so NativeWind emits <code>--css-interop-darkMode: class dark</code> (web) and <code>@cssInterop set darkMode class dark</code> (native); the <code>react-native-css-interop</code> color-scheme module no longer throws on every route. 0 page errors across 24 guest routes.</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>More &rarr; Sign out row</strong> &mdash; <code>MoreSignOutButton</code> is now a labelled row (&ldquo;Sign out / Sign out of this device&rdquo;, red label, soft error icon tile) at the bottom of the App card, hidden while signed out; the header keeps only the gear; same confirm modal.</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Short image error reasons</strong> &mdash; pure <code>getShortImageErrorReason</code> (&ldquo;The image couldn't be decoded.&rdquo;) shown on compact <code>PrivateImage</code> tiles under the Retry pill, as a caption under <code>ProfileAvatar</code>, and in Profile's inline &ldquo;showing initials&rdquo; note.</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Warning contrast</strong> &mdash; <code>warning</code> <code>#B4690E</code> &rarr; <code>#9A560A</code> (tailwind + tokens): 4.97:1 on <code>#F8EFE1</code>, 5.66:1 on white, 5.20:1 on canvas.</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>No nested web buttons</strong> &mdash; <code>PrivateImage</code> takes optional <code>onPress</code>/<code>pressAccessibilityLabel</code> (tile is the single pressable while loaded; only Retry is pressable on error); <code>IdPhotoThumb</code> + <code>MaintenancePhotoThumb</code> pass it through; <code>IdCardTile</code> no longer wraps thumbs in Pressables. React nested-button warnings are gone.</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Verified</strong> &mdash; <code>npx tsc --noEmit</code> 0 errors; <code>--noUnusedLocals --noUnusedParameters</code> 0 errors; <code>npx expo-doctor</code> 20/20; 25 Node rules checks PASS; no <code>console.*</code>; headless-Chrome guest 24/24 routes 0 exceptions / 0 console errors / 0 overlays; signed-in pass 0 exceptions / 0 console errors / 0 HTTP errors (session untouched). Version 1.5.3 in package.json, app.json, package-lock and HEARTH_APP_VERSION.</span></label>
+        </div>
+        <p class="card-sub" style="margin-top:10px;"><strong>Next up:</strong> device QA with the new build &mdash; re-upload the corrupt objects on the phone (ID front/back scans, the 2 maintenance photos, and the current avatar) and confirm the new uploads land as real image bytes.</p>
       </div>
       <div class="card" id="v151Card">
         <div class="card-header">
@@ -2560,6 +2579,7 @@ When finished: run npx tsc --noEmit, update STATE.md to v1.0 RC, and commit with
         <option value="v1.5-ui-3">v1.5 UI 3 &mdash; Final Refresh, Onboarding &amp; Recovery</option>
         <option value="v1.5.1">v1.5.1 Polish</option>
         <option value="v1.5.2">v1.5.2 Polish</option>
+        <option value="v1.5.3">v1.5.3 Polish</option>
             </select>
           </div>
           <textarea class="note-textarea" id="noteBodyInput" placeholder="Write a note, reminder, edge case, or UX tweak... (required)"></textarea>
@@ -3283,6 +3303,17 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
             '016_maintenance_photos.sql marked applied (STATE + tracker); completed notes retired from the tracker. Verified: tsc 0 errors, noUnusedLocals 0 errors, expo-doctor 20/20, 65 Node rules checks PASS.'
           ],
           migrations: []
+        },
+        {
+          id: 'v1.5.3', version: 'v1.5.3 Polish', title: 'Android Upload Root-Cause Fix, Web Dark-Mode Overlay, More Sign-Out Row, Image Error Reasons & Contrast', date: '2026-12-22',
+          shas: ['0d869a8'], subject: 'fix(v1.5.3): native upload bytes via expo-file-system File, corrupt-payload guard, web dark-mode class flag, More sign-out row, image error reasons, warning contrast, nested-button fixes',
+          bullets: [
+            'Upload root cause: the authenticated audit proved every vault object + an Android avatar were 14-byte "File not found" bodies (expo/fetch OkHttpFileUrlInterceptor 404 body uploaded because response.ok was never checked). New localFile.readPickedFileBytes (expo-file-system File.arrayBuffer on native; browser fetch + response.ok on web) + uploadRules.getUploadBytesError (MIN_UPLOAD_BYTES 64) guard in uploadVaultFile/uploadAvatar. Corrupt objects are not auto-deleted (re-upload list in STATE.md).',
+            'Web dark-mode overlay: tailwind darkMode: "class" emits --css-interop-darkMode: class dark (web) + @cssInterop set darkMode class dark (native) so react-native-css-interop color-scheme no longer throws on media; 0 page errors across 24 guest routes.',
+            'More -> Sign out labelled row at the bottom of the App card (hidden when signed out, same confirm modal); short image error reason on compact tiles + ProfileAvatar caption + Profile inline note; warning #9A560A (4.97:1 on #F8EFE1, 5.66:1 on white); no nested web buttons (PrivateImage onPress single-pressable, IdPhotoThumb/MaintenancePhotoThumb pass-through, IdCardTile no wrapper Pressable). Version 1.5.3 in package.json/app.json/package-lock/HEARTH_APP_VERSION.',
+            'Verified: tsc 0 errors, noUnusedLocals 0 errors, expo-doctor 20/20, 25 Node rules checks PASS, no console.*; headless-Chrome guest 24/24 routes 0 exceptions / 0 console errors / 0 overlays; signed-in pass 0 exceptions / 0 console errors / 0 HTTP errors (session untouched).'
+          ],
+          migrations: []
         }
       ];
 
@@ -3891,7 +3922,7 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
             '<div class="next-card all-done">' +
               '<div>' +
                 '<div class="next-eyebrow">' + (pendingMigs.length ? 'All Stages Shipped · Manual SQL Pending' : 'All Stages Shipped') + '</div>' +
-                '<h2 class="next-title">Hearth — Solo OS v1.5.2 is shipped end-to-end</h2>' +
+                '<h2 class="next-title">Hearth — Solo OS v1.5.3 is shipped end-to-end</h2>' +
                 '<p class="next-meta">' + pendingLabel + CHUNKS.length + ' RC chunks (C0–C10) + ' + STAGES.length + ' release stages shipped across 19 screens. Copy your status summary for a final QA review.</p>' +
               '</div>' +
               '<div class="next-actions">' +
