@@ -1883,7 +1883,7 @@
     <nav class="nav-tabs" role="tablist" aria-label="Tracker Views">
       <button class="nav-tab" data-tab="roadmap" role="tab" aria-selected="false" type="button">
         <span>Overview &amp; Roadmap</span>
-        <span class="tab-badge" id="tabBadgeChunks">25/25</span>
+        <span class="tab-badge" id="tabBadgeChunks">26/26</span>
       </button>
       <button class="nav-tab" data-tab="schema" role="tab" aria-selected="false" type="button">
         <span>Schema &amp; Connections</span>
@@ -1911,7 +1911,7 @@
       <div class="kpi-grid">
         <div class="kpi-card">
           <div class="kpi-label"><span>Overall Progress</span><span id="kpiPctText">0%</span></div>
-          <div class="kpi-value" id="kpiDoneCount">25 / 25</div>
+          <div class="kpi-value" id="kpiDoneCount">26 / 26</div>
           <div class="kpi-sub">RC chunks + release stages shipped</div>
           <div class="progress-bar"><div class="progress-fill green" id="kpiProgressBar" style="width:0%"></div></div>
         </div>
@@ -1937,10 +1937,10 @@
       <div class="card" id="shippedStagesCard">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Shipped Release Stages &mdash; v1.0 RC (C0&ndash;C10) &rarr; v1.5.1 (Polish, Docs, Email &amp; Pickers)</h2>
+            <h2 class="card-title">Shipped Release Stages &mdash; v1.0 RC (C0&ndash;C10) &rarr; v1.5.2 (Image Fix, Job Sheet, Contact Picker &amp; Exports)</h2>
             <p class="card-sub">Full post-RC progression with commit SHAs, feature bullets, and migration refs (generated from the <code>STAGES</code> data).</p>
           </div>
-          <span class="badge badge-done">11 RC chunks + 14 stages</span>
+          <span class="badge badge-done">11 RC chunks + 15 stages</span>
         </div>
         <div id="stagesTimeline"></div>
       </div>
@@ -1962,6 +1962,24 @@
         <p class="card-sub" style="margin-top:10px;">All migrations <code>001</code>&ndash;<code>015</code> are applied &mdash; nothing pending. Run the Supabase SQL Editor (or <code>supabase db push</code>) only when a new migration file is added.</p>
       </div>
 
+      <div class="card" id="v152Card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">v1.5.2 &mdash; Private Image Loading Fix, Tight Work Job Cards + Detail Sheet, Maintenance Contact Picker &amp; JSON/PDF/CSV Export &mdash; Complete</h2>
+            <p class="card-sub">Hearth &mdash; Solo OS v1.5.2 &middot; 2026-12-22 &middot; commit <code>aab93af</code> (<code>fix(v1.5.2): private image loading, job detail sheet, maintenance contact picker, PDF/CSV data export</code>)</p>
+          </div>
+          <span class="badge badge-done">v1.5.2 Shipped</span>
+        </div>
+        <div class="checklist">
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Private images (avatars + vault) fixed</strong> &mdash; root causes: failed thumbnails kept rendering the broken <code>&lt;Image&gt;</code> (the <code>failed</code> state was unreachable, so a failed load stayed a blank box with no retry), a failed signed URL stayed cached for its TTL, <code>ProfileAvatar</code> re-signed and appended <code>&amp;cb=</code> on every focus, and Android picks with a missing <code>mimeType</code> were uploaded as <code>image/jpeg</code> (HEIC scans are not decodable by RN core Image on Android). New <code>privateImage.ts</code> (path normalization for legacy URLs / bucket prefixes / leading slashes, StorageError status/code extraction, MIME inference from the file name) feeds <code>getVaultSignedUrl</code> / <code>getAvatarSignedUrl</code>; <code>signedUrlCache</code> hardened (rejections never cached, per-key generation counter so a late older response can never overwrite a forced refresh, in-flight cleanup only for the owning request); new <code>PrivateImage</code> component renders with <code>expo-image</code> (new dep ~58.0.19) and a real loading &rarr; ready &rarr; error state that invalidates the cached URL and shows a Retry pill/tile + short reason; <code>ProfileAvatar</code> shows initials + a retry control and Profile adds a Retry button; ID, condition, maintenance thumbs and the maintenance photo viewer all use <code>PrivateImage</code>. No <code>console.*</code> committed.</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Work &rarr; Jobs cards + detail sheet</strong> &mdash; collapsed job card is now status dot + job title (left) and right-aligned month net + &ldquo;this mo net&rdquo; (right) with Edit and Archive/Restore bottom-right; tapping the row opens <code>JobDetailSheet</code> with pay type, hourly rate / annual salary / per-shift rate, pay schedule, next payday (+ countdown), address, shift schedule (+ next scheduled), income tax, deductions, job type, and status, plus Edit job / Archive|Restore. Pure <code>buildJobDetailRows</code>, <code>formatJobRate</code>, <code>getJobRateFieldLabel</code> in <code>workRules.ts</code>.</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Maintenance contact picker</strong> &mdash; &ldquo;Choose from Contacts&rdquo; on the request form lists saved contacts with an email or phone (landlord &rarr; emergency &rarr; service &rarr; work &rarr; family &rarr; friend &rarr; other, then favorites, then name), fills <code>landlord_contact</code> with name / phone / email, and feeds the email composer (recipient priority: picked contact &rarr; Lease <code>landlord_email</code> &rarr; email in contact text; greeting uses the picked name). Manual entry still works and clears the selection. No schema change.</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Data &amp; Safety export formats</strong> &mdash; JSON backup as before, plus <strong>Export PDF summary</strong> (printable Warm Linen / Sage report via expo-print + expo-sharing, per-table tables capped at 200 rows) and <strong>Export CSV...</strong> (table chooser with row counts; RFC 4180 CSV with UTF-8 BOM, id / timestamps first, yes/no booleans, arrays joined with &ldquo;; &rdquo;). New pure <code>exportCsvRules.ts</code> + <code>exportReportRules.ts</code>; <code>dataExport.ts</code> adds <code>exportAllUserDataPdf</code> and <code>exportTableCsv</code>. Docs &amp; Help adds an &ldquo;Export your data&rdquo; how-to (23 topics).</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Docs &amp; tracker hygiene</strong> &mdash; <code>016_maintenance_photos.sql</code> marked applied in STATE.md and the tracker (all migrations 001&ndash;016 live); completed tracker notes (4 from v1.5.1 + 3 from v1.5.2) retired so only open items remain.</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Verified</strong> &mdash; <code>npx tsc --noEmit</code> 0 errors; <code>--noUnusedLocals --noUnusedParameters</code> 0 errors; <code>npx expo-doctor</code> 20/20; 65 Node rules checks PASS (path/MIME helpers, CSV + PDF HTML rules, recipient priority, contact ordering, job detail rows, and the real signed-URL cache compiled with stubbed signers); no <code>console.*</code>; no BOM.</span></label>
+        </div>
+        <p class="card-sub" style="margin-top:10px;"><strong>Next up:</strong> device QA &mdash; Android avatar + ID scan loading (and the Retry states), job detail sheet, maintenance contact picker, and the PDF/CSV exports.</p>
+      </div>
       <div class="card" id="v151Card">
         <div class="card-header">
           <div>
@@ -2541,6 +2559,7 @@ When finished: run npx tsc --noEmit, update STATE.md to v1.0 RC, and commit with
         <option value="v1.5-ui-2">v1.5 UI 2 &mdash; Plan, Budget, Supplies &amp; Work</option>
         <option value="v1.5-ui-3">v1.5 UI 3 &mdash; Final Refresh, Onboarding &amp; Recovery</option>
         <option value="v1.5.1">v1.5.1 Polish</option>
+        <option value="v1.5.2">v1.5.2 Polish</option>
             </select>
           </div>
           <textarea class="note-textarea" id="noteBodyInput" placeholder="Write a note, reminder, edge case, or UX tweak... (required)"></textarea>
@@ -3252,6 +3271,18 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
             'New deps: @react-native-community/datetimepicker 9.2.1 + expo-mail-composer ~58.0.4 (both in Expo Go, app.json plugins). Version 1.5.1 in package.json/app.json/HEARTH_APP_VERSION. No schema/RLS changes. Verified: tsc 0 errors, noUnusedLocals 0 errors, expo-doctor 20/20, 43 Node rules checks PASS, no console.*, no BOM.'
           ],
           migrations: []
+        },
+        {
+          id: 'v1.5.2', version: 'v1.5.2 Polish', title: 'Private Image Loading Fix, Work Job Detail Sheet, Maintenance Contact Picker & PDF/CSV Export', date: '2026-12-22',
+          shas: ['aab93af'], subject: 'fix(v1.5.2): private image loading, job detail sheet, maintenance contact picker, PDF/CSV data export',
+          bullets: [
+            'Private images (avatars + vault): fixed the unreachable error state (failed images kept rendering as blank boxes with no retry), sticky cached signed URLs, ProfileAvatar force re-sign + cb= query churn, and Android MIME/HEIC decode issues. New privateImage.ts (path normalization + StorageError details + MIME inference), hardened signedUrlCache (no failure caching, per-key generations, owning-request cleanup), new PrivateImage component on expo-image (new dep ~58.0.19) with loading/ready/error + Retry + reason, ProfileAvatar initials + retry, pickers infer mime/extension from the file name. No console.* committed.',
+            'Work job cards: collapsed JobRow is status dot + title and right-aligned month net + this mo net with Edit/Archive bottom-right; tapping opens JobDetailSheet with pay type, rate, pay schedule, next payday, address, shift schedule, tax, deductions, type, status + Edit/Archive. Pure buildJobDetailRows/formatJobRate/getJobRateFieldLabel in workRules.',
+            'Maintenance contact picker: Choose from Contacts (useContacts) sheet ordered landlord -> emergency -> service -> work -> family -> friend -> other, favorites then name; fills landlord_contact (name / phone / email) and feeds the email composer (recipient: picked contact -> Lease landlord_email -> contact text). Manual entry still works.',
+            'Data export formats: Export JSON (as before), Export PDF summary (exportReportRules HTML via expo-print + expo-sharing), Export CSV... per-table chooser (exportCsvRules: RFC 4180, UTF-8 BOM, 22 table labels). dataExport adds exportAllUserDataPdf + exportTableCsv. Docs & Help: Export your data how-to (23 topics).',
+            '016_maintenance_photos.sql marked applied (STATE + tracker); completed notes retired from the tracker. Verified: tsc 0 errors, noUnusedLocals 0 errors, expo-doctor 20/20, 65 Node rules checks PASS.'
+          ],
+          migrations: []
         }
       ];
 
@@ -3272,7 +3303,7 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
         { file: '013_renter_care.sql', status: 'run', note: 'maintenance_requests, lease_profiles, condition_logs' },
         { file: '014_v131_polish.sql', status: 'run', note: 'notebooks, notes.notebook_id, profiles.has_transport/transport_types, vehicles, consumables fill level' },
         { file: '015_ids_and_contacts.sql', status: 'run', note: 'id_cards (private vault scan paths, masked numbers), contacts (favorites, relationship)' },
-        { file: '016_maintenance_photos.sql', status: 'pending', note: 'maintenance_requests.photo_paths text[] not null default {} - up to 6 private vault photos per request (<uid>/maintenance/); additive + idempotent, no RLS change' }
+        { file: '016_maintenance_photos.sql', status: 'run', note: 'maintenance_requests.photo_paths text[] not null default {} - up to 6 private vault photos per request (<uid>/maintenance/); additive + idempotent, no RLS change' }
       ];
 
       // v1.0 RC chunks C0-C10 are all shipped (keep manual/GitHub toggles working too).
@@ -3501,6 +3532,41 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
         noteSearch: ''
       };
 
+      // Completed notes retired from the tracker (4 from v1.5.1 + 3 from v1.5.2)
+      // so only open items remain. Matched on the normalized title (and updatedAt
+      // when recorded); dropped from the saved note list on load.
+      var RETIRED_NOTES = [
+        { title: 'Send maintenace from app', updatedAt: '2026-12-21T06:59:27.193Z' },
+        { title: 'section dropdown', updatedAt: '2026-12-21T06:36:57.011Z' },
+        { title: 'Subtitle text removal', updatedAt: '2026-12-21T06:33:52.188Z' },
+        { title: 'Time selector', updatedAt: '2026-12-21T06:18:01.621Z' },
+        { title: 'imgs not show', aliases: ['imgs not showing', 'images not show', 'images not showing', 'images not loading', 'private images not loading'] },
+        { title: 'Data export options', aliases: ['data export', 'export options', 'export formats'] },
+        { title: 'maintenance contact info', aliases: ['maintenance contact', 'maintenance contact picker', 'landlord contact picker'] }
+      ];
+
+      function normalizeNoteTitle(value) {
+        return String(value || '').trim().toLowerCase().replace(/\s+/g, ' ');
+      }
+
+      function isRetiredNote(note) {
+        if (!note) return false;
+        var title = normalizeNoteTitle(note.title);
+        if (!title) return false;
+        var updated = typeof note.updatedAt === 'string' ? note.updatedAt : '';
+        for (var i = 0; i < RETIRED_NOTES.length; i++) {
+          var retired = RETIRED_NOTES[i];
+          var names = [retired.title].concat(retired.aliases || []).map(normalizeNoteTitle);
+          if (names.indexOf(title) === -1) continue;
+          if (retired.updatedAt && updated && updated !== retired.updatedAt) continue;
+          return true;
+        }
+        return false;
+      }
+
+      function filterRetiredNotes(notes) {
+        return (Array.isArray(notes) ? notes : []).filter(function (n) { return !isRetiredNote(n); });
+      }
       var state = loadState();
       var liveData = {
         connected: false,
@@ -3551,7 +3617,7 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
             manualDone: parsed.manualDone || {},
             manualChecks: parsed.manualChecks || {},
             openChunks: parsed.openChunks || { C0: true },
-            notes: Array.isArray(parsed.notes) ? parsed.notes : [],
+            notes: filterRetiredNotes(parsed.notes),
             noteFilter: parsed.noteFilter || 'All',
             noteSearch: parsed.noteSearch || ''
           });
@@ -3825,7 +3891,7 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
             '<div class="next-card all-done">' +
               '<div>' +
                 '<div class="next-eyebrow">' + (pendingMigs.length ? 'All Stages Shipped · Manual SQL Pending' : 'All Stages Shipped') + '</div>' +
-                '<h2 class="next-title">Hearth — Solo OS v1.5.1 is shipped end-to-end</h2>' +
+                '<h2 class="next-title">Hearth — Solo OS v1.5.2 is shipped end-to-end</h2>' +
                 '<p class="next-meta">' + pendingLabel + CHUNKS.length + ' RC chunks (C0–C10) + ' + STAGES.length + ' release stages shipped across 19 screens. Copy your status summary for a final QA review.</p>' +
               '</div>' +
               '<div class="next-actions">' +
