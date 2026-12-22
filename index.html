@@ -1883,7 +1883,7 @@
     <nav class="nav-tabs" role="tablist" aria-label="Tracker Views">
       <button class="nav-tab" data-tab="roadmap" role="tab" aria-selected="false" type="button">
         <span>Overview &amp; Roadmap</span>
-        <span class="tab-badge" id="tabBadgeChunks">27/27</span>
+        <span class="tab-badge" id="tabBadgeChunks">28/28</span>
       </button>
       <button class="nav-tab" data-tab="schema" role="tab" aria-selected="false" type="button">
         <span>Schema &amp; Connections</span>
@@ -1911,7 +1911,7 @@
       <div class="kpi-grid">
         <div class="kpi-card">
           <div class="kpi-label"><span>Overall Progress</span><span id="kpiPctText">0%</span></div>
-          <div class="kpi-value" id="kpiDoneCount">27 / 27</div>
+          <div class="kpi-value" id="kpiDoneCount">28 / 28</div>
           <div class="kpi-sub">RC chunks + release stages shipped</div>
           <div class="progress-bar"><div class="progress-fill green" id="kpiProgressBar" style="width:0%"></div></div>
         </div>
@@ -1937,10 +1937,10 @@
       <div class="card" id="shippedStagesCard">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Shipped Release Stages &mdash; v1.0 RC (C0&ndash;C10) &rarr; v1.5.3 (Upload Fix, Dark-Mode Overlay, Sign-Out Row, Image Reasons, Contrast)</h2>
+            <h2 class="card-title">Shipped Release Stages &mdash; v1.0 RC (C0&ndash;C10) &rarr; v1.6.0 (Onboarding v2, Preferred Name, Bill &amp; Reminder)</h2>
             <p class="card-sub">Full post-RC progression with commit SHAs, feature bullets, and migration refs (generated from the <code>STAGES</code> data).</p>
           </div>
-          <span class="badge badge-done">11 RC chunks + 16 stages</span>
+          <span class="badge badge-done">11 RC chunks + 17 stages</span>
         </div>
         <div id="stagesTimeline"></div>
       </div>
@@ -1948,7 +1948,7 @@
       <div class="card" id="sqlStatusCard">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Supabase SQL Migration Status (001&ndash;016)</h2>
+            <h2 class="card-title">Supabase SQL Migration Status (001&ndash;017)</h2>
             <p class="card-sub" id="sqlStatusSummary">Loading migration status&hellip;</p>
           </div>
           <span class="badge badge-done" id="sqlPendingBadge">All migrations run</span>
@@ -1979,6 +1979,22 @@
           <label class="check-row"><input type="checkbox" checked disabled><span><strong>Verified</strong> &mdash; <code>npx tsc --noEmit</code> 0 errors; <code>--noUnusedLocals --noUnusedParameters</code> 0 errors; <code>npx expo-doctor</code> 20/20; 65 Node rules checks PASS (path/MIME helpers, CSV + PDF HTML rules, recipient priority, contact ordering, job detail rows, and the real signed-URL cache compiled with stubbed signers); no <code>console.*</code>; no BOM.</span></label>
         </div>
         <p class="card-sub" style="margin-top:10px;"><strong>Next up:</strong> device QA &mdash; Android avatar + ID scan loading (and the Retry states), job detail sheet, maintenance contact picker, and the PDF/CSV exports.</p>
+      </div>
+      <div class="card" id="v160Card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">v1.6.0 &mdash; Concise 5-Step Onboarding, Preferred Name (Migration 017, Pending Apply), Income + First Bill, Morning Reminder ON by Default &amp; Finish Deep-Links &mdash; Complete</h2>
+            <p class="card-sub">Hearth &mdash; Solo OS v1.6.0 &middot; 2026-12-22 &middot; commit <code>7ab6cca</code> (<code>feat(v1.6.0): concise 5-step onboarding (preferred name migration 017, income + first bill, reminder on by default, finish deep-links)</code>)</p>
+          </div>
+          <span class="badge badge-done">v1.6.0 Shipped</span>
+        </div>
+        <div class="checklist">
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>5-step Home Setup</strong> &mdash; 1) You (preferred name, city + province auto-tax preview, home type) &middot; 2) Home, pets &amp; transport (laundry, pets, transport) &middot; 3) Money basics (monthly take-home income &rarr; <code>home_profile.monthly_income</code>, Current Funds &rarr; <code>profiles.current_funds</code>, ONE recurring bill &rarr; <code>budget_bills</code> monthly via <code>createBill</code>, skipped when a same-name bill exists &mdash; no duplicate &ldquo;Pay rent&rdquo; task) &middot; 4) Rhythm &amp; reminders (morning reminder <strong>ON by default</strong> + quiet hours; &ldquo;Skip for now &mdash; use defaults&rdquo;) &middot; 5) Almost done (summary + optional deep-links <strong>Add a job</strong> &rarr; <code>/work?log=1</code>, <strong>Add your lease</strong> &rarr; <code>/lease</code>, then <strong>Enter Today</strong>).</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Preferred name (migration 017 &mdash; PENDING manual apply)</strong> &mdash; <code>profiles.preferred_name text</code>: onboarding writes <code>preferred_name</code> instead of clobbering <code>full_name</code>; Today greets with <code>getGreetingName</code> (preferred_name first token else full_name first token); Profile adds a Preferred name field; Safety/ICE PDF + maintenance email signature keep <code>full_name</code>. <strong>Run <code>017_profile_preferred_name.sql</code> in the Supabase SQL Editor</strong> before saving onboarding / Profile.</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Reminder &amp; validation</strong> &mdash; finish calls <code>setDigestHour</code> + <code>setEnabled(true)</code> (OS permission prompt on native; a denial never blocks onboarding; toggle off = clear skip, no prompt; replay mirrors the toggle); bill validation requires name + amount when any bill field is set and a due day 1&ndash;31 or blank; the unused <code>validateOnboardingPreferences</code> helpers were removed.</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Verified</strong> &mdash; <code>npx tsc --noEmit</code> 0 errors; <code>--noUnusedLocals --noUnusedParameters</code> 0 errors; <code>npx expo-doctor</code> 20/20; 46 Node rules checks PASS; no <code>console.*</code>; headless-Chrome <code>/onboarding</code> guest walkthrough Step 1&rarr;5, skip link on step 4, finish-step cards, Enter Today &rarr; <code>/today</code>, Add a job &rarr; <code>/work?log=1</code> (Job form opens), Add your lease &rarr; <code>/lease</code>, 0 exceptions / 0 console errors. Version 1.6.0.</span></label>
+        </div>
+        <p class="card-sub" style="margin-top:10px;"><strong>Next up:</strong> run <code>017_profile_preferred_name.sql</code> in Supabase (pending), then device QA of onboarding on the phone &mdash; notification permission prompt, the first bill appearing in Budget / Today Up next, and the greeting using the preferred name.</p>
       </div>
       <div class="card" id="v153Card">
         <div class="card-header">
@@ -2580,6 +2596,7 @@ When finished: run npx tsc --noEmit, update STATE.md to v1.0 RC, and commit with
         <option value="v1.5.1">v1.5.1 Polish</option>
         <option value="v1.5.2">v1.5.2 Polish</option>
         <option value="v1.5.3">v1.5.3 Polish</option>
+        <option value="v1.6.0">v1.6.0 Onboarding</option>
             </select>
           </div>
           <textarea class="note-textarea" id="noteBodyInput" placeholder="Write a note, reminder, edge case, or UX tweak... (required)"></textarea>
@@ -3314,10 +3331,21 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
             'Verified: tsc 0 errors, noUnusedLocals 0 errors, expo-doctor 20/20, 25 Node rules checks PASS, no console.*; headless-Chrome guest 24/24 routes 0 exceptions / 0 console errors / 0 overlays; signed-in pass 0 exceptions / 0 console errors / 0 HTTP errors (session untouched).'
           ],
           migrations: []
+        },
+        {
+          id: 'v1.6.0', version: 'v1.6.0 Onboarding', title: 'Concise 5-Step Onboarding, Preferred Name (Migration 017), Income + First Bill, Morning Reminder ON by Default & Finish Deep-Links', date: '2026-12-22',
+          shas: ['7ab6cca'], subject: 'feat(v1.6.0): concise 5-step onboarding (preferred name migration 017, income + first bill, reminder on by default, finish deep-links)',
+          bullets: [
+            '5-step Home Setup: 1) You (preferred name, city + province auto-tax, home type) - 2) Home, pets & transport (laundry, pets, transport) - 3) Money basics (monthly take-home income -> home_profile.monthly_income, Current Funds -> profiles.current_funds, ONE recurring bill -> budget_bills monthly via createBill, skipped if a same-name bill exists; no duplicate Pay rent task) - 4) Rhythm & reminders (morning reminder ON by default + quiet hours; Skip for now - use defaults) - 5) Almost done (summary + optional deep-links Add a job -> /work?log=1, Add your lease -> /lease, Enter Today).',
+            'Preferred name (migration 017_profile_preferred_name.sql, PENDING manual apply): profiles.preferred_name text. Onboarding writes preferred_name instead of clobbering full_name; Today greets with getGreetingName (preferred_name first token else full_name first token); Profile adds a Preferred name field; Safety/ICE PDF + maintenance email keep full_name.',
+            'Reminder + validation: setDigestHour + setEnabled(true) at finish (OS permission prompt on native; a denial never blocks; toggle off = clear skip, no prompt); bill validation (name + amount required when any bill field is set, due day 1-31 or blank); dead validateOnboardingPreferences helpers removed. Version 1.6.0 in package.json/app.json/package-lock/HEARTH_APP_VERSION.',
+            'Verified: tsc 0 errors, noUnusedLocals 0 errors, expo-doctor 20/20, 46 Node rules checks PASS, no console.*; headless-Chrome /onboarding guest walkthrough: Step 1->5, skip link on step 4, finish-step cards, Enter Today -> /today, Add a job -> /work?log=1 (Job form opens), Add your lease -> /lease, 0 exceptions / 0 console errors.'
+          ],
+          migrations: ['017_profile_preferred_name.sql']
         }
       ];
 
-      // ---------- DATA: SUPABASE MIGRATION STATUS (001-016) ----------
+      // ---------- DATA: SUPABASE MIGRATION STATUS (001-017) ----------
       var MIGRATIONS = [
         { file: '001_initial_schema.sql', status: 'run', note: '11 core tables + RLS + triggers' },
         { file: '002_seed_idempotency.sql', status: 'run', note: 'seed uniqueness indexes' },
@@ -3334,7 +3362,8 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
         { file: '013_renter_care.sql', status: 'run', note: 'maintenance_requests, lease_profiles, condition_logs' },
         { file: '014_v131_polish.sql', status: 'run', note: 'notebooks, notes.notebook_id, profiles.has_transport/transport_types, vehicles, consumables fill level' },
         { file: '015_ids_and_contacts.sql', status: 'run', note: 'id_cards (private vault scan paths, masked numbers), contacts (favorites, relationship)' },
-        { file: '016_maintenance_photos.sql', status: 'run', note: 'maintenance_requests.photo_paths text[] not null default {} - up to 6 private vault photos per request (<uid>/maintenance/); additive + idempotent, no RLS change' }
+        { file: '016_maintenance_photos.sql', status: 'run', note: 'maintenance_requests.photo_paths text[] not null default {} - up to 6 private vault photos per request (<uid>/maintenance/); additive + idempotent, no RLS change' },
+        { file: '017_profile_preferred_name.sql', status: 'pending', note: 'profiles.preferred_name text - greeting name from onboarding/Profile (never overwrites full_name); additive + IF NOT EXISTS; RUN MANUALLY in the Supabase SQL Editor' }
       ];
 
       // v1.0 RC chunks C0-C10 are all shipped (keep manual/GitHub toggles working too).
@@ -3922,7 +3951,7 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
             '<div class="next-card all-done">' +
               '<div>' +
                 '<div class="next-eyebrow">' + (pendingMigs.length ? 'All Stages Shipped · Manual SQL Pending' : 'All Stages Shipped') + '</div>' +
-                '<h2 class="next-title">Hearth — Solo OS v1.5.3 is shipped end-to-end</h2>' +
+                '<h2 class="next-title">Hearth — Solo OS v1.6.0 is shipped end-to-end</h2>' +
                 '<p class="next-meta">' + pendingLabel + CHUNKS.length + ' RC chunks (C0–C10) + ' + STAGES.length + ' release stages shipped across 19 screens. Copy your status summary for a final QA review.</p>' +
               '</div>' +
               '<div class="next-actions">' +
