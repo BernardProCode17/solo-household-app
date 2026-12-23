@@ -2044,14 +2044,14 @@
 
     <!-- VIEW 1: OVERVIEW & ROADMAP -->
     <section class="view-panel" id="view-roadmap">
-      <!-- ACTIVE ROADMAP: KEEPWELL OS 36-NOTE QA PLAN (v1.6.1, 2026-12-22) -->
+      <!-- ACTIVE ROADMAP: KEEPWELL OS 36-NOTE QA PLAN (v1.7.0, 2026-12-22) -->
       <div class="card" id="qaPlanCard">
         <div class="card-header">
           <div>
             <h2 class="card-title">Keepwell OS &mdash; 36-Note QA Plan &amp; Connectivity Audit</h2>
             <p class="card-sub">Active roadmap. The completed C0&ndash;C10 / v1.0&ndash;v1.6.0 plan now lives in the collapsible <strong>Archive &mdash; Completed v1.0&ndash;v1.6.0 Roadmap</strong> below. The Hearth &rarr; Keepwell rebrand ships separately from these batches.</p>
           </div>
-          <span class="badge badge-next">Batch 2 up next</span>
+          <span class="badge badge-next">Batch 3 up next</span>
         </div>
 
         <div class="qa-batch">
@@ -2073,23 +2073,23 @@
         <div class="qa-batch">
           <div class="qa-batch-body">
             <h3 class="qa-batch-title">Batch 2 &mdash; Context-Aware Quick Create (+), Global Search, Unified Dates &rarr; Calendar &amp; Reminders, Lease Prefill</h3>
-            <div class="qa-batch-ref">UP NEXT</div>
+            <div class="qa-batch-ref">v1.7.0 &middot; commit <code>2002374</code> &middot; DONE</div>
             <ul class="qa-batch-list">
-              <li>Quick Create contexted to menus &mdash; remove duplicate page add buttons (Supplies inventory/purchase list/items), Maintenance gets the context button (no separate New request button), Lease &amp; Condition Log + Notes (notes &amp; notebooks) get context buttons.</li>
-              <li>Planned purchases reachable from the Budget create button &mdash; remove the separate Add item button in Purchases.</li>
-              <li>Search feature in Quick Create &mdash; search everything in the app.</li>
-              <li>Dates posted in calendar from any tab/feature + selectable reminder notification (e.g. 1 hr, 1 day, 1 week).</li>
-              <li>Calendar quick date selection (jump years/months) + schedule selector (multi-date/time calendar instead of a plain schedule note).</li>
-              <li>Lease form prefill: property (name/address/unit from Profile) + landlord info from Contacts.</li>
-              <li>Reminder notifications for vehicles renewal/service, lease and maintenance with lead-time choice + notification preferences in Settings.</li>
+              <li><strong>Quick Create contexted to menus</strong> &mdash; Global Search field in the sheet (tasks, events, bills, expenses, purchases, supplies, jobs, maintenance, leases, vehicles, notes, contacts, vault docs, ID card labels only &mdash; never document numbers) with 3-per-kind / 24-total results and prefix-first ranking; &ldquo;For this screen&rdquo; quick actions redirect to Supplies (inventory item, purchase list, purchase item), Maintenance (request), Lease (&amp; log entry), Notes (quick note, notebook). Duplicate page add buttons removed (Supplies toolbar <code>+ Add</code> + EmptyStates + in-list Add item, Maintenance New request, Lease Add lease / Add room, Notes New notebook, Purchases Add item); header + / tab + is the single entry point.</li>
+              <li><strong>Planned purchases from the Budget create button</strong> &mdash; Budget <code>+</code> opens the full Quick Create grid with the Planned Purchase tile (which opens Budget &rarr; Purchases add form).</li>
+              <li><strong>Unified dates &rarr; Plan Calendar</strong> &mdash; the calendar collects vehicle insurance / registration / service dates, lease start / end / notice deadline / insurance renewal, maintenance scheduled dates, ID card expiry dates (label + type only), and Work job schedule dates alongside tasks, events, and bills; reminder rows tap through to their screen.</li>
+              <li><strong>Date reminders</strong> &mdash; device-local notifications (<code>date-reminders</code> channel, 9:00 AM local for all-day dates) with per-date bells in the calendar agenda and a Settings &rarr; Date reminders card (on/off + 1 hour / 1 day / 1 week before).</li>
+              <li><strong>Calendar quick date selection</strong> &mdash; tap the month title for a paged month / year jump sheet.</li>
+              <li><strong>Work schedule selector</strong> &mdash; jobs hold up to 20 picked dates (<code>jobs.schedule_entries</code> jsonb, migration <code>019_batch2.sql</code>) with optional start / end time + note; the job card shows the next shift; the free-text schedule note stays optional.</li>
+              <li><strong>Lease prefill</strong> &mdash; Profile gains <code>property_name</code> (migration <code>019</code>); new leases prefill the property label from Profile (property name &rarr; address + unit) and landlord name / phone / email from the first landlord Contact, with Choose from Contacts; editing never overwrites.</li>
             </ul>
           </div>
-          <div class="qa-batch-side"><span class="badge badge-next">UP NEXT</span></div>
+          <div class="qa-batch-side"><span class="badge badge-done">DONE</span></div>
         </div>
         <div class="qa-batch">
           <div class="qa-batch-body">
             <h3 class="qa-batch-title">Batch 3 &mdash; Dynamic Vehicle &amp; Regional ID/Vault Fields, Budget Categories / Unpaid Expenses / Filters / Date Ranges, Work Pay-Cycle Shifts &amp; Jobless Income, Contacts Address / Multi-Social / Import</h3>
-            <div class="qa-batch-ref">PLANNED</div>
+            <div class="qa-batch-ref">UP NEXT</div>
             <ul class="qa-batch-list">
               <li>Vehicle form fields change by vehicle type, with required (make/model, plate, insurance) vs optional fields + a vehicle photo; regional document-type and ID-type options (ID Cards, Vault documents) follow the user&rsquo;s country/region.</li>
               <li>Budget: predefined expense/bill categories + custom categories; expenses editable and posted only once the user confirms paid (Quick Create expenses no longer auto-post as paid); extended Recent expenses view with a filter; History totals filterable by date range (24 hr, days, weeks, month, year).</li>
@@ -2097,7 +2097,7 @@
               <li>Contacts: full address form (like the Profile address), multiple social handles per contact, and import from the phone or another contact list.</li>
             </ul>
           </div>
-          <div class="qa-batch-side"><span class="badge badge-pending">PLANNED</span></div>
+          <div class="qa-batch-side"><span class="badge badge-next">UP NEXT</span></div>
         </div>
 
         <div class="qa-batch">
@@ -2133,7 +2133,7 @@
       <div class="card" id="sqlStatusCard">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Supabase SQL Migration Status (001&ndash;018)</h2>
+            <h2 class="card-title">Supabase SQL Migration Status (001&ndash;019)</h2>
             <p class="card-sub" id="sqlStatusSummary">Loading migration status&hellip;</p>
           </div>
           <span class="badge badge-done" id="sqlPendingBadge">All migrations run</span>
@@ -3612,10 +3612,26 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
             'Verified: tsc 0 errors, noUnusedLocals 0 errors, expo-doctor 20/20, 0 console.*; headless-Chrome web smoke 11/11 (Batch 1) + Notes / Quick Create note form checks; tracker archive/QA-plan render check.'
           ],
           migrations: ['018_note_photos.sql']
+        },
+        {
+          version: 'v1.7.0',
+          date: '2026-12-22',
+          shas: ['2002374'],
+          title: 'QA Batch 2 — Context-Aware Quick Create (+) + Global Search, Unified Calendar Dates + Month/Year Jump + Date Reminders, Multi-Date Work Schedule Picker, Profile -> Lease Prefill',
+          bullets: [
+            'Quick Create context + Global Search: QuickContextKey (supplies / maintenance / lease / notes) + getContextQuickActions + ctx param; shouldOpenQuickCreateMenu extended to /budget. QuickCreateSheet renders GlobalSearchPanel (new pure searchRules.ts: tokenized case-insensitive, prefix-first, 3 per kind / 24 total, min 2 chars; ID cards match label + card type only, never document_number; documents on title + doc type) above a For this screen block; context actions redirect to /supplies?add=inventory|list|item, /maintenance?add=request, /lease?add=lease|log, /notes?add=notebook and each screen consumes ?add= once. Search jumps: task /plan?view=tasks, event /plan?view=calendar&date=, bill /budget?section=fund, expense /budget?section=exin, purchase /budget?section=purchases, supply /supplies, job /work, maintenance /maintenance, lease /lease, vehicle /vehicles, note /notes?q=, contact /contacts?q=, document /vault?q=, id_card /ids.',
+            'Duplicate screen add buttons removed: Supplies toolbar + Add + inventory EmptyState + in-list Add item (addSignal -> autoAdd / onAutoAddHandled), Maintenance New request pill + EmptyState action (+ QuickCreateHeaderButton in the header), Lease Add lease / Add room CTAs (Edit lease stays, header + added), Notes New notebook row link (inline per-notebook Add note stays, header + New unchanged), Budget Purchases header + Planned EmptyState Add item (autoOpenAdd stays). QuickTextField gained optional helperText.',
+            'Unified Plan Calendar: CalendarItemType += vehicle | lease | maintenance | id_card | work with optional sources + CalendarReminderItem (never a document number); collectors for vehicle insurance/registration/service, lease start/end/notice deadline (lease_end - notice_days_before)/insurance renewal, maintenance scheduled_date, ID expiry (label + card type label), active job schedule_entries; TYPE_ORDER task -> event -> bill -> work -> maintenance -> lease -> vehicle -> id_card; dots capped at 4; CalendarGrid legend + CalendarAgenda reminder rows (tap through + bell). PlanCalendarView pulls useVehicles/useRenterCare/useIdCards/useWork/useReminders; new MonthYearJumpModal opened from the month title.',
+            'Date reminders: new pure reminderRules.ts (leads off/1h/1d/1w, 9:00 AM local day leads, 1h at 08:00, past dropped, deterministic plan), reminderNotifications.ts mirroring digestNotifications (hearth:reminders:prefs/map:v1:<uid>, channel date-reminders, web no-op, Android Expo Go keeps prefs), RemindersProvider in app/_layout.tsx (sync/cancel by signature, bell enables master + permission, switch/sign-out cleanup), SettingsNotificationsCard in Settings after Preferences.',
+            'Work schedule picker (migration 019_batch2.sql): JobScheduleEntry + JobFields.schedule_entries; validateScheduleEntries (real dates, HH:MM, end > start, one per date, max 20, sorted), parse/format/getNextScheduleEntry helpers; work.ts persists schedule_entries; new SchedulePickerModal (month grid multi-select, shared start/end + note, existing dates greyed); JobFormModal Pick dates + removable rows + Schedule note (optional); JobRow Next shift. Profile -> Lease prefill (same migration): profiles.property_name, Profile Address card Property name (optional), getLandlordContactDefaults + buildLeasePropertyPrefill, LeaseFormModal prefills NEW leases only + Choose from Contacts.',
+            'Docs & version: docsContent topics updated + how-tos Turn on reminders for key dates / Jump to a month or pick work schedule dates; 1.7.0 in package.json, app.json, package-lock.json, HEARTH_APP_VERSION. 019_batch2.sql pushed with the linked CLI (db push --remote --dry-run -> --yes; migration list --remote shows 001-019). 8 Batch-2 notes retired; PROJECT_NOTES.md 27 -> 19.',
+            'Verified: tsc 0 errors, noUnusedLocals/noUnusedParameters 0 errors, expo-doctor 20/20, 0 console.*; 10 Node rule checks PASS; headless-Chrome web smoke 16/16 with 0 exceptions / 0 console errors (b2-web-report.json + b2-*.png).',
+          ],
+          migrations: ['019_batch2.sql']
         }
       ];
 
-      // ---------- DATA: SUPABASE MIGRATION STATUS (001-018) ----------
+      // ---------- DATA: SUPABASE MIGRATION STATUS (001-019) ----------
       var MIGRATIONS = [
         { file: '001_initial_schema.sql', status: 'run', note: '11 core tables + RLS + triggers' },
         { file: '002_seed_idempotency.sql', status: 'run', note: 'seed uniqueness indexes' },
@@ -3634,7 +3650,8 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
         { file: '015_ids_and_contacts.sql', status: 'run', note: 'id_cards (private vault scan paths, masked numbers), contacts (favorites, relationship)' },
         { file: '016_maintenance_photos.sql', status: 'run', note: 'maintenance_requests.photo_paths text[] not null default {} - up to 6 private vault photos per request (<uid>/maintenance/); additive + idempotent, no RLS change' },
         { file: '017_profile_preferred_name.sql', status: 'run', note: 'profiles.preferred_name text - greeting name from onboarding/Profile (never overwrites full_name); additive + IF NOT EXISTS; APPLIED 2026-12-22 (migrations 001-017 live)' },
-        { file: '018_note_photos.sql', status: 'run', note: 'notes.photo_paths text[] not null default {} - up to 6 private vault photos per note (<uid>/notes/), v1.6.1; additive + idempotent, no RLS change; APPLIED 2026-12-22 (migrations 001-018 live)' }
+        { file: '018_note_photos.sql', status: 'run', note: 'notes.photo_paths text[] not null default {} - up to 6 private vault photos per note (<uid>/notes/), v1.6.1; additive + idempotent, no RLS change; APPLIED 2026-12-22 (migrations 001-018 live)' },
+        { file: '019_batch2.sql', status: 'run', note: 'profiles.property_name text + jobs.schedule_entries jsonb not null default [] - v1.7.0 Lease prefill + multi-date Work schedule picker; additive + idempotent, no RLS change; APPLIED 2026-12-22 via linked CLI db push --remote --yes (migrations 001-019 live)' }
       ];
 
       // v1.0 RC chunks C0-C10 are all shipped (keep manual/GitHub toggles working too).
@@ -3864,9 +3881,9 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
       };
 
       // Completed notes retired from the tracker (4 from v1.5.1 + 3 from v1.5.2
-      // + 9 from QA Batch 1 / v1.6.1) so only open items remain. Matched on the
-      // normalized title (and updatedAt when recorded); dropped from the saved
-      // note list on load.
+      // + 9 from QA Batch 1 / v1.6.1 + 8 from QA Batch 2 / v1.7.0) so only open
+      // items remain. Matched on the normalized title (and updatedAt when
+      // recorded); dropped from the saved note list on load.
       var RETIRED_NOTES = [
         { title: 'Send maintenace from app', updatedAt: '2026-12-21T06:59:27.193Z' },
         { title: 'section dropdown', updatedAt: '2026-12-21T06:36:57.011Z' },
@@ -3884,7 +3901,16 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
         { title: 'tax pre-set text removal', updatedAt: '2026-12-23T02:35:11.944Z' },
         { title: 'tax exempt option', updatedAt: '2026-12-23T02:31:41.369Z' },
         { title: 'email confirmation', updatedAt: '2026-12-23T01:56:28.523Z' },
-        { title: 'Auth signup and sign in', updatedAt: '2026-12-23T01:57:10.540Z' }
+        { title: 'Auth signup and sign in', updatedAt: '2026-12-23T01:57:10.540Z' },
+        // QA Batch 2 (v1.7.0, 2026-12-22) — see STATE.md "v1.7.0 QA Batch 2".
+        { title: 'quick create button - contexted to various menus', updatedAt: '2026-12-23T03:47:27.411Z' },
+        { title: 'planned purchases - in create button', updatedAt: '2026-12-23T02:57:50.968Z' },
+        { title: 'Search feature', updatedAt: '2026-12-23T02:56:36.838Z' },
+        { title: 'dates posted in calendar', updatedAt: '2026-12-23T03:42:53.456Z' },
+        { title: 'calendar quick date selection', updatedAt: '2026-12-23T03:40:22.916Z' },
+        { title: 'scedule selector', updatedAt: '2026-12-23T02:41:05.821Z' },
+        { title: 'property and landlord information prepopulate ini lease form', updatedAt: '2026-12-23T03:30:11.765Z' },
+        { title: 'reminder notifcations', updatedAt: '2026-12-22T12:14:04.531Z' }
       ];
 
       function normalizeNoteTitle(value) {
