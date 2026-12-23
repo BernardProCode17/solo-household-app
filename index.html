@@ -2144,7 +2144,7 @@
             <tbody id="sqlStatusBody"></tbody>
           </table>
         </div>
-        <p class="card-sub" style="margin-top:10px;">All migrations <code>001</code>&ndash;<code>018</code> are applied &mdash; nothing pending. Run the Supabase SQL Editor (or <code>supabase db push</code>) only when a new migration file is added.</p>
+        <p class="card-sub" style="margin-top:10px;">All migrations <code>001</code>&ndash;<code>018</code> are applied &mdash; nothing pending. Tracked with the Supabase CLI: remote migration history matches local (<code>migration list --remote</code>). For new migrations add <code>supabase/migrations/NNN_name.sql</code> then run <code>npx supabase db push --remote --dry-run</code> &rarr; <code>npx supabase db push --remote</code> (CLI 3.x needs <code>--remote</code>; <code>--yes</code> for non-interactive) and mark the row <strong>Run</strong> here &mdash; no more manual SQL Editor runs.</p>
       </div>
 
 
