@@ -2044,12 +2044,12 @@
 
     <!-- VIEW 1: OVERVIEW & ROADMAP -->
     <section class="view-panel" id="view-roadmap">
-      <!-- ACTIVE ROADMAP: KEEPWELL OS 36-NOTE QA PLAN (v1.7.0, 2026-12-22) -->
+      <!-- ACTIVE ROADMAP: KEEPWELL OS 36-NOTE QA PLAN (v1.7.1, 2026-12-22) -->
       <div class="card" id="qaPlanCard">
         <div class="card-header">
           <div>
             <h2 class="card-title">Keepwell OS &mdash; 36-Note QA Plan &amp; Connectivity Audit</h2>
-            <p class="card-sub">Active roadmap. The completed C0&ndash;C10 / v1.0&ndash;v1.6.0 plan now lives in the collapsible <strong>Archive &mdash; Completed v1.0&ndash;v1.6.0 Roadmap</strong> below. The Hearth &rarr; Keepwell rebrand ships separately from these batches.</p>
+            <p class="card-sub">Active roadmap. The completed C0&ndash;C10 / v1.0&ndash;v1.6.0 plan now lives in the collapsible <strong>Archive &mdash; Completed v1.0&ndash;v1.6.0 Roadmap</strong> below. The Hearth &rarr; Keepwell rebrand ships separately from these batches. <strong>v1.7.1 UX hotfix</strong> from live Android QA is logged in Releases (green bottom-center + FAB on Supplies/Maintenance/Lease/Notes, supply-only Quick Create on Supplies, context-first sheet on Maintenance/Lease/Notes, AM/PM schedule time picker, optional Supply from a new purchase item). Editing existing tasks/events with date reminders is deferred to v1.7.2.</p>
           </div>
           <span class="badge badge-next">Batch 3 up next</span>
         </div>
@@ -3628,6 +3628,22 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
             'Verified: tsc 0 errors, noUnusedLocals/noUnusedParameters 0 errors, expo-doctor 20/20, 0 console.*; 10 Node rule checks PASS; headless-Chrome web smoke 16/16 with 0 exceptions / 0 console errors (b2-web-report.json + b2-*.png).',
           ],
           migrations: ['019_batch2.sql']
+        },
+        {
+          version: 'v1.7.1',
+          date: '2026-12-23',
+          shas: ['28d5c53'],
+          title: 'v1.7.1 UX Hotfix — Green + FAB on Supplies/Maintenance/Lease/Notes, Supply-Only Quick Create on Supplies, Context-First Sheet (Maintenance Request Primary), AM/PM Schedule Time Picker, Purchase -> New Supply Option',
+          bullets: [
+            'Green bottom-center + FAB on Supplies, Maintenance, Lease & Condition Log, and Notes (new QuickCreateFab mirroring the tab-bar FAB; header + removed except Vault; screen ScrollView bottom padding 32 -> 112; copy now says \'the green + button\').',
+            'Supplies Quick Create locked to Supply only: buildQuickCreateTargetParams(\'/supplies\') lock \'supply\' + getLockedQuickCreateTitle -> \'New Supply\' (Vault stays \'document\' / \'New Document\'); SupplyDocumentQuickForm hides the Type toggle and document fields.',
+            'Maintenance / Lease / Notes open the context-first Quick Create sheet: new getContextPrimaryAction (Maintenance request / New lease / Quick note) + action: null so no Task form opens on first tap; QuickCreateSheet suppresses the grid \'Suggested\' marker while the context primary is highlighted.',
+            'Work schedule picker uses TimeField (native AM/PM picker + clean web sheet) instead of raw HH:MM inputs; formatClockLabel + formatScheduleEntryTime/JobRow show \'9:00 AM – 5:00 PM\'; getScheduleTimeHint shows an overnight hint when end <= start.',
+            'Purchase item create mode adds an \'Also create a Supply\' toggle (default OFF): planSupplyForNewPurchase links an existing same-name supply or creates one (restock_threshold 1), PurchasesContext.createItem stores linked_supply_id and rolls back a just-created supply if the item insert fails.',
+            'Deferred to v1.7.2: editing existing calendar/task items with selectable date reminders. Docs & version: docsContent Quick Create / Budget / Maintenance / schedule how-to updated; 1.7.1 in package.json, app.json, package-lock.json, HEARTH_APP_VERSION. No migration (001-019 unchanged).',
+            'Verified: tsc 0 errors, noUnusedLocals/noUnusedParameters 0 errors, expo-doctor 20/20, 0 console.*; 9 Node rule checks PASS; headless-Chrome web smoke 7/7 with 0 exceptions / 0 console errors (v171-web-report.json + b3-*.png).',
+          ],
+          migrations: []
         }
       ];
 
@@ -3910,7 +3926,10 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
         { title: 'calendar quick date selection', updatedAt: '2026-12-23T03:40:22.916Z' },
         { title: 'scedule selector', updatedAt: '2026-12-23T02:41:05.821Z' },
         { title: 'property and landlord information prepopulate ini lease form', updatedAt: '2026-12-23T03:30:11.765Z' },
-        { title: 'reminder notifcations', updatedAt: '2026-12-22T12:14:04.531Z' }
+        { title: 'reminder notifcations', updatedAt: '2026-12-22T12:14:04.531Z' },
+        // v1.7.1 hotfix (2026-12-23) — see STATE.md "v1.7.1 UX hotfix".
+
+        { title: 'create supply from purchase item', aliases: ['confirm clean option when creating a purchase item to optionally create a new supply', 'optional new supply on purchase item', 'purchase item create supply', 'new supply from purchase item'] }
       ];
 
       function normalizeNoteTitle(value) {
