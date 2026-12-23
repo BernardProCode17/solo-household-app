@@ -1856,6 +1856,98 @@
       gap: 8px;
       flex-wrap: wrap;
     }
+    /* Note image attachments (local IndexedDB store, client-side compressed) */
+    .note-images-block { margin-top: 10px; }
+    .note-images {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .note-thumb-wrap {
+      position: relative;
+      display: inline-flex;
+    }
+    .note-thumb {
+      width: 78px;
+      height: 78px;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-2, #f1f5f9);
+      overflow: hidden;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .note-thumb:hover { border-color: var(--primary); }
+    .note-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .note-thumb img.note-thumb-loading { opacity: 0.35; }
+    .note-thumb-remove {
+      position: absolute;
+      top: -7px;
+      right: -7px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--error);
+      font-size: 13px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .note-thumb-remove:hover { background: var(--error-soft); }
+    .note-attach-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .note-image-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+    .note-pending-images {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .note-pending-images[hidden] { display: none; }
+    /* Image lightbox (reuses .modal-backdrop / .modal) */
+    .note-lightbox .note-lightbox-box { max-width: 920px; }
+    .note-lightbox-body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      background: #0f172a;
+    }
+    .note-lightbox-body img {
+      max-width: 100%;
+      max-height: 70vh;
+      object-fit: contain;
+      border-radius: 8px;
+      background: #0f172a;
+    }
+    .note-image-caption {
+      margin: 0;
+      font-size: 12px;
+      color: #cbd5e1;
+      text-align: center;
+      word-break: break-word;
+    }
     .badge-cat-idea { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
     .badge-cat-reminder { background: var(--warning-soft); color: var(--warning); border-color: var(--warning-border); }
     .badge-cat-bug { background: var(--error-soft); color: var(--error); border-color: var(--error-border); }
@@ -2679,7 +2771,7 @@ When finished: run npx tsc --noEmit, update STATE.md to v1.0 RC, and commit with
         <div class="card-header">
           <div>
             <h2 class="card-title">Project Notes</h2>
-            <p class="card-sub">Notes live in this browser session unless exported or synced to GitHub (<code>PROJECT_NOTES.md</code>).</p>
+            <p class="card-sub">Notes live in this browser session unless exported or synced to GitHub (<code>PROJECT_NOTES.md</code>). Attached images are resized &amp; compressed locally and stored in <strong>this browser only</strong> (IndexedDB) &mdash; they are not written to <code>PROJECT_NOTES.md</code> or GitHub, and clearing site data removes them.</p>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
             <input type="file" id="noteImportFile" accept=".md,.markdown,.txt" style="display:none;">
@@ -2736,6 +2828,12 @@ When finished: run npx tsc --noEmit, update STATE.md to v1.0 RC, and commit with
             </select>
           </div>
           <textarea class="note-textarea" id="noteBodyInput" placeholder="Write a note, reminder, edge case, or UX tweak... (required)"></textarea>
+          <div class="note-attach-row">
+            <input type="file" id="noteImageInput" accept="image/*" multiple style="display:none;">
+            <button class="btn btn-sm" id="btnAttachNoteImages" type="button" title="Attach screenshots or UI markup (compressed and stored in this browser)">Attach images</button>
+            <span class="note-image-hint">Up to 6 per note &middot; resized &le; 1280px &amp; compressed locally &middot; kept in this browser only (IndexedDB)</span>
+          </div>
+          <div id="notePendingImages" class="note-pending-images" hidden></div>
           <div class="note-form-footer">
             <span id="noteFormError" style="font-size:12px;color:var(--error);"></span>
             <div style="display:flex;gap:8px;align-items:center;">
@@ -2886,6 +2984,25 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
           <button class="btn btn-sm" id="btnCancelModal" type="button">Cancel</button>
           <button class="btn btn-primary btn-sm" id="btnSaveConnect" type="button">Connect &amp; Sync</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="noteEditImageInput" accept="image/*" multiple style="display:none;">
+
+  <div class="modal-backdrop note-lightbox" id="noteImageModal" role="dialog" aria-modal="true" aria-labelledby="noteImageModalTitle">
+    <div class="modal note-lightbox-box">
+      <div class="modal-header">
+        <h3 id="noteImageModalTitle">Image preview</h3>
+        <button class="btn btn-sm" id="btnCloseNoteImageModalX" type="button" aria-label="Close image preview">&times;</button>
+      </div>
+      <div class="modal-body note-lightbox-body">
+        <img id="noteImageModalImg" alt="">
+        <p id="noteImageModalCaption" class="note-image-caption"></p>
+      </div>
+      <div class="modal-footer">
+        <span class="note-image-hint">Stored in this browser only (IndexedDB) — not synced.</span>
+        <button class="btn btn-sm" id="btnCloseNoteImageModal" type="button">Close</button>
       </div>
     </div>
   </div>
@@ -3842,7 +3959,11 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
             manualDone: parsed.manualDone || {},
             manualChecks: parsed.manualChecks || {},
             openChunks: parsed.openChunks || { C0: true },
-            notes: filterRetiredNotes(parsed.notes),
+            notes: filterRetiredNotes(parsed.notes).map(function (n) {
+              if (!n || typeof n !== 'object') return n;
+              if (!Array.isArray(n.images)) n.images = [];
+              return n;
+            }),
             noteFilter: parsed.noteFilter || 'All',
             noteSearch: parsed.noteSearch || ''
           });
@@ -4578,6 +4699,354 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
         });
       }
 
+      // ---------- NOTE IMAGE ATTACHMENTS (IndexedDB, client-side compression) ----------
+      // Note metadata (id/name/width/height/size) lives on the note in localStorage;
+      // the compressed Blob lives in IndexedDB ('hearth-tracker-media' / 'noteImages')
+      // so localStorage stays small and the existing note export/import is untouched.
+      // The tracker is a static GitHub Pages site: images stay in THIS browser only.
+      var NOTE_IMAGE_DB = 'hearth-tracker-media';
+      var NOTE_IMAGE_STORE = 'noteImages';
+      var MAX_NOTE_IMAGES = 6;
+      var MAX_NOTE_IMAGE_INPUT_BYTES = 15 * 1024 * 1024;
+      var noteImageDbPromise = null;
+      var noteImageUrlCache = {};   // imageId -> object URL
+      var pendingNoteImages = [];   // create-form pending: { key, file, url, name, size }
+      var pendingEditImages = {};   // noteId -> pending array (edit card)
+      var noteImageRenderGen = 0;
+
+      function openNoteImageDb() {
+        if (typeof indexedDB === 'undefined' || !indexedDB) {
+          return Promise.reject(new Error('Browser storage (IndexedDB) is unavailable'));
+        }
+        if (noteImageDbPromise) return noteImageDbPromise;
+        noteImageDbPromise = new Promise(function (resolve, reject) {
+          var req = indexedDB.open(NOTE_IMAGE_DB, 1);
+          req.onupgradeneeded = function () {
+            var db = req.result;
+            if (!db.objectStoreNames.contains(NOTE_IMAGE_STORE)) {
+              var store = db.createObjectStore(NOTE_IMAGE_STORE, { keyPath: 'id' });
+              store.createIndex('noteId', 'noteId', { unique: false });
+            }
+          };
+          req.onsuccess = function () { resolve(req.result); };
+          req.onerror = function () { reject(req.error || new Error('Could not open browser storage')); };
+        }).catch(function (err) {
+          noteImageDbPromise = null;
+          throw err;
+        });
+        return noteImageDbPromise;
+      }
+
+      function noteImageTx(mode, run) {
+        return openNoteImageDb().then(function (db) {
+          return new Promise(function (resolve, reject) {
+            var tx = db.transaction(NOTE_IMAGE_STORE, mode);
+            var store = tx.objectStore(NOTE_IMAGE_STORE);
+            var request;
+            try { request = run(store); } catch (e) { reject(e); return; }
+            tx.oncomplete = function () { resolve(request ? request.result : undefined); };
+            tx.onerror = function () { reject(tx.error || new Error('Browser storage write failed')); };
+            tx.onabort = function () { reject(tx.error || new Error('Browser storage write aborted')); };
+          });
+        });
+      }
+
+      function putNoteImageRecord(record) {
+        return noteImageTx('readwrite', function (store) { return store.put(record); });
+      }
+      function getNoteImageRecord(id) {
+        return noteImageTx('readonly', function (store) { return store.get(id); });
+      }
+      function deleteNoteImageRecord(id) {
+        return noteImageTx('readwrite', function (store) { return store.delete(id); });
+      }
+      function listNoteImageRecords() {
+        return noteImageTx('readonly', function (store) { return store.getAll(); });
+      }
+      function loadNoteImageSource(file) {
+        if (typeof createImageBitmap === 'function') {
+          return createImageBitmap(file).then(function (bmp) {
+            var closed = false;
+            return {
+              source: bmp, width: bmp.width, height: bmp.height,
+              done: function () { if (closed) return; closed = true; if (bmp.close) bmp.close(); }
+            };
+          });
+        }
+        return new Promise(function (resolve, reject) {
+          var url = URL.createObjectURL(file);
+          var img = new Image();
+          img.onload = function () {
+            var closed = false;
+            resolve({
+              source: img, width: img.naturalWidth, height: img.naturalHeight,
+              done: function () { if (closed) return; closed = true; URL.revokeObjectURL(url); }
+            });
+          };
+          img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('Could not read image')); };
+          img.src = url;
+        });
+      }
+
+      function renderScaledNoteCanvas(source, sw, sh, maxDim) {
+        var scale = Math.min(1, maxDim / Math.max(sw, sh));
+        var w = Math.max(1, Math.round(sw * scale));
+        var h = Math.max(1, Math.round(sh * scale));
+        var canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        var ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(source, 0, 0, w, h);
+        return { canvas: canvas, width: w, height: h };
+      }
+
+      function canvasSupportsType(canvas, type) {
+        try { return canvas.toDataURL(type).indexOf('data:' + type) === 0; } catch (e) { return false; }
+      }
+
+      function encodeNoteCanvas(canvas, type, quality) {
+        return new Promise(function (resolve) {
+          if (!canvas.toBlob) { resolve(null); return; }
+          canvas.toBlob(function (blob) { resolve(blob || null); }, type, quality);
+        });
+      }
+
+      /** Resize (<=1280px, never upscale) + compress a picked image via canvas (WebP, JPEG fallback). */
+      function compressNoteImage(file) {
+        return loadNoteImageSource(file).then(function (src) {
+          var sw = src.width;
+          var sh = src.height;
+          if (!sw || !sh) { src.done(); throw new Error('Image has no size'); }
+          var first = renderScaledNoteCanvas(src.source, sw, sh, 1280);
+          var type = canvasSupportsType(first.canvas, 'image/webp') ? 'image/webp' : 'image/jpeg';
+          var q1 = type === 'image/webp' ? 0.78 : 0.8;
+          return encodeNoteCanvas(first.canvas, type, q1).then(function (blob) {
+            if (!blob) { src.done(); throw new Error('Could not encode image'); }
+            if (blob.size <= 300 * 1024) {
+              src.done();
+              return { blob: blob, width: first.width, height: first.height, type: type };
+            }
+            return encodeNoteCanvas(first.canvas, type, type === 'image/webp' ? 0.6 : 0.62).then(function (smaller) {
+              if (!smaller) { src.done(); return { blob: blob, width: first.width, height: first.height, type: type }; }
+              if (smaller.size <= 450 * 1024) {
+                src.done();
+                return { blob: smaller, width: first.width, height: first.height, type: type };
+              }
+              var second = renderScaledNoteCanvas(src.source, sw, sh, 1024);
+              return encodeNoteCanvas(second.canvas, type, type === 'image/webp' ? 0.62 : 0.64).then(function (tiny) {
+                src.done();
+                var best = tiny && tiny.size < smaller.size ? tiny : smaller;
+                return { blob: best, width: second.width, height: second.height, type: type };
+              });
+            });
+          });
+        });
+      }
+      function getNoteImageUrl(id) {
+        if (noteImageUrlCache[id]) return Promise.resolve(noteImageUrlCache[id]);
+        return getNoteImageRecord(id).then(function (rec) {
+          if (!rec || !rec.blob) return null;
+          if (!noteImageUrlCache[id]) noteImageUrlCache[id] = URL.createObjectURL(rec.blob);
+          return noteImageUrlCache[id];
+        });
+      }
+      function revokeNoteImageUrl(id) {
+        if (noteImageUrlCache[id]) {
+          try { URL.revokeObjectURL(noteImageUrlCache[id]); } catch (e) {}
+          delete noteImageUrlCache[id];
+        }
+      }
+      function clearNoteImageUrlCache() {
+        Object.keys(noteImageUrlCache).forEach(function (id) { revokeNoteImageUrl(id); });
+      }
+
+      function getNoteImages(note) {
+        return note && Array.isArray(note.images) ? note.images : [];
+      }
+
+      /** Validate picked files into a pending list (object URLs for instant preview). */
+      function addPendingNoteImages(targetList, files, existingCount) {
+        var accepted = 0;
+        var message = '';
+        for (var i = 0; i < files.length; i++) {
+          var file = files[i];
+          if (existingCount + targetList.length >= MAX_NOTE_IMAGES) {
+            message = 'Up to ' + MAX_NOTE_IMAGES + ' images per note.';
+            break;
+          }
+          if (!file || !file.type || file.type.indexOf('image/') !== 0) {
+            message = 'Only image files can be attached.';
+            continue;
+          }
+          if (file.size > MAX_NOTE_IMAGE_INPUT_BYTES) {
+            message = (file.name || 'That image') + ' is larger than 15 MB.';
+            continue;
+          }
+          targetList.push({
+            key: 'pnd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            file: file,
+            url: URL.createObjectURL(file),
+            name: file.name || 'image',
+            size: file.size
+          });
+          accepted += 1;
+        }
+        if (message) showToast(message, 'error');
+        return accepted;
+      }
+
+      function revokePendingList(list) {
+        (list || []).forEach(function (item) {
+          try { URL.revokeObjectURL(item.url); } catch (e) {}
+        });
+      }
+
+      /** Compress + store pending files in IndexedDB for a note; resolves to metadata[] in order. */
+      function persistPendingImages(noteId, pendingList) {
+        var metas = [];
+        return pendingList.reduce(function (chain, item) {
+          return chain.then(function () {
+            return compressNoteImage(item.file).then(function (res) {
+              var id = 'img_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+              var meta = { id: id, name: item.name, type: res.type, width: res.width, height: res.height, size: res.blob.size };
+              return putNoteImageRecord({
+                id: id, noteId: noteId, name: meta.name, type: meta.type,
+                width: meta.width, height: meta.height, size: meta.size,
+                createdAt: new Date().toISOString(), blob: res.blob
+              }).then(function () { metas.push(meta); });
+            });
+          });
+        }, Promise.resolve()).then(function () { return metas; });
+      }
+      function renderNotePendingImages() {
+        var wrap = document.getElementById('notePendingImages');
+        if (!wrap) return;
+        if (!pendingNoteImages.length) {
+          wrap.innerHTML = '';
+          wrap.hidden = true;
+          return;
+        }
+        wrap.hidden = false;
+        wrap.innerHTML = pendingNoteImages.map(function (item) {
+          return '<span class="note-thumb-wrap">' +
+            '<span class="note-thumb note-thumb-pending" title="' + escapeHtml(item.name) + '"><img src="' + item.url + '" alt="Pending attachment"></span>' +
+            '<button class="note-thumb-remove" type="button" data-pending-image-remove="' + escapeHtml(item.key) + '" aria-label="Remove pending image" title="Remove">&times;</button>' +
+            '</span>';
+        }).join('');
+        wrap.querySelectorAll('[data-pending-image-remove]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var key = btn.getAttribute('data-pending-image-remove');
+            var idx = pendingNoteImages.findIndex(function (p) { return p.key === key; });
+            if (idx >= 0) {
+              revokePendingList([pendingNoteImages[idx]]);
+              pendingNoteImages.splice(idx, 1);
+            }
+            renderNotePendingImages();
+          });
+        });
+      }
+
+      /** Thumbnail row + edit-mode attach controls for a note card. */
+      function renderNoteImagesHtml(n, isEditing) {
+        var images = getNoteImages(n);
+        var pending = isEditing ? (pendingEditImages[n.id] || []) : [];
+        if (!images.length && !pending.length && !isEditing) return '';
+        var html = '<div class="note-images-block">';
+        if (images.length || pending.length) {
+          html += '<div class="note-images">';
+          images.forEach(function (im) {
+            var label = im.name || 'note image';
+            html += '<span class="note-thumb-wrap">' +
+              '<button class="note-thumb" type="button" data-note-image-open="' + escapeHtml(im.id) + '" data-id="' + escapeHtml(n.id) + '" aria-label="Open image ' + escapeHtml(label) + '" title="' + escapeHtml(label) + '"><img alt="" data-note-image-img="' + escapeHtml(im.id) + '"></button>' +
+              '<button class="note-thumb-remove" type="button" data-note-action="remove-image" data-id="' + escapeHtml(n.id) + '" data-image-id="' + escapeHtml(im.id) + '" aria-label="Remove image" title="Remove image">&times;</button>' +
+              '</span>';
+          });
+          pending.forEach(function (p) {
+            html += '<span class="note-thumb-wrap">' +
+              '<span class="note-thumb note-thumb-pending" title="' + escapeHtml(p.name) + '"><img src="' + p.url + '" alt="Pending image"></span>' +
+              '<button class="note-thumb-remove" type="button" data-note-action="remove-pending-image" data-id="' + escapeHtml(n.id) + '" data-key="' + escapeHtml(p.key) + '" aria-label="Remove pending image" title="Remove">&times;</button>' +
+              '</span>';
+          });
+          html += '</div>';
+        }
+        if (isEditing) {
+          var total = images.length + pending.length;
+          html += '<div class="note-attach-row">' +
+            '<button class="btn btn-sm" type="button" data-note-action="add-images" data-id="' + escapeHtml(n.id) + '"' + (total >= MAX_NOTE_IMAGES ? ' disabled' : '') + '>Add images</button>' +
+            '<span class="note-image-hint">' + total + '/' + MAX_NOTE_IMAGES + ' &middot; resized &le; 1280px &amp; compressed &middot; stored in this browser</span>' +
+            '</div>';
+        }
+        html += '</div>';
+        return html;
+      }
+      /** Fill thumbnail <img> elements from IndexedDB (generation-guarded against re-renders). */
+      function hydrateNoteImages(wrap) {
+        var gen = ++noteImageRenderGen;
+        var imgs = wrap.querySelectorAll('img[data-note-image-img]');
+        imgs.forEach(function (imgEl) {
+          var id = imgEl.getAttribute('data-note-image-img');
+          imgEl.classList.add('note-thumb-loading');
+          getNoteImageUrl(id).then(function (url) {
+            if (gen !== noteImageRenderGen) return;
+            imgEl.classList.remove('note-thumb-loading');
+            if (url) imgEl.src = url;
+          }).catch(function () {
+            if (gen !== noteImageRenderGen) return;
+            imgEl.classList.remove('note-thumb-loading');
+          });
+        });
+      }
+
+      function openNoteImageModal(imageId) {
+        var modal = document.getElementById('noteImageModal');
+        var img = document.getElementById('noteImageModalImg');
+        var title = document.getElementById('noteImageModalTitle');
+        var caption = document.getElementById('noteImageModalCaption');
+        if (!modal || !img) return;
+        var meta = null;
+        (state.notes || []).forEach(function (n) {
+          getNoteImages(n).forEach(function (im) { if (im.id === imageId) meta = im; });
+        });
+        img.removeAttribute('src');
+        img.alt = meta && meta.name ? meta.name : 'Note image';
+        if (title) title.textContent = meta && meta.name ? meta.name : 'Image preview';
+        if (caption) {
+          caption.textContent = meta
+            ? ((meta.width || 0) + ' \u00d7 ' + (meta.height || 0) + ' px \u00b7 ' + Math.max(1, Math.round((meta.size || 0) / 1024)) + ' KB \u00b7 stored in this browser')
+            : '';
+        }
+        modal.classList.add('open');
+        getNoteImageUrl(imageId).then(function (url) {
+          if (url) img.src = url;
+          else if (caption) caption.textContent = 'Image data is missing from this browser (local storage may have been cleared).';
+        }).catch(function () {
+          if (caption) caption.textContent = 'Could not load this image from browser storage.';
+        });
+      }
+
+      function closeNoteImageModal() {
+        var modal = document.getElementById('noteImageModal');
+        if (modal) modal.classList.remove('open');
+      }
+
+      /** Import replaces the note list: drop IDB records that no note references any more. */
+      function purgeOrphanNoteImages() {
+        var keep = {};
+        (state.notes || []).forEach(function (n) {
+          getNoteImages(n).forEach(function (im) { keep[im.id] = true; });
+        });
+        return listNoteImageRecords().then(function (records) {
+          (records || []).forEach(function (rec) {
+            if (!keep[rec.id]) {
+              revokeNoteImageUrl(rec.id);
+              deleteNoteImageRecord(rec.id).catch(function () {});
+            }
+          });
+        }).catch(function () {});
+      }
+
       function renderNotesTab() {
         var allNotes = Array.isArray(state.notes) ? state.notes : [];
         var badge = document.getElementById('tabBadgeNotes');
@@ -4627,6 +5096,7 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
                   '<select class="note-select" data-edit-chunk>' + chunkOpts + '</select>' +
                 '</div>' +
                 '<textarea class="note-textarea" data-edit-body>' + escapeHtml(n.body || '') + '</textarea>' +
+                renderNoteImagesHtml(n, true) +
                 '<div class="note-form-footer">' +
                   '<span class="note-edit-err" style="font-size:12px;color:var(--error);"></span>' +
                   '<div style="display:flex;gap:8px;">' +
@@ -4659,6 +5129,7 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
               '</div>' +
               (n.title ? '<h3 class="note-title">' + escapeHtml(n.title) + '</h3>' : '') +
               '<p class="note-body">' + escapeHtml(n.body || '') + '</p>' +
+              renderNoteImagesHtml(n, false) +
               '<div class="note-meta">' +
                 '<span title="' + escapeHtml(fullDate) + '">Updated ' + escapeHtml(relativeTime(ts) || 'just now') + '</span>' +
               '</div>' +
@@ -4683,10 +5154,40 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
             } else if (action === 'edit') {
               editingNoteId = id;
               confirmDeleteNoteId = null;
+              if (!pendingEditImages[id]) pendingEditImages[id] = [];
               renderNotesTab();
             } else if (action === 'cancel-edit') {
+              if (pendingEditImages[id]) {
+                revokePendingList(pendingEditImages[id]);
+                delete pendingEditImages[id];
+              }
               editingNoteId = null;
               renderNotesTab();
+            } else if (action === 'add-images') {
+              var editInput = document.getElementById('noteEditImageInput');
+              if (editInput) {
+                editInput.setAttribute('data-note-id', id);
+                editInput.click();
+              }
+            } else if (action === 'remove-pending-image') {
+              var pendingKey = btn.getAttribute('data-key');
+              var pendingArr = pendingEditImages[id] || [];
+              var pendingIdx = pendingArr.findIndex(function (p) { return p.key === pendingKey; });
+              if (pendingIdx >= 0) {
+                revokePendingList([pendingArr[pendingIdx]]);
+                pendingArr.splice(pendingIdx, 1);
+              }
+              renderNotesTab();
+            } else if (action === 'remove-image') {
+              var imageId = btn.getAttribute('data-image-id');
+              var owner = state.notes[idx];
+              owner.images = getNoteImages(owner).filter(function (im) { return im.id !== imageId; });
+              owner.updatedAt = new Date().toISOString();
+              revokeNoteImageUrl(imageId);
+              deleteNoteImageRecord(imageId).catch(function () {});
+              saveState();
+              renderNotesTab();
+              showToast('Image removed');
             } else if (action === 'save-edit') {
               var card = wrap.querySelector('[data-note-id="' + id + '"]');
               if (!card) return;
@@ -4694,19 +5195,31 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
               var newCat = card.querySelector('[data-edit-cat]').value || 'General';
               var newChunk = card.querySelector('[data-edit-chunk]').value || '';
               var newBody = (card.querySelector('[data-edit-body]').value || '').trim();
+              var errSlot = card.querySelector('.note-edit-err');
               if (!newBody) {
-                card.querySelector('.note-edit-err').textContent = 'Note body is required.';
+                if (errSlot) errSlot.textContent = 'Note body is required.';
                 return;
               }
-              state.notes[idx].title = newTitle;
-              state.notes[idx].category = newCat;
-              state.notes[idx].chunk = newChunk;
-              state.notes[idx].body = newBody;
-              state.notes[idx].updatedAt = new Date().toISOString();
-              editingNoteId = null;
-              saveState();
-              renderNotesTab();
-              showToast('Note updated', 'success');
+              if (errSlot) errSlot.textContent = '';
+              var pendingForEdit = (pendingEditImages[id] || []).slice();
+              persistPendingImages(id, pendingForEdit).then(function (newMetas) {
+                var noteRef = state.notes.find(function (x) { return x.id === id; });
+                if (!noteRef) return;
+                noteRef.title = newTitle;
+                noteRef.category = newCat;
+                noteRef.chunk = newChunk;
+                noteRef.body = newBody;
+                noteRef.images = getNoteImages(noteRef).concat(newMetas);
+                noteRef.updatedAt = new Date().toISOString();
+                revokePendingList(pendingForEdit);
+                delete pendingEditImages[id];
+                editingNoteId = null;
+                saveState();
+                renderNotesTab();
+                showToast(newMetas.length ? ('Note updated - ' + newMetas.length + ' image' + (newMetas.length === 1 ? '' : 's') + ' added') : 'Note updated', 'success');
+              }).catch(function (imgErr) {
+                if (errSlot) errSlot.textContent = 'Could not attach image(s): ' + (imgErr && imgErr.message ? imgErr.message : 'browser storage unavailable');
+              });
             } else if (action === 'delete') {
               confirmDeleteNoteId = id;
               renderNotesTab();
@@ -4714,6 +5227,15 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
               confirmDeleteNoteId = null;
               renderNotesTab();
             } else if (action === 'confirm-delete') {
+              var toDelete = state.notes[idx];
+              getNoteImages(toDelete).forEach(function (im) {
+                revokeNoteImageUrl(im.id);
+                deleteNoteImageRecord(im.id).catch(function () {});
+              });
+              if (pendingEditImages[id]) {
+                revokePendingList(pendingEditImages[id]);
+                delete pendingEditImages[id];
+              }
               state.notes.splice(idx, 1);
               confirmDeleteNoteId = null;
               saveState();
@@ -4722,6 +5244,14 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
             }
           });
         });
+
+        // Image preview opens + thumbnail hydration from IndexedDB (v1.6.1 tracker notes).
+        wrap.querySelectorAll('[data-note-image-open]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            openNoteImageModal(btn.getAttribute('data-note-image-open'));
+          });
+        });
+        hydrateNoteImages(wrap);
       }
 
       function buildNotesMarkdown() {
@@ -4736,6 +5266,8 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
           var meta = [n.category || 'General'];
           if (n.chunk) meta.push('[' + n.chunk + ']');
           if (n.pinned) meta.push('Pinned');
+          var imgCount = Array.isArray(n.images) ? n.images.length : 0;
+          if (imgCount > 0) meta.push(imgCount + ' image' + (imgCount === 1 ? '' : 's') + ' (local only)');
           var heading = n.title ? ('### ' + n.title) : ('### ' + (n.category || 'General') + ' Note');
           var iso = n.updatedAt || n.createdAt || new Date().toISOString();
           lines.push(heading);
@@ -4798,6 +5330,7 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
             category: category,
             chunk: chunk,
             pinned: pinned,
+            images: [],
             createdAt: updatedAt,
             updatedAt: updatedAt
           });
@@ -4814,6 +5347,7 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
               category: 'General',
               chunk: '',
               pinned: false,
+              images: [],
               createdAt: new Date().toISOString(),
               updatedAt: new Date().toISOString()
             });
@@ -4856,6 +5390,8 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
           }
           state.notes = imported;
           saveState();
+          purgeOrphanNoteImages();
+          clearNoteImageUrlCache();
           renderNotesTab();
           showToast('Imported ' + imported.length + ' note' + (imported.length === 1 ? '' : 's') + ' from ' + file.name, 'success');
         };
@@ -5020,6 +5556,8 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
                   if (parsedNotes.length) {
                     state.notes = parsedNotes;
                     saveState();
+                    purgeOrphanNoteImages();
+                    clearNoteImageUrlCache();
                   }
                 }
               })
@@ -5374,19 +5912,32 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
           category: catEl.value || 'General',
           chunk: chunkEl.value || '',
           pinned: false,
+          images: [],
           createdAt: nowIso,
           updatedAt: nowIso
         };
-        if (!Array.isArray(state.notes)) state.notes = [];
-        state.notes.unshift(newNote);
-        saveState();
+        var pendingCopy = pendingNoteImages.slice();
+        errEl.textContent = pendingCopy.length ? 'Saving note + compressing image(s)...' : '';
+        persistPendingImages(newNote.id, pendingCopy).then(function (metas) {
+          newNote.images = metas;
+          if (!Array.isArray(state.notes)) state.notes = [];
+          state.notes.unshift(newNote);
+          saveState();
 
-        titleEl.value = '';
-        bodyEl.value = '';
-        chunkEl.value = '';
-        catEl.value = 'General';
-        renderNotesTab();
-        showToast('Note saved', 'success');
+          revokePendingList(pendingCopy);
+          pendingNoteImages.length = 0;
+          renderNotePendingImages();
+
+          titleEl.value = '';
+          bodyEl.value = '';
+          chunkEl.value = '';
+          catEl.value = 'General';
+          errEl.textContent = '';
+          renderNotesTab();
+          showToast(metas.length ? ('Note saved with ' + metas.length + ' image' + (metas.length === 1 ? '' : 's')) : 'Note saved', 'success');
+        }).catch(function (imgErr) {
+          errEl.textContent = 'Could not attach image(s): ' + (imgErr && imgErr.message ? imgErr.message : 'browser storage unavailable');
+        });
       });
 
       document.getElementById('btnClearNoteForm').addEventListener('click', function () {
@@ -5395,6 +5946,41 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
         document.getElementById('noteChunkInput').value = '';
         document.getElementById('noteCategoryInput').value = 'General';
         document.getElementById('noteFormError').textContent = '';
+        revokePendingList(pendingNoteImages);
+        pendingNoteImages.length = 0;
+        renderNotePendingImages();
+      });
+
+      // ---------- NOTE IMAGE INPUT + LIGHTBOX LISTENERS ----------
+      document.getElementById('btnAttachNoteImages').addEventListener('click', function () {
+        document.getElementById('noteImageInput').click();
+      });
+      document.getElementById('noteImageInput').addEventListener('change', function (e) {
+        var files = Array.prototype.slice.call(e.target.files || []);
+        if (files.length) {
+          addPendingNoteImages(pendingNoteImages, files, 0);
+          renderNotePendingImages();
+        }
+        e.target.value = '';
+      });
+      document.getElementById('noteEditImageInput').addEventListener('change', function (e) {
+        var noteId = e.target.getAttribute('data-note-id');
+        var files = Array.prototype.slice.call(e.target.files || []);
+        var note = (state.notes || []).find(function (n) { return n.id === noteId; });
+        if (noteId && note && files.length) {
+          if (!pendingEditImages[noteId]) pendingEditImages[noteId] = [];
+          addPendingNoteImages(pendingEditImages[noteId], files, getNoteImages(note).length);
+          renderNotesTab();
+        }
+        e.target.value = '';
+      });
+      document.getElementById('btnCloseNoteImageModal').addEventListener('click', closeNoteImageModal);
+      document.getElementById('btnCloseNoteImageModalX').addEventListener('click', closeNoteImageModal);
+      document.getElementById('noteImageModal').addEventListener('click', function (e) {
+        if (e.target === e.currentTarget) closeNoteImageModal();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeNoteImageModal();
       });
 
       document.getElementById('noteSearch').addEventListener('input', function (e) {
