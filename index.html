@@ -1441,6 +1441,50 @@
       color: var(--text-2);
     }
 
+    /* Archived roadmap (collapsible) + Keepwell OS QA plan batches (v1.6.1) */
+    .archive-details {
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .archive-details > summary {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 18px;
+      cursor: pointer;
+      list-style: none;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .archive-details > summary::-webkit-details-marker { display: none; }
+    .archive-details > summary::before {
+      content: "\25B8";
+      color: var(--text-2);
+      font-size: 12px;
+      transition: transform 0.15s ease;
+    }
+    .archive-details[open] > summary { border-bottom: 1px solid var(--border); }
+    .archive-details[open] > summary::before { transform: rotate(90deg); }
+    .archive-body { padding: 16px 16px 4px 16px; }
+    .qa-batch {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 0;
+      border-top: 1px solid var(--border);
+    }
+    .qa-batch:first-of-type { border-top: 0; padding-top: 4px; }
+    .qa-batch-body { flex: 1; min-width: 0; }
+    .qa-batch-title { margin: 0; font-size: 13.5px; font-weight: 700; color: var(--text); }
+    .qa-batch-ref { font-size: 12px; font-weight: 600; color: var(--text-2); margin-top: 2px; }
+    .qa-batch-list { margin: 6px 0 0 0; padding-left: 18px; font-size: 12.5px; color: var(--text-2); line-height: 1.55; }
+    .qa-batch-side { flex: 0 0 auto; }
+
     /* SVG Pipeline Map */
     .svg-wrap {
       width: 100%;
@@ -1908,6 +1952,113 @@
 
     <!-- VIEW 1: OVERVIEW & ROADMAP -->
     <section class="view-panel" id="view-roadmap">
+      <!-- ACTIVE ROADMAP: KEEPWELL OS 36-NOTE QA PLAN (v1.6.1, 2026-12-22) -->
+      <div class="card" id="qaPlanCard">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Keepwell OS &mdash; 36-Note QA Plan &amp; Connectivity Audit</h2>
+            <p class="card-sub">Active roadmap. The completed C0&ndash;C10 / v1.0&ndash;v1.6.0 plan now lives in the collapsible <strong>Archive &mdash; Completed v1.0&ndash;v1.6.0 Roadmap</strong> below. The Hearth &rarr; Keepwell rebrand ships separately from these batches.</p>
+          </div>
+          <span class="badge badge-next">Batch 2 up next</span>
+        </div>
+
+        <div class="qa-batch">
+          <div class="qa-batch-body">
+            <h3 class="qa-batch-title">Batch 1 &mdash; Critical Data, Auth &amp; Keyboard Fixes</h3>
+            <div class="qa-batch-ref">v1.6.1 &middot; commit <code>fc885bf</code> &middot; DONE</div>
+            <ul class="qa-batch-list">
+              <li><strong>No preloaded seed data</strong> on new accounts / real builds &mdash; the starter catalog is <code>__DEV__</code>-only (Settings &rarr; Dev tools &rarr; Insert sample data).</li>
+              <li><strong>Keyboard-safe forms &amp; modals</strong> &mdash; modal KAV (<code>height</code> on Android) + <code>automaticallyAdjustKeyboardInsets</code> (iOS inset + scroll-to-focused), <code>keyboardShouldPersistTaps</code>, dismiss mode; Budget/Profile/Contacts/Vault/Feedback fixed.</li>
+              <li><strong>Cross-module leaks</strong> &mdash; Vault is documents-only; Lease &amp; Condition Log links removed from Maintenance; &ldquo;Add to Supplies inventory&rdquo; is an explicit opt-in toggle (default OFF) on Mark bought.</li>
+              <li><strong>Tax UI cleanup</strong> &mdash; tax preset text only in Profile (removed from Budget Purchases, ExIn, onboarding); tax-exempt toggle removed from the purchase form (explicitly exempt rows keep zero tax).</li>
+              <li><strong>Auth prep</strong> &mdash; Continue with Google (Supabase OAuth via <code>expo-web-browser</code> + <code>hearth://auth-callback</code>) and a non-blocking email-confirmation flow (pending card, Confirm your email banner on Today/Settings/Profile, preview mode; RLS untouched).</li>
+              <li><strong>Note photo attachments</strong> &mdash; private <code>vault</code> photos on notes (<code>&lt;uid&gt;/notes/</code>, up to 6, migration <code>018_note_photos.sql</code> &mdash; pending manual run); migration 017 marked applied.</li>
+            </ul>
+          </div>
+          <div class="qa-batch-side"><span class="badge badge-done">DONE</span></div>
+        </div>
+
+        <div class="qa-batch">
+          <div class="qa-batch-body">
+            <h3 class="qa-batch-title">Batch 2 &mdash; Context-Aware Quick Create (+), Global Search, Unified Dates &rarr; Calendar &amp; Reminders, Lease Prefill</h3>
+            <div class="qa-batch-ref">UP NEXT</div>
+            <ul class="qa-batch-list">
+              <li>Quick Create contexted to menus &mdash; remove duplicate page add buttons (Supplies inventory/purchase list/items), Maintenance gets the context button (no separate New request button), Lease &amp; Condition Log + Notes (notes &amp; notebooks) get context buttons.</li>
+              <li>Planned purchases reachable from the Budget create button &mdash; remove the separate Add item button in Purchases.</li>
+              <li>Search feature in Quick Create &mdash; search everything in the app.</li>
+              <li>Dates posted in calendar from any tab/feature + selectable reminder notification (e.g. 1 hr, 1 day, 1 week).</li>
+              <li>Calendar quick date selection (jump years/months) + schedule selector (multi-date/time calendar instead of a plain schedule note).</li>
+              <li>Lease form prefill: property (name/address/unit from Profile) + landlord info from Contacts.</li>
+              <li>Reminder notifications for vehicles renewal/service, lease and maintenance with lead-time choice + notification preferences in Settings.</li>
+            </ul>
+          </div>
+          <div class="qa-batch-side"><span class="badge badge-next">UP NEXT</span></div>
+        </div>
+        <div class="qa-batch">
+          <div class="qa-batch-body">
+            <h3 class="qa-batch-title">Batch 3 &mdash; Dynamic Vehicle &amp; Regional ID/Vault Fields, Budget Categories / Unpaid Expenses / Filters / Date Ranges, Work Pay-Cycle Shifts &amp; Jobless Income, Contacts Address / Multi-Social / Import</h3>
+            <div class="qa-batch-ref">PLANNED</div>
+            <ul class="qa-batch-list">
+              <li>Vehicle form fields change by vehicle type, with required (make/model, plate, insurance) vs optional fields + a vehicle photo; regional document-type and ID-type options (ID Cards, Vault documents) follow the user&rsquo;s country/region.</li>
+              <li>Budget: predefined expense/bill categories + custom categories; expenses editable and posted only once the user confirms paid (Quick Create expenses no longer auto-post as paid); extended Recent expenses view with a filter; History totals filterable by date range (24 hr, days, weeks, month, year).</li>
+              <li>Work: shifts grouped by pay cycle with current cycles + previous pay-cycle history; jobless-income option for people without a job who still receive income.</li>
+              <li>Contacts: full address form (like the Profile address), multiple social handles per contact, and import from the phone or another contact list.</li>
+            </ul>
+          </div>
+          <div class="qa-batch-side"><span class="badge badge-pending">PLANNED</span></div>
+        </div>
+
+        <div class="qa-batch">
+          <div class="qa-batch-body">
+            <h3 class="qa-batch-title">Batch 4 &mdash; Vault/ID Biometric Lock, Safety &amp; ICE + Notes Redesign, Custom Maintenance Email Template, 3 Light-Mode Themes, Feedback Email Ticketing</h3>
+            <div class="qa-batch-ref">PLANNED</div>
+            <ul class="qa-batch-list">
+              <li>Password or biometric authentication required to open Vault and ID Cards.</li>
+              <li>Cleaner UX redesign for Safety &amp; ICE and the Notes section.</li>
+              <li>Custom, appealing maintenance request email template.</li>
+              <li>Three light-mode themes (each toning the palette down slightly) under a new &ldquo;App settings&rdquo; Settings section.</li>
+              <li>Email support / ticketing system inside Feedback.</li>
+            </ul>
+          </div>
+          <div class="qa-batch-side"><span class="badge badge-pending">PLANNED</span></div>
+        </div>
+
+        <div class="qa-batch">
+          <div class="qa-batch-body">
+            <h3 class="qa-batch-title">Batch 5 &mdash; Paid Features (Lease &amp; Condition Log), Promoter/Admin RLS Tag, Low-Priority Menu Bar Selection</h3>
+            <div class="qa-batch-ref">BACKLOG</div>
+            <ul class="qa-batch-list">
+              <li>Paid features: Lease &amp; Condition Log behind a plan, with a non-pushy paid-features list + upgrade prompt in Feedback and paid features hidden from the menu until purchased.</li>
+              <li>Promoter/Admin tag for special accounts (owner/first user, testers, promoters) with lifetime access and no paid restrictions.</li>
+              <li>User-chosen bottom menu bar items (low priority).</li>
+            </ul>
+          </div>
+          <div class="qa-batch-side"><span class="badge badge-pending">BACKLOG</span></div>
+        </div>
+      </div>
+
+
+      <div class="card" id="sqlStatusCard">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Supabase SQL Migration Status (001&ndash;018)</h2>
+            <p class="card-sub" id="sqlStatusSummary">Loading migration status&hellip;</p>
+          </div>
+          <span class="badge badge-done" id="sqlPendingBadge">All migrations run</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Migration</th><th>Status</th><th>Notes</th></tr></thead>
+            <tbody id="sqlStatusBody"></tbody>
+          </table>
+        </div>
+        <p class="card-sub" style="margin-top:10px;">Migrations <code>001</code>&ndash;<code>017</code> are applied. <code>018_note_photos.sql</code> (<code>notes.photo_paths</code> for note photos) is <strong>pending</strong> &mdash; run it in the Supabase SQL Editor (or <code>supabase db push</code>) before attaching or viewing note photos.</p>
+      </div>
+
+
+      <details class="archive-details" id="archiveRoadmap">
+        <summary>Archive &mdash; Completed v1.0&ndash;v1.6.0 Roadmap <span class="badge badge-done">C0&ndash;C10 &middot; 18 stages &middot; all shipped</span></summary>
+        <div class="archive-body">
       <div class="kpi-grid">
         <div class="kpi-card">
           <div class="kpi-label"><span>Overall Progress</span><span id="kpiPctText">0%</span></div>
@@ -1940,26 +2091,9 @@
             <h2 class="card-title">Shipped Release Stages &mdash; v1.0 RC (C0&ndash;C10) &rarr; v1.6.0 (Onboarding v2, Preferred Name, Bill &amp; Reminder)</h2>
             <p class="card-sub">Full post-RC progression with commit SHAs, feature bullets, and migration refs (generated from the <code>STAGES</code> data).</p>
           </div>
-          <span class="badge badge-done">11 RC chunks + 17 stages</span>
+          <span class="badge badge-done">11 RC chunks + 18 stages</span>
         </div>
         <div id="stagesTimeline"></div>
-      </div>
-
-      <div class="card" id="sqlStatusCard">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title">Supabase SQL Migration Status (001&ndash;017)</h2>
-            <p class="card-sub" id="sqlStatusSummary">Loading migration status&hellip;</p>
-          </div>
-          <span class="badge badge-done" id="sqlPendingBadge">All migrations run</span>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Migration</th><th>Status</th><th>Notes</th></tr></thead>
-            <tbody id="sqlStatusBody"></tbody>
-          </table>
-        </div>
-        <p class="card-sub" style="margin-top:10px;">All migrations <code>001</code>&ndash;<code>015</code> are applied &mdash; nothing pending. Run the Supabase SQL Editor (or <code>supabase db push</code>) only when a new migration file is added.</p>
       </div>
 
       <div class="card" id="v152Card">
@@ -1983,18 +2117,18 @@
       <div class="card" id="v160Card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">v1.6.0 &mdash; Concise 5-Step Onboarding, Preferred Name (Migration 017, Pending Apply), Income + First Bill, Morning Reminder ON by Default &amp; Finish Deep-Links &mdash; Complete</h2>
+            <h2 class="card-title">v1.6.0 &mdash; Concise 5-Step Onboarding, Preferred Name (Migration 017, Applied), Income + First Bill, Morning Reminder ON by Default &amp; Finish Deep-Links &mdash; Complete</h2>
             <p class="card-sub">Hearth &mdash; Solo OS v1.6.0 &middot; 2026-12-22 &middot; commit <code>7ab6cca</code> (<code>feat(v1.6.0): concise 5-step onboarding (preferred name migration 017, income + first bill, reminder on by default, finish deep-links)</code>)</p>
           </div>
           <span class="badge badge-done">v1.6.0 Shipped</span>
         </div>
         <div class="checklist">
           <label class="check-row"><input type="checkbox" checked disabled><span><strong>5-step Home Setup</strong> &mdash; 1) You (preferred name, city + province auto-tax preview, home type) &middot; 2) Home, pets &amp; transport (laundry, pets, transport) &middot; 3) Money basics (monthly take-home income &rarr; <code>home_profile.monthly_income</code>, Current Funds &rarr; <code>profiles.current_funds</code>, ONE recurring bill &rarr; <code>budget_bills</code> monthly via <code>createBill</code>, skipped when a same-name bill exists &mdash; no duplicate &ldquo;Pay rent&rdquo; task) &middot; 4) Rhythm &amp; reminders (morning reminder <strong>ON by default</strong> + quiet hours; &ldquo;Skip for now &mdash; use defaults&rdquo;) &middot; 5) Almost done (summary + optional deep-links <strong>Add a job</strong> &rarr; <code>/work?log=1</code>, <strong>Add your lease</strong> &rarr; <code>/lease</code>, then <strong>Enter Today</strong>).</span></label>
-          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Preferred name (migration 017 &mdash; PENDING manual apply)</strong> &mdash; <code>profiles.preferred_name text</code>: onboarding writes <code>preferred_name</code> instead of clobbering <code>full_name</code>; Today greets with <code>getGreetingName</code> (preferred_name first token else full_name first token); Profile adds a Preferred name field; Safety/ICE PDF + maintenance email signature keep <code>full_name</code>. <strong>Run <code>017_profile_preferred_name.sql</code> in the Supabase SQL Editor</strong> before saving onboarding / Profile.</span></label>
+          <label class="check-row"><input type="checkbox" checked disabled><span><strong>Preferred name (migration 017 &mdash; APPLIED 2026-12-22)</strong> &mdash; <code>profiles.preferred_name text</code>: onboarding writes <code>preferred_name</code> instead of clobbering <code>full_name</code>; Today greets with <code>getGreetingName</code> (preferred_name first token else full_name first token); Profile adds a Preferred name field; Safety/ICE PDF + maintenance email signature keep <code>full_name</code>. <strong>Run <code>017_profile_preferred_name.sql</code> in the Supabase SQL Editor</strong> before saving onboarding / Profile.</span></label>
           <label class="check-row"><input type="checkbox" checked disabled><span><strong>Reminder &amp; validation</strong> &mdash; finish calls <code>setDigestHour</code> + <code>setEnabled(true)</code> (OS permission prompt on native; a denial never blocks onboarding; toggle off = clear skip, no prompt; replay mirrors the toggle); bill validation requires name + amount when any bill field is set and a due day 1&ndash;31 or blank; the unused <code>validateOnboardingPreferences</code> helpers were removed.</span></label>
           <label class="check-row"><input type="checkbox" checked disabled><span><strong>Verified</strong> &mdash; <code>npx tsc --noEmit</code> 0 errors; <code>--noUnusedLocals --noUnusedParameters</code> 0 errors; <code>npx expo-doctor</code> 20/20; 46 Node rules checks PASS; no <code>console.*</code>; headless-Chrome <code>/onboarding</code> guest walkthrough Step 1&rarr;5, skip link on step 4, finish-step cards, Enter Today &rarr; <code>/today</code>, Add a job &rarr; <code>/work?log=1</code> (Job form opens), Add your lease &rarr; <code>/lease</code>, 0 exceptions / 0 console errors. Version 1.6.0.</span></label>
         </div>
-        <p class="card-sub" style="margin-top:10px;"><strong>Next up:</strong> run <code>017_profile_preferred_name.sql</code> in Supabase (pending), then device QA of onboarding on the phone &mdash; notification permission prompt, the first bill appearing in Budget / Today Up next, and the greeting using the preferred name.</p>
+        <p class="card-sub" style="margin-top:10px;"><strong>Migration 017 applied 2026-12-22.</strong> Next up: run <code>018_note_photos.sql</code> in Supabase (pending), then device QA of onboarding on the phone &mdash; notification permission prompt, the first bill appearing in Budget / Today Up next, and the greeting using the preferred name.</p>
       </div>
       <div class="card" id="v153Card">
         <div class="card-header">
@@ -2348,6 +2482,8 @@ When finished: verify RLS storage rules and PDF export, update STATE.md, and com
 Goal: Complete Screen #12 Settings (Profile card, Home Setup toggles, Quiet Hours, Default Energy, CAD currency, Start of Week, Data &amp; Safety, Cloud Sync, Sign Out, with &lt; Back arrow + hidden tab bar parity), Screen #13 Profile (&lt; Settings, avatar upload, contact fields, emergency default contact sync, Save Changes), Expo Notifications anti-nag daily digest, full JSON data export, and cross-module QA check.
 
 When finished: run npx tsc --noEmit, update STATE.md to v1.0 RC, and commit with prefix "[C10] settings, profile, digest notifications, export, and qa".</pre></div><div class="chunk-footer"><div style="font-size:12px;color:var(--text-muted);">Commit tag format: <code>[C10] short description</code></div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-sm btn-success" data-manual-toggle="C10" type="button">✓ Mark Chunk Done</button></div></div></div></div></div></div>
+      </div>
+      </details>
     </section>
 
     <!-- VIEW 2: SCHEMA & CONNECTIONS -->
@@ -3337,15 +3473,32 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
           shas: ['7ab6cca'], subject: 'feat(v1.6.0): concise 5-step onboarding (preferred name migration 017, income + first bill, reminder on by default, finish deep-links)',
           bullets: [
             '5-step Home Setup: 1) You (preferred name, city + province auto-tax, home type) - 2) Home, pets & transport (laundry, pets, transport) - 3) Money basics (monthly take-home income -> home_profile.monthly_income, Current Funds -> profiles.current_funds, ONE recurring bill -> budget_bills monthly via createBill, skipped if a same-name bill exists; no duplicate Pay rent task) - 4) Rhythm & reminders (morning reminder ON by default + quiet hours; Skip for now - use defaults) - 5) Almost done (summary + optional deep-links Add a job -> /work?log=1, Add your lease -> /lease, Enter Today).',
-            'Preferred name (migration 017_profile_preferred_name.sql, PENDING manual apply): profiles.preferred_name text. Onboarding writes preferred_name instead of clobbering full_name; Today greets with getGreetingName (preferred_name first token else full_name first token); Profile adds a Preferred name field; Safety/ICE PDF + maintenance email keep full_name.',
+            'Preferred name (migration 017_profile_preferred_name.sql, APPLIED 2026-12-22): profiles.preferred_name text. Onboarding writes preferred_name instead of clobbering full_name; Today greets with getGreetingName (preferred_name first token else full_name first token); Profile adds a Preferred name field; Safety/ICE PDF + maintenance email keep full_name.',
             'Reminder + validation: setDigestHour + setEnabled(true) at finish (OS permission prompt on native; a denial never blocks; toggle off = clear skip, no prompt); bill validation (name + amount required when any bill field is set, due day 1-31 or blank); dead validateOnboardingPreferences helpers removed. Version 1.6.0 in package.json/app.json/package-lock/HEARTH_APP_VERSION.',
             'Verified: tsc 0 errors, noUnusedLocals 0 errors, expo-doctor 20/20, 46 Node rules checks PASS, no console.*; headless-Chrome /onboarding guest walkthrough: Step 1->5, skip link on step 4, finish-step cards, Enter Today -> /today, Add a job -> /work?log=1 (Job form opens), Add your lease -> /lease, 0 exceptions / 0 console errors.'
           ],
           migrations: ['017_profile_preferred_name.sql']
+        },
+        {
+          version: 'v1.6.1',
+          date: '2026-12-22',
+          shas: ['fc885bf'],
+          title: 'QA Batch 1 — No Auto-Seed (dev-only sample card), Keyboard-Safe Forms/Modals, Vault/Maintenance/Supplies Scope, Tax UI in Profile Only, Google OAuth + Email-Confirmation Flow, Note Photos',
+          bullets: [
+            'No preloaded seed data for new accounts / real builds: completeOnboarding no longer seeds starter tasks/supplies; the sample catalog is reachable only through src/lib/devSeed.ts (throws outside __DEV__) from the Settings Dev tools card rendered when __DEV__ && user.',
+            'Keyboard-safe forms/modals: src/lib/keyboard.ts (modal KAV height on Android, iOS via ScrollView automaticallyAdjustKeyboardInsets + scroll-to-focused input), keyboardShouldPersistTaps + dismiss mode across 15 modal sheets and Budget/Profile/Contacts/Vault/Feedback; ForgotPasswordSheet body wrapped in a ScrollView.',
+            'Cross-module leaks: Vault quick-create locked to Document (lock param + lockMode — no supply fields); Maintenance header pill + Lease & Condition Log card removed (Lease stays in More -> Home Care / Today); Mark bought "Add to Supplies inventory" toggle default OFF drives all Supplies sync (add_to_supplies); copy updates in BuyingView/PurchaseListSection/Supplies/Docs.',
+            'Tax UI: preset label shown only in Profile (removed from BuyingView summary, PurchaseListSection, ExInView caption + ExInSummary.taxPresetLabel, onboarding auto-tax chip); tax-exempt toggle + grocery auto-exempt removed from PurchaseItemFormModal (new rows insert false, edits keep the stored flag; zero-tax math still applies to explicitly exempt rows).',
+            'Auth prep: Continue with Google (signInWithOAuth + expo-web-browser openAuthSessionAsync on native, browser redirect on web, /auth-callback route exchanging ?code=/#access_token), signUpWithEmail -> { error, needsEmailConfirmation } + emailRedirectTo, resendConfirmationEmail, persisted pendingConfirmationEmail, non-blocking Confirm your email card + ConfirmEmailBanner on Today/Settings/Profile, preview-while-unconfirmed gating (RLS untouched), Docs topic.',
+            'Note photo attachments (migration 018_note_photos.sql, pending): notes.photo_paths text[] (up to 6 private vault photos under <uid>/notes/), shared photoPicker.ts mirroring the Maintenance picker (HEIC-aware MIME + validateVaultFile), uploadVaultFile folder "notes" via readPickedFileBytes, NotePhotoThumb + NoteCard thumbnail row + NotePhotoViewer modal, NoteEditorCard + NoteQuickForm add/remove with rollback + removed-object cleanup, NotesContext delete cleanup.',
+            'Migration status: 017_profile_preferred_name.sql marked applied in STATE.md + tracker (001-017 live); 018_note_photos.sql pending. Tracker roadmap archived (collapsible) and replaced by the active Keepwell OS 36-Note QA Plan card (Batches 1-5).',
+            'Verified: tsc 0 errors, noUnusedLocals 0 errors, expo-doctor 20/20, 0 console.*; headless-Chrome web smoke 11/11 (Batch 1) + Notes / Quick Create note form checks; tracker archive/QA-plan render check.'
+          ],
+          migrations: ['018_note_photos.sql']
         }
       ];
 
-      // ---------- DATA: SUPABASE MIGRATION STATUS (001-017) ----------
+      // ---------- DATA: SUPABASE MIGRATION STATUS (001-018) ----------
       var MIGRATIONS = [
         { file: '001_initial_schema.sql', status: 'run', note: '11 core tables + RLS + triggers' },
         { file: '002_seed_idempotency.sql', status: 'run', note: 'seed uniqueness indexes' },
@@ -3363,7 +3516,8 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
         { file: '014_v131_polish.sql', status: 'run', note: 'notebooks, notes.notebook_id, profiles.has_transport/transport_types, vehicles, consumables fill level' },
         { file: '015_ids_and_contacts.sql', status: 'run', note: 'id_cards (private vault scan paths, masked numbers), contacts (favorites, relationship)' },
         { file: '016_maintenance_photos.sql', status: 'run', note: 'maintenance_requests.photo_paths text[] not null default {} - up to 6 private vault photos per request (<uid>/maintenance/); additive + idempotent, no RLS change' },
-        { file: '017_profile_preferred_name.sql', status: 'pending', note: 'profiles.preferred_name text - greeting name from onboarding/Profile (never overwrites full_name); additive + IF NOT EXISTS; RUN MANUALLY in the Supabase SQL Editor' }
+        { file: '017_profile_preferred_name.sql', status: 'run', note: 'profiles.preferred_name text - greeting name from onboarding/Profile (never overwrites full_name); additive + IF NOT EXISTS; APPLIED 2026-12-22 (migrations 001-017 live)' },
+        { file: '018_note_photos.sql', status: 'pending', note: 'notes.photo_paths text[] not null default {} - up to 6 private vault photos per note (<uid>/notes/), v1.6.1; additive + idempotent, no RLS change; RUN MANUALLY in the Supabase SQL Editor' }
       ];
 
       // v1.0 RC chunks C0-C10 are all shipped (keep manual/GitHub toggles working too).
