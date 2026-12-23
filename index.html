@@ -1972,7 +1972,7 @@
               <li><strong>Cross-module leaks</strong> &mdash; Vault is documents-only; Lease &amp; Condition Log links removed from Maintenance; &ldquo;Add to Supplies inventory&rdquo; is an explicit opt-in toggle (default OFF) on Mark bought.</li>
               <li><strong>Tax UI cleanup</strong> &mdash; tax preset text only in Profile (removed from Budget Purchases, ExIn, onboarding); tax-exempt toggle removed from the purchase form (explicitly exempt rows keep zero tax).</li>
               <li><strong>Auth prep</strong> &mdash; Continue with Google (Supabase OAuth via <code>expo-web-browser</code> + <code>hearth://auth-callback</code>) and a non-blocking email-confirmation flow (pending card, Confirm your email banner on Today/Settings/Profile, preview mode; RLS untouched).</li>
-              <li><strong>Note photo attachments</strong> &mdash; private <code>vault</code> photos on notes (<code>&lt;uid&gt;/notes/</code>, up to 6, migration <code>018_note_photos.sql</code> &mdash; pending manual run); migration 017 marked applied.</li>
+              <li><strong>Note photo attachments</strong> &mdash; private <code>vault</code> photos on notes (<code>&lt;uid&gt;/notes/</code>, up to 6, migration <code>018_note_photos.sql</code> &mdash; applied 2026-12-22); migrations 001&ndash;018 all live.</li>
             </ul>
           </div>
           <div class="qa-batch-side"><span class="badge badge-done">DONE</span></div>
@@ -2052,7 +2052,7 @@
             <tbody id="sqlStatusBody"></tbody>
           </table>
         </div>
-        <p class="card-sub" style="margin-top:10px;">Migrations <code>001</code>&ndash;<code>017</code> are applied. <code>018_note_photos.sql</code> (<code>notes.photo_paths</code> for note photos) is <strong>pending</strong> &mdash; run it in the Supabase SQL Editor (or <code>supabase db push</code>) before attaching or viewing note photos.</p>
+        <p class="card-sub" style="margin-top:10px;">All migrations <code>001</code>&ndash;<code>018</code> are applied &mdash; nothing pending. Run the Supabase SQL Editor (or <code>supabase db push</code>) only when a new migration file is added.</p>
       </div>
 
 
@@ -2128,7 +2128,7 @@
           <label class="check-row"><input type="checkbox" checked disabled><span><strong>Reminder &amp; validation</strong> &mdash; finish calls <code>setDigestHour</code> + <code>setEnabled(true)</code> (OS permission prompt on native; a denial never blocks onboarding; toggle off = clear skip, no prompt; replay mirrors the toggle); bill validation requires name + amount when any bill field is set and a due day 1&ndash;31 or blank; the unused <code>validateOnboardingPreferences</code> helpers were removed.</span></label>
           <label class="check-row"><input type="checkbox" checked disabled><span><strong>Verified</strong> &mdash; <code>npx tsc --noEmit</code> 0 errors; <code>--noUnusedLocals --noUnusedParameters</code> 0 errors; <code>npx expo-doctor</code> 20/20; 46 Node rules checks PASS; no <code>console.*</code>; headless-Chrome <code>/onboarding</code> guest walkthrough Step 1&rarr;5, skip link on step 4, finish-step cards, Enter Today &rarr; <code>/today</code>, Add a job &rarr; <code>/work?log=1</code> (Job form opens), Add your lease &rarr; <code>/lease</code>, 0 exceptions / 0 console errors. Version 1.6.0.</span></label>
         </div>
-        <p class="card-sub" style="margin-top:10px;"><strong>Migration 017 applied 2026-12-22.</strong> Next up: run <code>018_note_photos.sql</code> in Supabase (pending), then device QA of onboarding on the phone &mdash; notification permission prompt, the first bill appearing in Budget / Today Up next, and the greeting using the preferred name.</p>
+        <p class="card-sub" style="margin-top:10px;"><strong>Migrations 017 + 018 applied 2026-12-22.</strong> Next up: device QA of onboarding on the phone &mdash; notification permission prompt, the first bill appearing in Budget / Today Up next, and the greeting using the preferred name.</p>
       </div>
       <div class="card" id="v153Card">
         <div class="card-header">
@@ -3490,8 +3490,8 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
             'Cross-module leaks: Vault quick-create locked to Document (lock param + lockMode — no supply fields); Maintenance header pill + Lease & Condition Log card removed (Lease stays in More -> Home Care / Today); Mark bought "Add to Supplies inventory" toggle default OFF drives all Supplies sync (add_to_supplies); copy updates in BuyingView/PurchaseListSection/Supplies/Docs.',
             'Tax UI: preset label shown only in Profile (removed from BuyingView summary, PurchaseListSection, ExInView caption + ExInSummary.taxPresetLabel, onboarding auto-tax chip); tax-exempt toggle + grocery auto-exempt removed from PurchaseItemFormModal (new rows insert false, edits keep the stored flag; zero-tax math still applies to explicitly exempt rows).',
             'Auth prep: Continue with Google (signInWithOAuth + expo-web-browser openAuthSessionAsync on native, browser redirect on web, /auth-callback route exchanging ?code=/#access_token), signUpWithEmail -> { error, needsEmailConfirmation } + emailRedirectTo, resendConfirmationEmail, persisted pendingConfirmationEmail, non-blocking Confirm your email card + ConfirmEmailBanner on Today/Settings/Profile, preview-while-unconfirmed gating (RLS untouched), Docs topic.',
-            'Note photo attachments (migration 018_note_photos.sql, pending): notes.photo_paths text[] (up to 6 private vault photos under <uid>/notes/), shared photoPicker.ts mirroring the Maintenance picker (HEIC-aware MIME + validateVaultFile), uploadVaultFile folder "notes" via readPickedFileBytes, NotePhotoThumb + NoteCard thumbnail row + NotePhotoViewer modal, NoteEditorCard + NoteQuickForm add/remove with rollback + removed-object cleanup, NotesContext delete cleanup.',
-            'Migration status: 017_profile_preferred_name.sql marked applied in STATE.md + tracker (001-017 live); 018_note_photos.sql pending. Tracker roadmap archived (collapsible) and replaced by the active Keepwell OS 36-Note QA Plan card (Batches 1-5).',
+            'Note photo attachments (migration 018_note_photos.sql, applied 2026-12-22): notes.photo_paths text[] (up to 6 private vault photos under <uid>/notes/), shared photoPicker.ts mirroring the Maintenance picker (HEIC-aware MIME + validateVaultFile), uploadVaultFile folder "notes" via readPickedFileBytes, NotePhotoThumb + NoteCard thumbnail row + NotePhotoViewer modal, NoteEditorCard + NoteQuickForm add/remove with rollback + removed-object cleanup, NotesContext delete cleanup.',
+            'Migration status: 017_profile_preferred_name.sql + 018_note_photos.sql applied 2026-12-22 (migrations 001-018 all live, nothing pending). Tracker roadmap archived (collapsible) and replaced by the active Keepwell OS 36-Note QA Plan card (Batches 1-5).',
             'Verified: tsc 0 errors, noUnusedLocals 0 errors, expo-doctor 20/20, 0 console.*; headless-Chrome web smoke 11/11 (Batch 1) + Notes / Quick Create note form checks; tracker archive/QA-plan render check.'
           ],
           migrations: ['018_note_photos.sql']
@@ -3517,7 +3517,7 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
         { file: '015_ids_and_contacts.sql', status: 'run', note: 'id_cards (private vault scan paths, masked numbers), contacts (favorites, relationship)' },
         { file: '016_maintenance_photos.sql', status: 'run', note: 'maintenance_requests.photo_paths text[] not null default {} - up to 6 private vault photos per request (<uid>/maintenance/); additive + idempotent, no RLS change' },
         { file: '017_profile_preferred_name.sql', status: 'run', note: 'profiles.preferred_name text - greeting name from onboarding/Profile (never overwrites full_name); additive + IF NOT EXISTS; APPLIED 2026-12-22 (migrations 001-017 live)' },
-        { file: '018_note_photos.sql', status: 'pending', note: 'notes.photo_paths text[] not null default {} - up to 6 private vault photos per note (<uid>/notes/), v1.6.1; additive + idempotent, no RLS change; RUN MANUALLY in the Supabase SQL Editor' }
+        { file: '018_note_photos.sql', status: 'run', note: 'notes.photo_paths text[] not null default {} - up to 6 private vault photos per note (<uid>/notes/), v1.6.1; additive + idempotent, no RLS change; APPLIED 2026-12-22 (migrations 001-018 live)' }
       ];
 
       // v1.0 RC chunks C0-C10 are all shipped (keep manual/GitHub toggles working too).
