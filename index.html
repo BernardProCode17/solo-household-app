@@ -2049,9 +2049,9 @@
         <div class="card-header">
           <div>
             <h2 class="card-title">Keepwell OS &mdash; 36-Note QA Plan &amp; Connectivity Audit</h2>
-            <p class="card-sub">Active roadmap. The completed C0&ndash;C10 / v1.0&ndash;v1.6.0 plan now lives in the collapsible <strong>Archive &mdash; Completed v1.0&ndash;v1.6.0 Roadmap</strong> below. The Hearth &rarr; Keepwell rebrand ships separately from these batches. <strong>v1.7.1 UX hotfix</strong> from live Android QA is logged in Releases (green bottom-center + FAB on Supplies/Maintenance/Lease/Notes, supply-only Quick Create on Supplies, context-first sheet on Maintenance/Lease/Notes, AM/PM schedule time picker, optional Supply from a new purchase item). Editing existing tasks/events with date reminders is deferred to v1.7.2. <strong>v1.8.0 Context Button pass</strong> is logged in Releases (one modal with segmented toggles on Supplies / Lease / Notes, direct add modals on Maintenance / Vehicles / Vault / ID Cards / Contacts, Budget Planned | Purchased backed by migration 020 expenses.status, Work Left early dropdown). <strong>v1.8.1</strong> finishes Batch 2: tap a task or calendar event to edit or delete it, and reminders now live on each item (quick presets, custom offsets, exact date &amp; time; migration 021) — the global Date reminders section is gone from Settings.</p>
+            <p class="card-sub">Active roadmap. The completed C0&ndash;C10 / v1.0&ndash;v1.6.0 plan now lives in the collapsible <strong>Archive &mdash; Completed v1.0&ndash;v1.6.0 Roadmap</strong> below. The Hearth &rarr; Keepwell rebrand ships separately from these batches. <strong>v1.7.1 UX hotfix</strong> from live Android QA is logged in Releases (green bottom-center + FAB on Supplies/Maintenance/Lease/Notes, supply-only Quick Create on Supplies, context-first sheet on Maintenance/Lease/Notes, AM/PM schedule time picker, optional Supply from a new purchase item). Editing existing tasks/events with date reminders is deferred to v1.7.2. <strong>v1.8.0 Context Button pass</strong> is logged in Releases (one modal with segmented toggles on Supplies / Lease / Notes, direct add modals on Maintenance / Vehicles / Vault / ID Cards / Contacts, Budget Planned | Purchased backed by migration 020 expenses.status, Work Left early dropdown). <strong>v1.8.1</strong> finishes Batch 2: tap a task or calendar event to edit or delete it, and reminders now live on each item (quick presets, custom offsets, exact date &amp; time; migration 021) — the global Date reminders section is gone from Settings. <strong>v1.10.0</strong> ships Batch 4: an optional PIN / biometric lock for Vault &amp; ID Cards, a calm Safety &amp; ICE summary with one-tap Call / Text, a custom structured maintenance email template, Feedback Email support tickets (<code>support_tickets</code>, migration 023), and 3 light themes under Settings &rarr; App settings.</p>
           </div>
-          <span class="badge badge-next">Batch 4 up next</span>
+          <span class="badge badge-next">Batch 5 up next</span>
         </div>
 
         <div class="qa-batch">
@@ -2104,16 +2104,17 @@
         <div class="qa-batch">
           <div class="qa-batch-body">
             <h3 class="qa-batch-title">Batch 4 &mdash; Vault/ID Biometric Lock, Safety &amp; ICE + Notes Redesign, Custom Maintenance Email Template, 3 Light-Mode Themes, Feedback Email Ticketing</h3>
-            <div class="qa-batch-ref">PLANNED</div>
+            <div class="qa-batch-ref">v1.10.0 &middot; commit <code>1d901a7</code> &middot; DONE (migration <code>023_batch4.sql</code> &mdash; 001&ndash;023 live)</div>
             <ul class="qa-batch-list">
               <li>Password or biometric authentication required to open Vault and ID Cards.</li>
               <li>Cleaner UX redesign for Safety &amp; ICE and the Notes section.</li>
               <li>Custom, appealing maintenance request email template.</li>
               <li>Three light-mode themes (each toning the palette down slightly) under a new &ldquo;App settings&rdquo; Settings section.</li>
               <li>Email support / ticketing system inside Feedback.</li>
+              <li><strong>Shipped in v1.10.0</strong> &mdash; optional Vault &amp; ID lock (4&ndash;8 digit app PIN + optional Face ID / fingerprint via <code>expo-local-authentication</code>; graceful PIN fallback on web / devices without biometrics; re-locks on background, Lock now pill, sign-out clears the device lock); Safety &amp; ICE opens on a calm summary (primary contact Call / Text, medical rows, pet care, entry notes) with Edit card and Export PDF; the maintenance email is a clean structured template (subject, property / unit line, REQUEST DETAILS, DESCRIPTION, photo filenames, CONTACT, signature); Feedback gains an Email support tab that logs <code>support_tickets</code> with a HEA reference, emails <code>support@keepwellos.com</code> with app version + platform, and lists Your tickets with status badges; Settings &rarr; App settings adds Soft Linen, Muted Sage, and Paper light themes applied through CSS-variable design tokens and persisted in AsyncStorage + <code>home_profile.theme</code>. Notes retired: 5 (see PROJECT_NOTES.md).</li>
             </ul>
           </div>
-          <div class="qa-batch-side"><span class="badge badge-pending">PLANNED</span></div>
+          <div class="qa-batch-side"><span class="badge badge-done">DONE</span></div>
         </div>
 
         <div class="qa-batch">
@@ -2134,7 +2135,7 @@
       <div class="card" id="sqlStatusCard">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Supabase SQL Migration Status (001&ndash;022)</h2>
+            <h2 class="card-title">Supabase SQL Migration Status (001&ndash;023)</h2>
             <p class="card-sub" id="sqlStatusSummary">Loading migration status&hellip;</p>
           </div>
           <span class="badge badge-done" id="sqlPendingBadge">All migrations run</span>
@@ -2145,7 +2146,7 @@
             <tbody id="sqlStatusBody"></tbody>
           </table>
         </div>
-        <p class="card-sub" style="margin-top:10px;">All migrations <code>001</code>&ndash;<code>022</code> are applied &mdash; nothing pending. Tracked with the Supabase CLI: remote migration history matches local (<code>migration list --remote</code>). For new migrations add <code>supabase/migrations/NNN_name.sql</code> then run <code>npx supabase db push --remote --dry-run</code> &rarr; <code>npx supabase db push --remote</code> (CLI 3.x needs <code>--remote</code>; <code>--yes</code> for non-interactive) and mark the row <strong>Run</strong> here &mdash; no more manual SQL Editor runs.</p>
+        <p class="card-sub" style="margin-top:10px;">All migrations <code>001</code>&ndash;<code>023</code> are applied &mdash; nothing pending. Tracked with the Supabase CLI: remote migration history matches local (<code>migration list --remote</code>). For new migrations add <code>supabase/migrations/NNN_name.sql</code> then run <code>npx supabase db push --remote --dry-run</code> &rarr; <code>npx supabase db push --remote</code> (CLI 3.x needs <code>--remote</code>; <code>--yes</code> for non-interactive) and mark the row <strong>Run</strong> here &mdash; no more manual SQL Editor runs.</p>
       </div>
 
 
@@ -3699,10 +3700,27 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
             'Verified: repaired BOM/encoding damage from the stalled patch scripts (10 BOM chars stripped, repo-wide scan 0 hits); tsc 0 errors; noUnusedLocals/noUnusedParameters 0 errors; expo-doctor 20/20; 68 Node rule checks PASS; npx expo export --platform web bundled every route.'
           ],
           migrations: ['022_batch3.sql']
+        },
+        {
+          version: 'v1.10.0',
+          date: '2026-12-24',
+          shas: ['1d901a7'],
+          title: 'v1.10.0 Batch 4 — Vault & ID Card PIN/biometric lock, Safety & ICE summary redesign, custom maintenance email template, Feedback email support tickets, 3 light themes under App settings (migration 023)',
+          bullets: [
+            'Migration 023_batch4.sql: support_tickets table (own-row insert/select RLS only, unique (user_id, reference), created_at index, updated_at trigger) + home_profile.theme text not null default linen (001-023 live; migration list --remote matches; REST probes 200).',
+            'Vault & ID Card lock: optional 4-8 digit app PIN (salted SHA-256 hash in AsyncStorage hearth:vault-lock:v1:<uid>, fnv1a fallback digest when crypto.subtle is unavailable) + optional biometric shortcut via expo-local-authentication; PIN always required to enable so web / no-biometric devices fall back cleanly; VaultLockGate replaces Vault + ID Cards content while locked, re-locks on app background, Lock now pill, 5 wrong tries = 30s cool-down, sign-out clears the device lock record. New deps expo-local-authentication + expo-crypto (expo-local-authentication added to app.json plugins with faceIDPermission).',
+            'Safety & ICE redesign: opens on a calm read-first summary (primary emergency contact with one-tap Call / Text tel:/sms: links, compact medical rows with blood-type badge, pet care, entry notes); Edit card switches to the restyled SafetyForm (Save changes + Cancel) and Export PDF moved to the summary.',
+            'Maintenance email template: subject "Maintenance request: <Title> — <Property line>" with [Urgent] prefix only for urgent; buildPropertyLine (lease label + profile address + Unit <address_unit> + city); structured body with REQUEST DETAILS / DESCRIPTION / PHOTOS (real filenames) / CONTACT + signature, description shortened past 1200 chars, body capped at 4000 chars; still expo-mail-composer with web mailto: fallback.',
+            'Feedback Email support tickets: Feedback gains a Quick feedback | Email support switcher; subject, category, message, optional screenshot (private vault <uid>/support/); submit uploads screenshot, inserts support_tickets with a HEA-YYMMDD-XXXX reference, opens a clean support email to support@keepwellos.com (EXPO_PUBLIC_SUPPORT_EMAIL override) with app version + platform metadata; DB failure non-fatal; Your tickets lists own rows with status badges.',
+            'Themes under Settings -> App settings: 4 palettes (Linen default + Soft Linen, Muted Sage, Paper) each toning colour/contrast down while staying WCAG AA; Tailwind colours now CSS variables (rgb(var(--color-...)) with :root Linen defaults) applied via NativeWind vars() in the root layout; ThemeContext persists the device theme in AsyncStorage (hearth:theme:v1) and ThemeProfileSync mirrors home_profile.theme; new App settings accordion hosts the 4 theme cards + Vault & ID lock controls (toggle, biometric, Change PIN, Turn off lock).',
+            'Docs & version: docsContent Maintenance / Safety / Vault / ID Cards / Settings / Feedback topics + 2 new how-tos (Lock your Vault and ID Cards, Email support from Feedback) = 28 topics; 1.10.0 in package.json, package-lock.json, app.json, HEARTH_APP_VERSION; PROJECT_NOTES.md trimmed 9 -> 5 (5 Batch 4 notes retired).',
+            'Verified: tsc 0 errors; noUnusedLocals/noUnusedParameters 0 errors; expo-doctor 20/20; 106 Node rule checks PASS (theme AA contrast + vars, lock PIN rules, safety links, maintenance email sections, support rules, docs); migration 023 pushed + remote list 001-023; npx expo export --platform web bundled every route; headless-Chrome non-mutating smoke 7 guest routes with 0 exceptions / 0 console errors + CSS-variable theme check; 0 console.*; 0 BOM. Normalized mixed CRLF/LF endings in maintenanceEmailRules.ts.'
+          ],
+          migrations: ['023_batch4.sql']
         }
       ];
 
-      // ---------- DATA: SUPABASE MIGRATION STATUS (001-022) ----------
+      // ---------- DATA: SUPABASE MIGRATION STATUS (001-023) ----------
       var MIGRATIONS = [
         { file: '001_initial_schema.sql', status: 'run', note: '11 core tables + RLS + triggers' },
         { file: '002_seed_idempotency.sql', status: 'run', note: 'seed uniqueness indexes' },
@@ -3725,7 +3743,8 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
         { file: '019_batch2.sql', status: 'run', note: 'profiles.property_name text + jobs.schedule_entries jsonb not null default [] - v1.7.0 Lease prefill + multi-date Work schedule picker; additive + idempotent, no RLS change; APPLIED 2026-12-22 via linked CLI db push --remote --yes (migrations 001-019 live)' },
         { file: '020_expense_status.sql', status: 'run', note: 'expenses.status text not null default purchased + check (planned|purchased) + expenses_user_status_idx - v1.8.0 Budget Planned | Purchased; pushed remote 2026-12-24' },
         { file: '021_task_event_reminders.sql', status: 'run', note: 'tasks.reminders + calendar_events.reminders jsonb not null default [] - v1.8.1 per-item date reminders; pushed remote 2026-12-24' },
-        { file: '022_batch3.sql', status: 'run', note: 'vehicles.photo_path + structured contacts address / social_links + expanded documents.doc_type / id_cards.card_type checks + income_entries table (own-row RLS) - v1.9.0 Batch 3; live (001-022 matching, REST probes 200)' }
+        { file: '022_batch3.sql', status: 'run', note: 'vehicles.photo_path + structured contacts address / social_links + expanded documents.doc_type / id_cards.card_type checks + income_entries table (own-row RLS) - v1.9.0 Batch 3; live (001-022 matching, REST probes 200)' },
+        { file: '023_batch4.sql', status: 'run', note: 'support_tickets table (own-row insert/select RLS only, unique (user_id, reference), created_at index, updated_at trigger) + home_profile.theme text not null default linen - v1.10.0 Batch 4; pushed via db push --remote --yes 2026-12-24 (001-023 matching, REST probes 200)' }
       ];
 
       // v1.0 RC chunks C0-C10 are all shipped (keep manual/GitHub toggles working too).
@@ -3757,7 +3776,7 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
       // ---------- DATA: 22 CORE TABLES + feedback (001-015) ----------
       var SCHEMA_TABLES = [
         { name: 'profiles', cols: 'id (PK, FK auth.users)\nfull_name text\nemail text\nphone text\naddress text\navatar_url text\ndefault_ice_contact_id uuid\ncurrency text default \'CAD\'\ndefault_energy text\nquiet_hours_start text\nquiet_hours_end text\nstart_of_week int default 0\ncountry_code text\nregion_code text\ncurrency_code text\ntax_inclusive boolean\ncustom_tax_rate numeric\ncity_label text\naddress_unit text\npostal_code text\ncurrent_funds numeric(12,2)\nhas_transport boolean default false\ntransport_types text[] default \'{}\'', fk: 'PK references auth.users(id) · migrations 008-010 + 014' },
-        { name: 'home_profile', cols: 'id (PK)\nuser_id (FK auth.users)\nhome_type text\nlaundry_type text\nhas_pets boolean\npet_details text\nonboarding_completed boolean\nupdated_at timestamptz', fk: 'user_id → auth.users(id)' },
+        { name: 'home_profile', cols: 'id (PK)\nuser_id (FK auth.users)\nhome_type text\nlaundry_type text\nhas_pets boolean\npet_details text\nonboarding_completed boolean\ntheme text default \'linen\'\nupdated_at timestamptz', fk: 'user_id → auth.users(id) · theme → migration 023' },
         { name: 'tasks', cols: 'id (PK)\nuser_id (FK auth.users)\ntitle text\ndue_date date\nenergy_level text (low|med|high)\nis_recurring boolean\nrecurrence_rule text\nstatus text (open|done)\ncreated_at timestamptz', fk: 'user_id → auth.users(id)' },
         { name: 'task_logs', cols: 'id (PK)\nuser_id (FK auth.users)\ntask_id (FK tasks)\ncompleted_at timestamptz\nenergy_used text', fk: 'task_id → tasks(id) ON DELETE CASCADE' },
         { name: 'calendar_events', cols: 'id (PK)\nuser_id (FK auth.users)\ntitle text\nevent_date date\nstart_time text\nend_time text\nlocation text\nnotes text', fk: 'user_id → auth.users(id)' },
@@ -3778,7 +3797,8 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
         { name: 'vehicles', cols: 'id (PK)\nuser_id (FK auth.users)\nname text (non-empty)\nvehicle_type text (car|bike|scooter|motorcycle|other)\nmake_model text\nplate_or_serial text\ninsurance_renewal_date / registration_renewal_date date\nlast_service_date / next_service_date date\nnotes text\ncreated_at / updated_at timestamptz', fk: 'user_id → auth.users(id) · strict own-row RLS · migration 014' },
         { name: 'id_cards', cols: 'id (PK)\nuser_id (FK auth.users)\ncard_type text (passport|drivers_license|health_card|national_id|student_id|other)\nlabel text (non-empty)\nholder_name text\ndocument_number text (masked in UI)\nissuing_region text\nissue_date / expiry_date date\nfront_photo_path / back_photo_path text (private vault)\nnotes text\ncreated_at / updated_at timestamptz', fk: 'user_id → auth.users(id) · strict own-row RLS · migration 015' },
         { name: 'contacts', cols: 'id (PK)\nuser_id (FK auth.users)\nfull_name text (non-empty)\nrelationship text (family|friend|landlord|emergency|service|work|other)\nphone / email text\naddress / social_handles / notes text\nis_favorite boolean default false\ncreated_at / updated_at timestamptz', fk: 'user_id → auth.users(id) · strict own-row RLS · migration 015' },
-        { name: 'feedback', cols: 'id (PK)\nuser_id (FK auth.users)\ncategory text\nmessage text\napp_version text\ncreated_at timestamptz', fk: 'user_id → auth.users(id) · insert/select own rows only · migration 007' }
+        { name: 'feedback', cols: 'id (PK)\nuser_id (FK auth.users)\ncategory text\nmessage text\napp_version text\ncreated_at timestamptz', fk: 'user_id → auth.users(id) · insert/select own rows only · migration 007' },
+        { name: 'support_tickets', cols: 'id (PK)\nuser_id (FK auth.users)\nreference text (HEA-YYMMDD-XXXX)\nsubject text (non-empty)\ncategory text (Bug|Account|Idea|Polish|Other)\nmessage text (non-empty)\nstatus text default \'open\' (open|in_progress|resolved|closed)\napp_version / platform / contact_email text\nscreenshot_path text (private vault <uid>/support/)\ncreated_at / updated_at timestamptz', fk: 'user_id → auth.users(id) · insert/select own rows only · migration 023' }
       ];
 
       var SQL_STARTER = `-- Hearth — Solo OS Initial Schema [C1]
@@ -4003,6 +4023,12 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
         { title: 'edit expense', aliases: ['edit an expense', 'expense edit'] },
         // v1.8.1 (2026-12-24) — Batch 2 finish: edit tasks/events + per-item date reminders.
         { title: 'task and calendar edit - Date reminder', aliases: ['task and calendar edit', 'task and calendar items edit', 'date reminder on task and calendar', 'edit task and calendar - date reminder'] },
+        // v1.10.0 Batch 4 (2026-12-24) — see STATE.md "v1.10.0 Batch 4": vault/ID lock, safety redesign, maintenance email template, support tickets, themes.
+        { title: 'Vault and ID Card authentication', aliases: ['vault and id card auth', 'vault lock', 'pin lock', 'biometric lock'] },
+        { title: 'redesign', aliases: ['safety and ice redesign', 'safety and ice notes section', 'safety & ice redesign'] },
+        { title: 'make send request email custom and appealing', aliases: ['maintenance email template', 'custom maintenance email'] },
+        { title: 'tickteting system', aliases: ['ticketing system', 'email support', 'support tickets'] },
+        { title: 'themes', aliases: ['light mode themes', 'app settings themes', '3 light mode themes'] },
         // v1.7.1 hotfix (2026-12-23) — see STATE.md "v1.7.1 UX hotfix".
 
         { title: 'create supply from purchase item', aliases: ['confirm clean option when creating a purchase item to optionally create a new supply', 'optional new supply on purchase item', 'purchase item create supply', 'new supply from purchase item'] }
