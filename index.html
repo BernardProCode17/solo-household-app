@@ -2051,7 +2051,7 @@
             <h2 class="card-title">Keepwell OS &mdash; 36-Note QA Plan &amp; Connectivity Audit</h2>
             <p class="card-sub">Active roadmap. The completed C0&ndash;C10 / v1.0&ndash;v1.6.0 plan now lives in the collapsible <strong>Archive &mdash; Completed v1.0&ndash;v1.6.0 Roadmap</strong> below. The Hearth &rarr; Keepwell rebrand ships separately from these batches. <strong>v1.7.1 UX hotfix</strong> from live Android QA is logged in Releases (green bottom-center + FAB on Supplies/Maintenance/Lease/Notes, supply-only Quick Create on Supplies, context-first sheet on Maintenance/Lease/Notes, AM/PM schedule time picker, optional Supply from a new purchase item). Editing existing tasks/events with date reminders is deferred to v1.7.2. <strong>v1.8.0 Context Button pass</strong> is logged in Releases (one modal with segmented toggles on Supplies / Lease / Notes, direct add modals on Maintenance / Vehicles / Vault / ID Cards / Contacts, Budget Planned | Purchased backed by migration 020 expenses.status, Work Left early dropdown). <strong>v1.8.1</strong> finishes Batch 2: tap a task or calendar event to edit or delete it, and reminders now live on each item (quick presets, custom offsets, exact date &amp; time; migration 021) — the global Date reminders section is gone from Settings.</p>
           </div>
-          <span class="badge badge-next">Batch 3 up next</span>
+          <span class="badge badge-next">Batch 4 up next</span>
         </div>
 
         <div class="qa-batch">
@@ -2089,15 +2089,16 @@
         <div class="qa-batch">
           <div class="qa-batch-body">
             <h3 class="qa-batch-title">Batch 3 &mdash; Dynamic Vehicle &amp; Regional ID/Vault Fields, Budget Categories / Unpaid Expenses / Filters / Date Ranges, Work Pay-Cycle Shifts &amp; Jobless Income, Contacts Address / Multi-Social / Import</h3>
-            <div class="qa-batch-ref">UP NEXT</div>
+            <div class="qa-batch-ref">v1.9.0 &middot; DONE (migration <code>022_batch3.sql</code> &mdash; 001&ndash;022 live)</div>
             <ul class="qa-batch-list">
               <li>Vehicle form fields change by vehicle type, with required (make/model, plate, insurance) vs optional fields + a vehicle photo; regional document-type and ID-type options (ID Cards, Vault documents) follow the user&rsquo;s country/region.</li>
               <li>Budget: predefined expense/bill categories + custom categories; expenses editable and posted only once the user confirms paid (Quick Create expenses no longer auto-post as paid); extended Recent expenses view with a filter; History totals filterable by date range (24 hr, days, weeks, month, year).</li>
               <li>Work: shifts grouped by pay cycle with current cycles + previous pay-cycle history; jobless-income option for people without a job who still receive income.</li>
               <li>Contacts: full address form (like the Profile address), multiple social handles per contact, and import from the phone or another contact list.</li>
+              <li><strong>Shipped in v1.9.0</strong> &mdash; vehicles relabelled (Car / truck, Bike / e-bike, E-scooter / moped, Motorcycle, Other) with make/model + plate + insurance required for cars &amp; motorcycles only, optional Vault photo; Country picker in Profile (CA default) drives the ID card + Vault document type chips; Quick Create expenses default to Planned, Budget gains 17 category presets + custom, an Expense history filter (status / category / date range) with Purchased / Planned totals and tap-to-edit; Work shifts grouped by pay cycle (current + previous) plus Other (jobless) income feeding Budget ExIn; Contacts full address, up to 8 social links, and import from phone or .vcf. Notes retired: 16 (see PROJECT_NOTES.md).</li>
             </ul>
           </div>
-          <div class="qa-batch-side"><span class="badge badge-next">UP NEXT</span></div>
+          <div class="qa-batch-side"><span class="badge badge-done">DONE</span></div>
         </div>
 
         <div class="qa-batch">
@@ -2133,7 +2134,7 @@
       <div class="card" id="sqlStatusCard">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Supabase SQL Migration Status (001&ndash;021)</h2>
+            <h2 class="card-title">Supabase SQL Migration Status (001&ndash;022)</h2>
             <p class="card-sub" id="sqlStatusSummary">Loading migration status&hellip;</p>
           </div>
           <span class="badge badge-done" id="sqlPendingBadge">All migrations run</span>
@@ -2144,7 +2145,7 @@
             <tbody id="sqlStatusBody"></tbody>
           </table>
         </div>
-        <p class="card-sub" style="margin-top:10px;">All migrations <code>001</code>&ndash;<code>018</code> are applied &mdash; nothing pending. Tracked with the Supabase CLI: remote migration history matches local (<code>migration list --remote</code>). For new migrations add <code>supabase/migrations/NNN_name.sql</code> then run <code>npx supabase db push --remote --dry-run</code> &rarr; <code>npx supabase db push --remote</code> (CLI 3.x needs <code>--remote</code>; <code>--yes</code> for non-interactive) and mark the row <strong>Run</strong> here &mdash; no more manual SQL Editor runs.</p>
+        <p class="card-sub" style="margin-top:10px;">All migrations <code>001</code>&ndash;<code>022</code> are applied &mdash; nothing pending. Tracked with the Supabase CLI: remote migration history matches local (<code>migration list --remote</code>). For new migrations add <code>supabase/migrations/NNN_name.sql</code> then run <code>npx supabase db push --remote --dry-run</code> &rarr; <code>npx supabase db push --remote</code> (CLI 3.x needs <code>--remote</code>; <code>--yes</code> for non-interactive) and mark the row <strong>Run</strong> here &mdash; no more manual SQL Editor runs.</p>
       </div>
 
 
@@ -3678,10 +3679,30 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
             'Docs & version: docsContent Today + Plan (tap to edit), Quick Create (forms include reminders), Settings (Date reminders removed), how-to \'Set reminders for a task or event\'; 1.8.1 in package.json, package-lock.json, app.json, HEARTH_APP_VERSION. Verified: tsc 0 errors, strict tsc 0 errors, expo-doctor 20/20, 0 console.*; 56 Node rule checks PASS; headless-Chrome web smoke 6/6 with 0 exceptions / 0 console errors (v181-web-report.json + v181-*.png).',
           ],
           migrations: ['021_task_event_reminders.sql']
+        },
+        {
+          version: 'v1.9.0',
+          date: '2026-12-24',
+          shas: ['31dcf8f'],
+          title: 'v1.9.0 Batch 3 — Dynamic Vehicle & Regional ID/Vault Fields, Budget Categories / Planned-First Expenses / Filterable History + Edit, Work Pay-Cycle Shifts & Other (Jobless) Income, Contacts Address / Multiple Social Links / Import (migration 022)',
+          bullets: [
+            'Migration 022_batch3.sql: vehicles.photo_path, structured contacts address (address_unit / city / region / postal_code / country_code) + social_links jsonb, expanded documents.doc_type / id_cards.card_type CHECKs, new income_entries table with own-row RLS (001-022 live; verified via REST probes).',
+            'Vehicles: 5 types relabelled (Car / truck, Bike / e-bike, E-scooter / moped, Motorcycle, Other); getVehicleTypeFieldConfig makes make & model, plate or serial, and the insurance renewal date required for Car/truck + Motorcycle only; optional private Vault photo at <uid>/vehicles/ with thumb + viewer (setVehiclePhoto uploads/replaces/removes).',
+            'Regional types (src/lib/regionalTypes.ts): COUNTRY_OPTIONS + normalizeCountryCode (CA default, UK -> GB), ID_CARD_TYPE_LABELS (13) / DOCUMENT_TYPE_LABELS (24), getRegionalIdCardTypeOptions / getRegionalDocumentTypeOptions wired into ID Cards, Vault document quick form and DocumentCard icons; legacy stored values stay valid chips.',
+            'Profile: Country dropdown (profiles.country_code, CA default); Canada keeps the province dropdown + tax presets, other countries take a free-text region/state; the country drives the ID + Vault type chips.',
+            'Budget: expenseRules presets (17) + custom categories kept as chips in Quick Create and the edit modal; Quick Create expenses now default to PLANNED (nothing posts as spent until confirmed paid); ExIn recent expenses became Expense history with Purchased / Planned totals, a Filter sheet (status, category, Today / 7 days / 30 days / This month / This year / custom from-to), a 20-row cap and tap-to-edit ExpenseFormModal with two-step delete.',
+            'Work: shifts grouped by pay cycle (getPayCycleForJob / shiftPayCycle / selectShiftsInPayCycle / summarizePayCycle - weekly, biweekly, monthly, semi-monthly; unanchored fallback) in ShiftPayCycleSection with Hours / Gross / Net, job chips, prev/next cycle arrows and tap-to-edit; fixed shiftPayCycle walking backwards (new stepPreviousPayday).',
+            'Work other (jobless) income: income_entries CRUD in WorkContext + OtherIncomeSection (this vs last month totals, category mix, recent entries) + IncomeEntryFormModal, shown even with no jobs; ExIn folds other income into this month estimated income and last month income (source "other").',
+            'Contacts: full structured address form, repeatable social links (7 platforms, up to 8, trimmed, unknown -> other, stored in contacts.social_links), formatted address/social lines on the card, search across the new fields; import from the phone (expo-contacts) or a .vcf file (parseVCards + Hermes-safe UTF-8 decode) with duplicate skipping in ContactImportModal.',
+            'Tablets: supportsTablet: true kept + portrait runtime lock in app/_layout.tsx via expo-screen-orientation (best effort; manifest orientation still portrait).',
+            'Docs & version: docsContent Budget / Work / Vehicles / Contacts / Vault / ID Cards / Profile topics; 1.9.0 in package.json, app.json, HEARTH_APP_VERSION; PROJECT_NOTES.md trimmed 26 -> 9 (16 resolved notes retired).',
+            'Verified: repaired BOM/encoding damage from the stalled patch scripts (10 BOM chars stripped, repo-wide scan 0 hits); tsc 0 errors; noUnusedLocals/noUnusedParameters 0 errors; expo-doctor 20/20; 68 Node rule checks PASS; npx expo export --platform web bundled every route.'
+          ],
+          migrations: ['022_batch3.sql']
         }
       ];
 
-      // ---------- DATA: SUPABASE MIGRATION STATUS (001-021) ----------
+      // ---------- DATA: SUPABASE MIGRATION STATUS (001-022) ----------
       var MIGRATIONS = [
         { file: '001_initial_schema.sql', status: 'run', note: '11 core tables + RLS + triggers' },
         { file: '002_seed_idempotency.sql', status: 'run', note: 'seed uniqueness indexes' },
@@ -3703,7 +3724,8 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
         { file: '018_note_photos.sql', status: 'run', note: 'notes.photo_paths text[] not null default {} - up to 6 private vault photos per note (<uid>/notes/), v1.6.1; additive + idempotent, no RLS change; APPLIED 2026-12-22 (migrations 001-018 live)' },
         { file: '019_batch2.sql', status: 'run', note: 'profiles.property_name text + jobs.schedule_entries jsonb not null default [] - v1.7.0 Lease prefill + multi-date Work schedule picker; additive + idempotent, no RLS change; APPLIED 2026-12-22 via linked CLI db push --remote --yes (migrations 001-019 live)' },
         { file: '020_expense_status.sql', status: 'run', note: 'expenses.status text not null default purchased + check (planned|purchased) + expenses_user_status_idx - v1.8.0 Budget Planned | Purchased; pushed remote 2026-12-24' },
-        { file: '021_task_event_reminders.sql', status: 'run', note: 'tasks.reminders + calendar_events.reminders jsonb not null default [] - v1.8.1 per-item date reminders; pushed remote 2026-12-24' }
+        { file: '021_task_event_reminders.sql', status: 'run', note: 'tasks.reminders + calendar_events.reminders jsonb not null default [] - v1.8.1 per-item date reminders; pushed remote 2026-12-24' },
+        { file: '022_batch3.sql', status: 'run', note: 'vehicles.photo_path + structured contacts address / social_links + expanded documents.doc_type / id_cards.card_type checks + income_entries table (own-row RLS) - v1.9.0 Batch 3; live (001-022 matching, REST probes 200)' }
       ];
 
       // v1.0 RC chunks C0-C10 are all shipped (keep manual/GitHub toggles working too).
@@ -3963,6 +3985,22 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
         { title: 'scedule selector', updatedAt: '2026-12-23T02:41:05.821Z' },
         { title: 'property and landlord information prepopulate ini lease form', updatedAt: '2026-12-23T03:30:11.765Z' },
         { title: 'reminder notifcations', updatedAt: '2026-12-22T12:14:04.531Z' },
+        // v1.9.0 Batch 3 (2026-12-24) — see STATE.md "v1.9.0 Batch 3".
+        { title: 'Fields type and required', aliases: ['vehicle fields by type', 'regional id and vault document types', 'vehicle photo'] },
+        { title: 'Big green button is the context button', aliases: ['context button', 'big green button'] },
+        { title: 'timer picker, and am/pm', aliases: ['timer picker', 'am pm time picker'] },
+        { title: 'General Note', aliases: ['notes have the option to upload images', 'note photos'] },
+        { title: 'remove document creation from supplies menu', aliases: ['remove document creation from supplies'] },
+        { title: 'Create supply', aliases: ['create a supply from the created item', 'purchase to new supply'] },
+        { title: 'contact list import', aliases: ['import contacts from phone', 'import contacts from a file'] },
+        { title: 'social handle button', aliases: ['multiple social handles', 'add more than one social handle'] },
+        { title: 'Add contacts address form', aliases: ['contact address form', 'full contact address'] },
+        { title: 'extended expense view', aliases: ['expense history filter', 'filter expenses'] },
+        { title: 'shift logs and pay cycle views', aliases: ['pay cycle shifts', 'shifts by pay cycle'] },
+        { title: 'jobless income', aliases: ['other income', 'income without a job'] },
+        { title: 'History date range', aliases: ['expense history date range', 'date range filter'] },
+        { title: 'category list', aliases: ['expense categories', 'bill categories'] },
+        { title: 'edit expense', aliases: ['edit an expense', 'expense edit'] },
         // v1.8.1 (2026-12-24) — Batch 2 finish: edit tasks/events + per-item date reminders.
         { title: 'task and calendar edit - Date reminder', aliases: ['task and calendar edit', 'task and calendar items edit', 'date reminder on task and calendar', 'edit task and calendar - date reminder'] },
         // v1.7.1 hotfix (2026-12-23) — see STATE.md "v1.7.1 UX hotfix".
