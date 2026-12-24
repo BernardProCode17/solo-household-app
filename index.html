@@ -2049,7 +2049,7 @@
         <div class="card-header">
           <div>
             <h2 class="card-title">Keepwell OS &mdash; 36-Note QA Plan &amp; Connectivity Audit</h2>
-            <p class="card-sub">Active roadmap. The completed C0&ndash;C10 / v1.0&ndash;v1.6.0 plan now lives in the collapsible <strong>Archive &mdash; Completed v1.0&ndash;v1.6.0 Roadmap</strong> below. The Hearth &rarr; Keepwell rebrand ships separately from these batches. <strong>v1.7.1 UX hotfix</strong> from live Android QA is logged in Releases (green bottom-center + FAB on Supplies/Maintenance/Lease/Notes, supply-only Quick Create on Supplies, context-first sheet on Maintenance/Lease/Notes, AM/PM schedule time picker, optional Supply from a new purchase item). Editing existing tasks/events with date reminders is deferred to v1.7.2. <strong>v1.8.0 Context Button pass</strong> is logged in Releases (one modal with segmented toggles on Supplies / Lease / Notes, direct add modals on Maintenance / Vehicles / Vault / ID Cards / Contacts, Budget Planned | Purchased backed by migration 020 expenses.status, Work Left early dropdown).</p>
+            <p class="card-sub">Active roadmap. The completed C0&ndash;C10 / v1.0&ndash;v1.6.0 plan now lives in the collapsible <strong>Archive &mdash; Completed v1.0&ndash;v1.6.0 Roadmap</strong> below. The Hearth &rarr; Keepwell rebrand ships separately from these batches. <strong>v1.7.1 UX hotfix</strong> from live Android QA is logged in Releases (green bottom-center + FAB on Supplies/Maintenance/Lease/Notes, supply-only Quick Create on Supplies, context-first sheet on Maintenance/Lease/Notes, AM/PM schedule time picker, optional Supply from a new purchase item). Editing existing tasks/events with date reminders is deferred to v1.7.2. <strong>v1.8.0 Context Button pass</strong> is logged in Releases (one modal with segmented toggles on Supplies / Lease / Notes, direct add modals on Maintenance / Vehicles / Vault / ID Cards / Contacts, Budget Planned | Purchased backed by migration 020 expenses.status, Work Left early dropdown). <strong>v1.8.1</strong> finishes Batch 2: tap a task or calendar event to edit or delete it, and reminders now live on each item (quick presets, custom offsets, exact date &amp; time; migration 021) — the global Date reminders section is gone from Settings.</p>
           </div>
           <span class="badge badge-next">Batch 3 up next</span>
         </div>
@@ -2133,7 +2133,7 @@
       <div class="card" id="sqlStatusCard">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Supabase SQL Migration Status (001&ndash;020)</h2>
+            <h2 class="card-title">Supabase SQL Migration Status (001&ndash;021)</h2>
             <p class="card-sub" id="sqlStatusSummary">Loading migration status&hellip;</p>
           </div>
           <span class="badge badge-done" id="sqlPendingBadge">All migrations run</span>
@@ -3640,7 +3640,7 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
             'Maintenance / Lease / Notes open the context-first Quick Create sheet: new getContextPrimaryAction (Maintenance request / New lease / Quick note) + action: null so no Task form opens on first tap; QuickCreateSheet suppresses the grid \'Suggested\' marker while the context primary is highlighted.',
             'Work schedule picker uses TimeField (native AM/PM picker + clean web sheet) instead of raw HH:MM inputs; formatClockLabel + formatScheduleEntryTime/JobRow show \'9:00 AM – 5:00 PM\'; getScheduleTimeHint shows an overnight hint when end <= start.',
             'Purchase item create mode adds an \'Also create a Supply\' toggle (default OFF): planSupplyForNewPurchase links an existing same-name supply or creates one (restock_threshold 1), PurchasesContext.createItem stores linked_supply_id and rolls back a just-created supply if the item insert fails.',
-            'Deferred to v1.7.2: editing existing calendar/task items with selectable date reminders. Docs & version: docsContent Quick Create / Budget / Maintenance / schedule how-to updated; 1.7.1 in package.json, app.json, package-lock.json, HEARTH_APP_VERSION. No migration (001-019 unchanged).',
+            'Editing existing calendar/task items + per-item date reminders shipped in v1.8.1. Docs & version: docsContent Quick Create / Budget / Maintenance / schedule how-to updated; 1.7.1 in package.json, app.json, package-lock.json, HEARTH_APP_VERSION. No migration (001-019 unchanged).',
             'Verified: tsc 0 errors, noUnusedLocals/noUnusedParameters 0 errors, expo-doctor 20/20, 0 console.*; 9 Node rule checks PASS; headless-Chrome web smoke 7/7 with 0 exceptions / 0 console errors (v171-web-report.json + b3-*.png).',
           ],
           migrations: []
@@ -3661,10 +3661,27 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
             'Verified: tsc 0 errors, noUnusedLocals/noUnusedParameters 0 errors, expo-doctor 20/20, 0 console.*; 26 Node rule checks PASS; headless-Chrome web smoke 8/8 with 0 exceptions / 0 console errors (v180-web-report.json + v180-*.png); migration list --remote shows 001-020 matching.',
           ],
           migrations: ['020_expense_status.sql']
+        },
+        {
+          version: 'v1.8.1',
+          date: '2026-12-24',
+          shas: ['7931f7c'],
+          title: 'v1.8.1 Edit Tasks & Calendar Events + Per-Item Date Reminders (migration 021) — Prefilled Edit/Delete Modals, Presets + Custom Offsets + Exact Date/Time, Auto Reschedule/Cancel, Global Date Reminders Removed from Settings',
+          bullets: [
+            'Migration 021_task_event_reminders.sql: tasks.reminders jsonb not null default \'[]\' + calendar_events.reminders jsonb not null default \'[]\' (pushed remote; 001-021 matching). contracts.ts ReminderOffsetUnit / RelativeItemReminder / AbsoluteItemReminder / ItemReminder + TaskFields.reminders / CalendarEventFields.reminders; lib/tasks.ts + lib/calendarEvents.ts sanitise reminders on create/update.',
+            'New pure src/lib/itemReminderRules.ts: ITEM_REMINDER_PRESETS (15 min, 30 min, 1 hour, 2 hours, 1 day, 3 days, 1 week, 2 weeks), REMINDER_UNIT_OPTIONS (minutes/hours/days/weeks), MAX_ITEM_REMINDERS 5, sanitizeItemReminders, getTaskReminderBase / getEventReminderBase, computeItemReminderTrigger, validateItemReminders, formatItemReminderLabel, buildItemReminderPlan (skips completed tasks + past triggers) + diffReminderPlan (cancel / keep / schedule). Old reminderRules.ts (lead/candidate model) deleted.',
+            'RemindersContext reworked: consumes useTasks() + useCalendarData(), rebuilds the plan on every create/edit/complete/delete and diffs against the notification map (keys task:<id>:<reminderId> / event:<id>:<reminderId>) - changed/removed cancelled, new scheduled via scheduleReminderNotification. First reminder requests OS notification permission once (shared digest path); web no-op, Android Expo Go saved-only; legacy v1.7.0 prefs key cleared on load.',
+            'New src/components/reminders/ReminderPicker.tsx: Before due | Exact date & time segmented mode, preset chips, custom offset (whole number + Unit dropdown inline) + Add offset, exact date + time + Add reminder, list with \'Fires ...\' / \'Already past - skipped\' labels + per-row remove, max 5, blocks past reminders.',
+            'Edit Task modal (src/components/tasks/TaskFormModal.tsx): TaskFormBody shared by Quick Create TaskQuickForm and edit - title, priority (energy), category, due date + due time, recurrence, notes, ReminderPicker, two-step Delete task. TaskRow gained onPress (body pressable, checkbox still toggles) + bell icon when reminders exist. Today (Focus today + Done today) and Plan Tasks wired to open it.',
+            'Edit Event modal (src/components/plan/EventFormModal.tsx): EventFormBody shared by EventQuickForm and edit (title, date, all-day, start/end, location, notes, ReminderPicker, two-step Delete event). calendarRules CalendarEventItem.reminderCount + pressable agenda event row (Edit event <title>) with bell + N reminders; Plan Calendar wired for task + event edit.',
+            'Settings cleanup: SettingsNotificationsCard deleted + removed from app/settings/index.tsx; no global Date reminders toggle/lead/prefs remain (daily digest + onboarding morning reminder untouched). Per-record agenda bells removed from CalendarAgenda / PlanCalendarView (vehicle/lease/maintenance/ID/work rows still open their screens).',
+            'Docs & version: docsContent Today + Plan (tap to edit), Quick Create (forms include reminders), Settings (Date reminders removed), how-to \'Set reminders for a task or event\'; 1.8.1 in package.json, package-lock.json, app.json, HEARTH_APP_VERSION. Verified: tsc 0 errors, strict tsc 0 errors, expo-doctor 20/20, 0 console.*; 56 Node rule checks PASS; headless-Chrome web smoke 6/6 with 0 exceptions / 0 console errors (v181-web-report.json + v181-*.png).',
+          ],
+          migrations: ['021_task_event_reminders.sql']
         }
       ];
 
-      // ---------- DATA: SUPABASE MIGRATION STATUS (001-020) ----------
+      // ---------- DATA: SUPABASE MIGRATION STATUS (001-021) ----------
       var MIGRATIONS = [
         { file: '001_initial_schema.sql', status: 'run', note: '11 core tables + RLS + triggers' },
         { file: '002_seed_idempotency.sql', status: 'run', note: 'seed uniqueness indexes' },
@@ -3685,7 +3702,8 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
         { file: '017_profile_preferred_name.sql', status: 'run', note: 'profiles.preferred_name text - greeting name from onboarding/Profile (never overwrites full_name); additive + IF NOT EXISTS; APPLIED 2026-12-22 (migrations 001-017 live)' },
         { file: '018_note_photos.sql', status: 'run', note: 'notes.photo_paths text[] not null default {} - up to 6 private vault photos per note (<uid>/notes/), v1.6.1; additive + idempotent, no RLS change; APPLIED 2026-12-22 (migrations 001-018 live)' },
         { file: '019_batch2.sql', status: 'run', note: 'profiles.property_name text + jobs.schedule_entries jsonb not null default [] - v1.7.0 Lease prefill + multi-date Work schedule picker; additive + idempotent, no RLS change; APPLIED 2026-12-22 via linked CLI db push --remote --yes (migrations 001-019 live)' },
-        { file: '020_expense_status.sql', status: 'run', note: 'expenses.status text not null default purchased + check (planned|purchased) + expenses_user_status_idx - v1.8.0 Budget Planned | Purchased; pushed remote 2026-12-24' }
+        { file: '020_expense_status.sql', status: 'run', note: 'expenses.status text not null default purchased + check (planned|purchased) + expenses_user_status_idx - v1.8.0 Budget Planned | Purchased; pushed remote 2026-12-24' },
+        { file: '021_task_event_reminders.sql', status: 'run', note: 'tasks.reminders + calendar_events.reminders jsonb not null default [] - v1.8.1 per-item date reminders; pushed remote 2026-12-24' }
       ];
 
       // v1.0 RC chunks C0-C10 are all shipped (keep manual/GitHub toggles working too).
@@ -3945,6 +3963,8 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
         { title: 'scedule selector', updatedAt: '2026-12-23T02:41:05.821Z' },
         { title: 'property and landlord information prepopulate ini lease form', updatedAt: '2026-12-23T03:30:11.765Z' },
         { title: 'reminder notifcations', updatedAt: '2026-12-22T12:14:04.531Z' },
+        // v1.8.1 (2026-12-24) — Batch 2 finish: edit tasks/events + per-item date reminders.
+        { title: 'task and calendar edit - Date reminder', aliases: ['task and calendar edit', 'task and calendar items edit', 'date reminder on task and calendar', 'edit task and calendar - date reminder'] },
         // v1.7.1 hotfix (2026-12-23) — see STATE.md "v1.7.1 UX hotfix".
 
         { title: 'create supply from purchase item', aliases: ['confirm clean option when creating a purchase item to optionally create a new supply', 'optional new supply on purchase item', 'purchase item create supply', 'new supply from purchase item'] }
