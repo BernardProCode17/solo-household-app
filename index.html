@@ -2049,7 +2049,7 @@
         <div class="card-header">
           <div>
             <h2 class="card-title">Keepwell OS &mdash; 36-Note QA Plan &amp; Connectivity Audit</h2>
-            <p class="card-sub">Active roadmap. The completed C0&ndash;C10 / v1.0&ndash;v1.6.0 plan now lives in the collapsible <strong>Archive &mdash; Completed v1.0&ndash;v1.6.0 Roadmap</strong> below. The Hearth &rarr; Keepwell rebrand ships separately from these batches. <strong>v1.7.1 UX hotfix</strong> from live Android QA is logged in Releases (green bottom-center + FAB on Supplies/Maintenance/Lease/Notes, supply-only Quick Create on Supplies, context-first sheet on Maintenance/Lease/Notes, AM/PM schedule time picker, optional Supply from a new purchase item). Editing existing tasks/events with date reminders is deferred to v1.7.2.</p>
+            <p class="card-sub">Active roadmap. The completed C0&ndash;C10 / v1.0&ndash;v1.6.0 plan now lives in the collapsible <strong>Archive &mdash; Completed v1.0&ndash;v1.6.0 Roadmap</strong> below. The Hearth &rarr; Keepwell rebrand ships separately from these batches. <strong>v1.7.1 UX hotfix</strong> from live Android QA is logged in Releases (green bottom-center + FAB on Supplies/Maintenance/Lease/Notes, supply-only Quick Create on Supplies, context-first sheet on Maintenance/Lease/Notes, AM/PM schedule time picker, optional Supply from a new purchase item). Editing existing tasks/events with date reminders is deferred to v1.7.2. <strong>v1.8.0 Context Button pass</strong> is logged in Releases (one modal with segmented toggles on Supplies / Lease / Notes, direct add modals on Maintenance / Vehicles / Vault / ID Cards / Contacts, Budget Planned | Purchased backed by migration 020 expenses.status, Work Left early dropdown).</p>
           </div>
           <span class="badge badge-next">Batch 3 up next</span>
         </div>
@@ -2133,7 +2133,7 @@
       <div class="card" id="sqlStatusCard">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Supabase SQL Migration Status (001&ndash;019)</h2>
+            <h2 class="card-title">Supabase SQL Migration Status (001&ndash;020)</h2>
             <p class="card-sub" id="sqlStatusSummary">Loading migration status&hellip;</p>
           </div>
           <span class="badge badge-done" id="sqlPendingBadge">All migrations run</span>
@@ -3644,10 +3644,27 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
             'Verified: tsc 0 errors, noUnusedLocals/noUnusedParameters 0 errors, expo-doctor 20/20, 0 console.*; 9 Node rule checks PASS; headless-Chrome web smoke 7/7 with 0 exceptions / 0 console errors (v171-web-report.json + b3-*.png).',
           ],
           migrations: []
+        },
+        {
+          version: 'v1.8.0',
+          date: '2026-12-24',
+          shas: ['44a6341'],
+          title: 'v1.8.0 Context Button + Form/UI Polish — Direct Create Modals, Single Modal with Segmented Toggles (Supplies New Supply | Purchase List, Lease Add/Edit Lease | Log Condition, Notes New Note | New Notebook), Simplified Notes, Budget Planned | Purchased (migration 020 expenses.status), Work Left Early Dropdown',
+          bullets: [
+            'Context Button (src/components/navigation/ContextButton.tsx) replaces QuickCreateFab + QuickCreateHeaderButton (both deleted): the bottom-center green + opens each screen\'s own create modal directly; new FormSheetModal (ui) centralizes the modal shell (Modal + MODAL_KAV_BEHAVIOR + grabber + title/close + pinned header + keyboard-safe ScrollView); paddingBottom 112 kept on every touched screen.',
+            'Supplies: ONE modal with a pinned New Supply | Purchase List segmented toggle (SupplyItemForm + PurchaseListForm extracted from their modal shells; SuppliesCreateModal swaps the bodies in place, tab defaults from the active section; ?add=inventory|list opens the matching tab, ?add=item still auto-opens Add item).',
+            'Maintenance: FAB opens MaintenanceRequestFormModal directly. Lease & Condition Log: ONE modal with Add / Edit Lease | Log Condition (LeaseForm + ConditionLogForm extracted; lease tab edits the active lease or adds one); standalone Edit lease pill removed (history rows + pencils keep edit access); Choose from Contacts expands inline.',
+            'Vehicles / ID Cards / Contacts: header + Add removed, Context Button opens VehicleFormModal / IdCardFormModal / ContactFormModal. Vault: header + removed, Context Button opens the document-locked New Document form. Notes: in-body + Add note + duplicate All notes removed; All notes pill first + notebook chips, selected-notebook header (dot, title, count, pencil), one flat note list; ONE modal with New Note | New Notebook (FAB prefills the open notebook; ?add=notebook opens the notebook tab).',
+            'Budget -> New Expense/Bill: Status: Planned | Purchased pills under Expense | Bill (migration 020_expense_status.sql adds expenses.status text not null default \'purchased\' + check + expenses_user_status_idx; pushed remote). Planned skips Current Funds + actual spend and counts in Fund Planned Spend; ExpenseItem shows a Planned tag + Mark purchased (updateExpense status -> purchased deducts once); FundView + Today Money Snapshot pass getPlannedExpensesTotal.',
+            'Work -> Log/Edit shift: Left early minutes is a dropdown (Not specified / 15 / 30 / 45 / 60 min / 90 / Custom) via DropdownField presentation=\'inline\' (no nested Modal), Custom reveals a number-pad field; helpers EARLY_LEAVE_MINUTE_PRESETS / resolveEarlyLeaveDropdownValue / isEarlyLeavePresetValue in workRules.',
+            'Docs & version: docsContent Quick Create (Context Button), Budget (Planned | Purchased), Work, Maintenance, Lease, Vehicles, Contacts, Notes, Vault, ID Cards + maintenance how-to; 1.8.0 in package.json, package-lock.json, app.json, HEARTH_APP_VERSION. Tracker: STAGES v1.8.0, SQL card (001-020) + 020 row.',
+            'Verified: tsc 0 errors, noUnusedLocals/noUnusedParameters 0 errors, expo-doctor 20/20, 0 console.*; 26 Node rule checks PASS; headless-Chrome web smoke 8/8 with 0 exceptions / 0 console errors (v180-web-report.json + v180-*.png); migration list --remote shows 001-020 matching.',
+          ],
+          migrations: ['020_expense_status.sql']
         }
       ];
 
-      // ---------- DATA: SUPABASE MIGRATION STATUS (001-019) ----------
+      // ---------- DATA: SUPABASE MIGRATION STATUS (001-020) ----------
       var MIGRATIONS = [
         { file: '001_initial_schema.sql', status: 'run', note: '11 core tables + RLS + triggers' },
         { file: '002_seed_idempotency.sql', status: 'run', note: 'seed uniqueness indexes' },
@@ -3667,7 +3684,8 @@ Matcher accepts: [C0]..[C10], chunk-0..chunk-10, c0:..c10:, or release scopes li
         { file: '016_maintenance_photos.sql', status: 'run', note: 'maintenance_requests.photo_paths text[] not null default {} - up to 6 private vault photos per request (<uid>/maintenance/); additive + idempotent, no RLS change' },
         { file: '017_profile_preferred_name.sql', status: 'run', note: 'profiles.preferred_name text - greeting name from onboarding/Profile (never overwrites full_name); additive + IF NOT EXISTS; APPLIED 2026-12-22 (migrations 001-017 live)' },
         { file: '018_note_photos.sql', status: 'run', note: 'notes.photo_paths text[] not null default {} - up to 6 private vault photos per note (<uid>/notes/), v1.6.1; additive + idempotent, no RLS change; APPLIED 2026-12-22 (migrations 001-018 live)' },
-        { file: '019_batch2.sql', status: 'run', note: 'profiles.property_name text + jobs.schedule_entries jsonb not null default [] - v1.7.0 Lease prefill + multi-date Work schedule picker; additive + idempotent, no RLS change; APPLIED 2026-12-22 via linked CLI db push --remote --yes (migrations 001-019 live)' }
+        { file: '019_batch2.sql', status: 'run', note: 'profiles.property_name text + jobs.schedule_entries jsonb not null default [] - v1.7.0 Lease prefill + multi-date Work schedule picker; additive + idempotent, no RLS change; APPLIED 2026-12-22 via linked CLI db push --remote --yes (migrations 001-019 live)' },
+        { file: '020_expense_status.sql', status: 'run', note: 'expenses.status text not null default purchased + check (planned|purchased) + expenses_user_status_idx - v1.8.0 Budget Planned | Purchased; pushed remote 2026-12-24' }
       ];
 
       // v1.0 RC chunks C0-C10 are all shipped (keep manual/GitHub toggles working too).
